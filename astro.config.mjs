@@ -7,4 +7,7 @@ export default defineConfig({
   // prefetched HTML document with the next release’s hashed assets.
   // Native view transitions remain enabled in Base.astro.
   prefetch: false,
+  // Layout styles travel with the HTML. A cached 404 for a previous release
+  // must never make a refreshed page appear as unstyled HTML.
+  build: { inlineStylesheets: "always" },
 });

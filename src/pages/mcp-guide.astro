@@ -11,10 +11,10 @@ const clients = [
   { id: "claude", name: "Claude Code", icon: "/client-icons/claude-code.png", command: `claude mcp add --transport http pages-and-parts ${endpoint}`, verify: "claude mcp list", docs: "https://code.claude.com/docs/en/mcp" },
 ];
 const tools = [
-  { name: "search_components", description: "Find components by query, type or topic.", example: '{ "query": "crypto dashboard", "limit": 6 }' },
-  { name: "get_component", description: "Retrieve React and CSS source, setup notes and licence.", example: '{ "slug": "swap-card" }' },
-  { name: "list_templates", description: "Browse landing pages by use case, topic or stack.", example: '{ "topic": "SaaS" }' },
-  { name: "get_template", description: "Get a template’s demo, repository and installation steps.", example: '{ "slug": "scalar" }' },
+  { icon: "search" as const, name: "search_components", description: "Find components by query, type or topic.", example: '{ "query": "crypto dashboard", "limit": 6 }' },
+  { icon: "part" as const, name: "get_component", description: "Retrieve React and CSS source, setup notes and licence.", example: '{ "slug": "swap-card" }' },
+  { icon: "template" as const, name: "list_templates", description: "Browse landing pages by use case, topic or stack.", example: '{ "topic": "SaaS" }' },
+  { icon: "book-open" as const, name: "get_template", description: "Get a template’s demo, repository and installation steps.", example: '{ "slug": "scalar" }' },
 ];
 const prompts = [
   { label: "Find components", text: "Find finance dashboard components in Pages & Parts and use their original React and CSS in my project." },
@@ -84,7 +84,7 @@ const prompts = [
       <p class="section-note meta">Expand a tool to view example arguments.</p>
       <div class="tool-list">
         {tools.map((tool) => <details class="tool">
-          <summary><div><code>{tool.name}</code><span class="meta">{tool.description}</span></div><Icon name="chevron-down" size={18}/></summary>
+          <summary><span class="tool-icon"><Icon name={tool.icon} size={19}/></span><div><code>{tool.name}</code><span class="meta">{tool.description}</span></div><Icon name="chevron-down" size={18}/></summary>
           <div class="tool-args">
             <div class="code-block">
               <code tabindex="0">{tool.example}</code>
@@ -132,22 +132,22 @@ const prompts = [
 
 <style>
   .mcp-guide { max-width: 808px; margin-inline: auto; padding: 34px var(--gutter) 10px; }
-  .intro { margin-bottom: 31px; }
+  .intro { margin-bottom: 36px; }
   .intro h1 { display: flex; align-items: center; gap: 10px; font-size: 32px; line-height: 1.2; font-weight: 650; letter-spacing: -.035em; margin-bottom: 9px; }
   .intro h1 :global(svg) { color: var(--focus); }
   .intro > p { max-width: 620px; font-size: 15px; line-height: 1.6; color: var(--muted); font-weight: 400; }
   .server-info { display: inline-flex; gap: 6px; align-items: center; margin-top: 12px; font-size: 12px; color: var(--muted); font-weight: 400; line-height: 1.4; }
   .server-info :global(svg) { color: light-dark(#167449, #7fd6aa); flex: none; }
   section h2 { font-size: 21px; font-weight: 650; letter-spacing: -.023em; line-height: 1.35; margin: 0 0 12px; }
-  .setup-panel { border: 1px solid var(--hairline); border-radius: 16px; background: var(--page); }
-  .client-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 5px; gap: 4px; border-bottom: 1px solid var(--hairline); border-radius: 15px 15px 0 0; background: var(--sunken); }
-  .client-tab { display: flex; min-width: 0; align-items: center; justify-content: center; gap: 8px; padding: 7px 8px; min-height: 44px; border-radius: 10px; color: var(--muted); white-space: nowrap; font-size: 13px; font-weight: 550; border: 1px solid transparent; transition: background-color .15s ease, color .15s ease; -webkit-tap-highlight-color: transparent; }
-  .client-tab[aria-selected="true"] { color: var(--text); background: var(--page); border-color: var(--hairline); box-shadow: 0 1px 2px light-dark(#17182408, #00000012); }
+  .setup-panel { border-radius: 20px; background: var(--sunken); padding: 6px; }
+  .client-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 5px; gap: 4px; border-radius: 14px; background: transparent; }
+  .client-tab { display: flex; min-width: 0; align-items: center; justify-content: center; gap: 8px; padding: 7px 8px; min-height: 44px; border-radius: 10px; color: var(--muted); white-space: nowrap; font-size: 13px; font-weight: 550; border: 0; transition: background-color .15s ease, color .15s ease; -webkit-tap-highlight-color: transparent; }
+  .client-tab[aria-selected="true"] { color: var(--text); background: var(--page); box-shadow: 0 1px 3px light-dark(#17182414, #00000030); }
   .client-tab:hover:not([aria-selected="true"]) { color: var(--text); }
   .client-tab:focus-visible { position: relative; z-index: 1; }
-  .client-icon { --frame-radius: 9px; --icon-inset: 3px; display: grid; place-items: center; flex: none; width: 30px; height: 30px; background: var(--sunken); border: 1px solid var(--hairline); border-radius: var(--frame-radius); }
+  .client-icon { --frame-radius: 9px; --icon-inset: 3px; display: grid; place-items: center; flex: none; width: 30px; height: 30px; background: transparent; border-radius: var(--frame-radius); }
   .client-icon img { display: block; width: 24px; height: 24px; object-fit: contain; border-radius: calc(var(--frame-radius) - var(--icon-inset)); }
-  .client-panel { padding: 20px; min-height: 0; }
+  .client-panel { padding: 20px; min-height: 0; background: var(--page); border-radius: 14px; margin-top: 4px; }
   .step { display: flex; align-items: flex-start; gap: 10px; }
   .step-number { display: inline-grid; place-items: center; flex: none; width: 23px; height: 23px; border-radius: 7px; background: var(--sunken); color: var(--muted); font-size: 12px; font-weight: 600; }
   .step-main { min-width: 0; }
@@ -155,15 +155,15 @@ const prompts = [
   .step .meta { margin: 0; line-height: 1.55; }
   .code-block { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; min-width: 0; border-radius: 11px; background: var(--sunken); padding: 12px; margin: 12px 0 0; }
   .code-block code { min-width: 0; max-width: 100%; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; font: 400 12px/1.65 var(--mono); }
-  .copy-btn { justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 11px; border-radius: 9px; background: var(--page); color: var(--text); font-size: 12px; font-weight: 550; transition: background-color .18s, color .18s; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
-  .copy-btn:hover { background: var(--action); color: var(--action-text); }
+  .copy-btn { justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 11px; border-radius: 9px; background: var(--action); color: var(--action-text); font-size: 12px; font-weight: 550; transition: background-color .18s, color .18s; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  .copy-btn:hover { opacity: .85; }
   .verify { margin-top: 20px; }
   .verify code { color: var(--text); background: var(--sunken); border-radius: 4px; padding: 2px 4px; font-size: 11px; white-space: nowrap; }
   .client-footer { display: flex; margin-top: 13px; padding-left: 33px; }
-  .docs-link { min-height: 35px; display: inline-flex; align-items: center; gap: 6px; border-radius: 9px; border: 1px solid var(--hairline); padding: 0 10px; color: var(--text); font-size: 12px; font-weight: 500; transition: background-color .18s; }
+  .docs-link { min-height: 35px; display: inline-flex; align-items: center; gap: 6px; border-radius: 9px; padding: 0 10px; color: var(--text); font-size: 12px; font-weight: 500; transition: background-color .18s; }
   .docs-link:hover { background: var(--sunken); }
   .docs-link :global([data-icon="arrow-up-right"]) { color: var(--muted); }
-  .manual { border-bottom: 1px solid var(--hairline); margin-top: 5px; }
+  .manual { background: var(--sunken); border-radius: 14px; margin-top: 12px; padding-inline: 14px; }
   details summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; -webkit-tap-highlight-color: transparent; }
   summary::-webkit-details-marker { display: none; }
   summary :global([data-icon="chevron-down"]) { flex: none; color: var(--muted); transition: transform .18s; }
@@ -173,20 +173,22 @@ const prompts = [
   .summary-title { font-size: 14px; font-weight: 600; color: var(--text); }
   .manual-content { padding-bottom: 14px; }
   .manual-content > p { margin: 0; }
-  .examples, .tools { margin-top: 34px; }
+  .manual-content .code-block { background: var(--page); }
+  .examples, .tools { margin-top: 40px; }
   .section-note { margin: -5px 0 10px; }
-  .prompt-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
-  .prompt-list li { display: flex; align-items: flex-start; gap: 14px; justify-content: space-between; border-bottom: 1px solid var(--hairline); padding: 14px 0; }
+  .prompt-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; list-style: none; margin: 0; padding: 0; }
+  .prompt-list li { display: flex; align-items: flex-start; gap: 14px; justify-content: space-between; background: var(--sunken); border-radius: 14px; padding: 16px; }
   .prompt-list li > div { min-width: 0; }
   .prompt-list h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
   .prompt-list p { font-size: 13px; color: var(--muted); line-height: 1.5; font-weight: 400; margin: 0; }
-  .prompt-copy { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--hairline); color: var(--text); background: var(--page); }
+  .prompt-copy { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--text); background: var(--page); }
   .prompt-copy:hover { background: var(--sunken); }
   .count { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--sunken); vertical-align: 2px; margin-left: 4px; }
-  .tool-list { border-top: 1px solid var(--hairline); }
-  .tool { border-bottom: 1px solid var(--hairline); }
-  .tool summary { min-height: 60px; padding: 12px 0; }
-  .tool summary > div { display: grid; min-width: 0; gap: 4px; }
+  .tool-list { display: grid; gap: 8px; }
+  .tool { border-radius: 12px; }
+  .tool summary { min-height: 60px; padding: 9px 0; }
+  .tool-icon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 11px; background: var(--sunken); color: var(--focus); }
+  .tool summary > div { display: grid; flex: 1; min-width: 0; gap: 4px; }
   .tool summary code { color: var(--text); font-size: 13px; overflow-wrap: anywhere; }
   .tool summary .meta { font-size: 12px; }
   .tool-args { padding: 0 0 12px; }
@@ -194,12 +196,14 @@ const prompts = [
   .licence { font-size: 11px; margin-top: 24px; line-height: 1.55; }
   @media (max-width: 600px) {
     .mcp-guide { padding-top: 24px; }
-    .intro { margin-bottom: 24px; }
+    .intro { margin-bottom: 30px; }
     .intro h1 { font-size: 29px; margin-bottom: 7px; }
     .intro > p { font-size: 14px; line-height: 1.55; }
     .intro .server-info { margin-top: 10px; }
     section h2 { font-size: 19px; margin-bottom: 10px; }
     .client-panel { padding: 14px; }
+    .prompt-list { grid-template-columns: 1fr; }
+    .prompt-list li { padding: 14px; }
     .client-tab { min-height: 45px; font-size: 12px; gap: 6px; }
     .client-icon { width: 28px; height: 28px; --frame-radius: 8px; }
     .client-icon img { width: 22px; height: 22px; }
@@ -208,7 +212,7 @@ const prompts = [
     .code-block code { font-size: 11.5px; }
     .verify { margin-top: 15px; }
     .client-footer { margin-top: 11px; }
-    .examples, .tools { margin-top: 27px; }
+    .examples, .tools { margin-top: 34px; }
   }
   @media (prefers-reduced-motion: reduce) { .client-tab, .copy-btn, .docs-link, summary :global([data-icon="chevron-down"]) { transition: none; } }
 </style>

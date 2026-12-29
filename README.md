@@ -93,7 +93,7 @@ npm run dev
 
 The site is built with [Astro](https://astro.build), with React only where something moves. There is no database and no backend. `npm run build` writes `registry.json` for the shadcn command, checks the types and builds everything to `dist`.
 
-Deployment safety: HTML and assets are revalidated so older HTML cannot keep referencing removed hashed stylesheets. The compatibility files in `public/_astro/` are exact output from the previous releases, retained temporarily for browsers that already prefetched those pages. Do not hand-edit these files; a missing local stylesheet triggers at most one automatic reload.
+Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocked stylesheet requests cannot break a refreshed page. HTML is revalidated; the smoke test checks that all generated pages contain their layout CSS and have no external stylesheet links. The compatibility files in `public/_astro/` are exact output from older releases, retained for open tabs. Do not hand-edit them.
 
 | Where | What |
 | --- | --- |
