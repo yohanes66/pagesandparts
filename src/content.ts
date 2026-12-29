@@ -7,7 +7,7 @@ export const site = {
   templates: "yohanes66/templatevibecode",
   // Repo that will hold this site. The component install commands read registry.json from it.
   components: "yohanes66/pagesandparts",
-  portfolio: "https://yohanesnick.site/work",
+  portfolio: "https://yohanesnick.site/",
   // TODO: add your own page name after the slash.
   coffee: "https://saweria.co/",
 };
