@@ -3,6 +3,8 @@ import react from "@astrojs/react";
 
 export default defineConfig({
   integrations: [react()],
-  // Loads a page when you point at its link, so the change starts at once.
-  prefetch: { prefetchAll: true },
+  // Astro pages are revalidated on navigation so a deployment cannot mix a
+  // prefetched HTML document with the next release’s hashed assets.
+  // Native view transitions remain enabled in Base.astro.
+  prefetch: false,
 });

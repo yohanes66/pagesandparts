@@ -57,7 +57,7 @@ const denied = await worker.fetch(new Request(origin + "/mcp", { method: "POST",
 assert.equal(denied.status, 403);
 const home = await worker.fetch(new Request(origin + "/mcp-guide/index.html"), env);
 assert.equal(home.status, 200);
-assert((await home.text()).replaceAll("&amp;", "&").includes("Connect to Pages & Parts"));
+assert((await home.text()).includes("from your coding agent."));
 const film = await worker.fetch(new Request(origin + "/films/scalar.mp4", { headers: { Range: "bytes=0-19" } }), env);
 assert.equal(film.status, 206);
 assert.equal((await film.arrayBuffer()).byteLength, 20);
