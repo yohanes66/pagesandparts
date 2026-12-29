@@ -86,17 +86,9 @@ const repo = `https://github.com/${site.components}`;
     <script>
       const root = document.documentElement;
       const calm = matchMedia("(prefers-reduced-motion: reduce)");
-      document.querySelector("#theme")!.addEventListener("click", (e) => {
-        const swap = () => { root.dataset.theme = localStorage.theme = root.dataset.theme === "dark" ? "light" : "dark"; };
-        if (!document.startViewTransition || calm.matches) return swap();
-        // The other theme opens as a circle out of the button.
-        const box = (e.currentTarget as Element).getBoundingClientRect();
-        const x = box.x + box.width / 2, y = box.y + box.height / 2;
-        const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-        root.dataset.turning = "";
-        const turn = document.startViewTransition(swap);
-        turn.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 520, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
-        turn.finished.finally(() => { delete root.dataset.turning; });
+      document.querySelector("#theme")!.addEventListener("click", () => {
+        // Change live colors, not a full-page snapshot. Rapid taps can reverse the transition safely.
+        root.dataset.theme = localStorage.theme = root.dataset.theme === "dark" ? "light" : "dark";
       });
 
       // Reset winds back one turn, Background moves the sun on.
@@ -135,7 +127,7 @@ const repo = `https://github.com/${site.components}`;
 <style>
   .nav { display: flex; align-items: center; gap: 8px; padding: 14px var(--gutter); }
   .logo { display: flex; align-items: center; gap: 8px; margin-right: 20px; white-space: nowrap; }
-  nav { display: flex; gap: 2px; margin-right: auto; }
+  nav { display: flex; gap: 2px; margin-right: auto; transition: background-color 0.18s; }
   nav a { padding: 9px 14px; border-radius: 10px; color: var(--muted); transition: color 0.2s; -webkit-tap-highlight-color: transparent; }
   nav a:hover { color: var(--text); }
   nav { --pill: var(--sunken); }
@@ -161,6 +153,7 @@ const repo = `https://github.com/${site.components}`;
   #toast[data-on="ok"] :global(svg) { display: block; }
   #toast[data-on] { translate: -50% 0; scale: 1; opacity: 1; }
 
+  @media (prefers-reduced-motion: reduce) { nav, nav a { transition: none; } }
   @media (max-width: 760px) {
     .nav { flex-wrap: wrap; }
     .logo { margin-right: auto; }
@@ -179,7 +172,7 @@ const repo = `https://github.com/${site.components}`;
         inset: 4px auto 4px 4px; width: calc((100% - 12px) / 3);
         border-radius: 10px; background: var(--pill); pointer-events: none;
         transform: translateX(var(--tab-offset, 0px));
-        transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+        transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.18s;
       }
       nav.seg:has(a:nth-child(2)[aria-current]) { --tab-offset: calc(100% + 2px); }
       nav.seg:has(a:nth-child(3)[aria-current]) { --tab-offset: calc(200% + 4px); }
