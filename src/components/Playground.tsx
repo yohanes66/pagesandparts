@@ -52,7 +52,7 @@ export function Playground({ slug, file, backdrop, prompt, files, head, states, 
   return (
     <div className="detail">
       <div className="left">
-        <div className={`stage c-${backdrops[bg].name.split("-")[0]}`}>
+        <div className={`stage c-${backdrops[bg].name.split("-")[0]}`} data-part={slug}>
           {/* The old one stays underneath until the new one has faded in. */}
           <img className="backdrop" src={backdrops[was].src} alt="" />
           {bg !== was && <img className="backdrop fresh" key={bg} src={backdrops[bg].src} alt="" onAnimationEnd={() => setWas(bg)} />}
