@@ -1,0 +1,36 @@
+/* The part grows with the box it is in: --w and --h are its size in em. */
+.fit { position: absolute; inset: 0; display: grid; place-items: center; container-type: size; }
+.part { position: relative; font-size: min(calc(80cqw / var(--w)), calc(78cqh / var(--h)), 26px); font-weight: 500; line-height: 1.4; color: #0c0d1c; }
+.part-inner { display: grid; justify-items: center; }
+.part-cursor { position: absolute; z-index: 20; top: 0; left: 0; width: clamp(16px, 1.4em, 26px); margin: -3px 0 0 -4px; fill: #0c0d1c; stroke: #fff; stroke-width: 1.6; stroke-linejoin: round; opacity: 0; filter: drop-shadow(0 3px 5px rgb(12 13 28 / 0.3)); pointer-events: none; }
+.stage .fit { inset: 0 0 64px; }
+
+.demo-col { display: grid; justify-items: center; gap: 1.5em; }
+.demo-btn { height: 2.7em; padding: 0 1.3em; border-radius: 9em; background: #0c0d1c; color: #fff; font-weight: 600; transition: scale 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.demo-btn:active { scale: 0.94; }
+.demo-toasts { display: grid; align-content: end; justify-items: center; gap: 1.4em; height: 18em; }
+.demo-total { display: grid; place-items: center; width: 19em; padding: 1.3em 1em; border-radius: 1.6em; background: #fff; box-shadow: 0 1.2em 2.4em rgb(12 13 28 / 0.16); }
+.demo-chat { display: grid; gap: 0.9em; width: 22em; height: 15.5em; align-content: start; padding: 1.4em; border-radius: 1.6em; background: #fff; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.demo-chat > .demo-ask { justify-self: end; padding: 0.55em 1em; border-radius: 1.2em 1.2em 0.3em; background: #0c0d1c; color: #fff; font: inherit; font-weight: 500; }
+.demo-board { display: grid; gap: 0.5em; width: 21em; padding: 1.4em 1.6em; border-radius: 1.4em; background: #0c0d1c; color: #9be8c4; text-align: left; box-shadow: 0 1.4em 2.8em rgb(12 13 28 / 0.28); }
+.demo-board > span:last-child { color: #b3b5cc; font-size: 0.86em; font-weight: 400; }
+.demo-board .scramble { font-size: 1.5em; }
+
+.demo-tab { display: flex; align-items: center; gap: 1em; }
+.demo-tab img { width: 4.6em; height: 4.6em; border-radius: 1em; object-fit: cover; }
+.demo-tab b { display: block; font-size: 1.15em; font-weight: 600; }
+.demo-tab span { color: #5a5b6e; font-weight: 400; }
+
+.demo-app { display: grid; place-items: center; border-radius: 28%; color: #0c0d1c; box-shadow: inset 0 0.1em 0 rgb(255 255 255 / 0.5), 0 0.2em 0.5em rgb(12 13 28 / 0.2); }
+.demo-app svg { width: 54%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.demo-pay { text-shadow: 0 0 0.35em rgb(12 13 60 / 0.65), 0 0.06em 0.12em rgb(12 13 60 / 0.5); display: grid; grid-template: auto 1fr auto / 1fr auto; padding: 1.4em 1.5em; }
+.demo-pay > span:nth-child(2) { justify-self: end; font-weight: 600; }
+.demo-chip { width: 2.7em; height: 2em; border-radius: 0.45em; background: linear-gradient(90deg, transparent 32%, rgb(12 13 28 / 0.35) 32% 35%, transparent 35% 65%, rgb(12 13 28 / 0.35) 65% 68%, transparent 68%), linear-gradient(#ffd76f, #f3b32a); }
+.demo-pay > b { grid-row: 3; font: 500 1.05em/1 "Geist Mono Variable", ui-monospace, monospace; letter-spacing: 0.06em; align-self: end; }
+.demo-rings { display: flex; grid-row: 3; align-self: end; }
+.demo-rings i { width: 2em; height: 2em; border-radius: 50%; background: #fff; opacity: 0.9; }
+.demo-rings i + i { margin-left: -0.8em; background: #a9d4ff; opacity: 0.8; }
+.demo-back { display: grid; align-content: start; gap: 1.4em; padding: 1.5em 0; }
+.demo-back::before { content: ""; height: 2.8em; background: #0c0d1c; }
+.demo-back > span { display: flex; justify-content: space-between; margin: 0 1.5em; padding: 0.55em 0.9em; border-radius: 0.5em; background: #fff; color: #0c0d1c; font-family: "Geist Mono Variable", ui-monospace, monospace; }

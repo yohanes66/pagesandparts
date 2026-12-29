@@ -1,0 +1,32 @@
+.send { --pad: 0.4em; --thumb: 3.6em; position: relative; overflow: hidden; width: 21em; height: calc(var(--thumb) + var(--pad) * 2); border-radius: 9em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.4em rgb(12 13 28 / 0.18); user-select: none; }
+.send-text, .send-done { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 600; pointer-events: none; }
+/* A light passes over the words while it waits. The words fade as the handle runs over them. */
+.send-text {
+  padding-left: 2.6em;
+  background: linear-gradient(100deg, #5a5b6e 40%, #c3c4d2 50%, #5a5b6e 60%) 0 0 / 250% 100%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  opacity: calc(1 - var(--at) * 1.8);
+  animation: send-shine 2.8s linear infinite;
+}
+.send-fill { position: absolute; inset: 0 auto 0 0; width: calc(var(--thumb) + var(--pad) * 2 + var(--at) * (100% - var(--thumb) - var(--pad) * 2)); border-radius: 9em; background: #9be8c4; opacity: min(1, var(--at) * 6); }
+.send-thumb { position: absolute; top: var(--pad); left: var(--pad); display: grid; place-items: center; width: var(--thumb); height: var(--thumb); border-radius: 50%; background: #0c0d1c; color: #fff; cursor: grab; touch-action: none; transform: translateX(calc(var(--at) * (21em - var(--thumb) - var(--pad) * 2))); }
+.send-thumb:focus-visible { outline: 0.2em solid #2b3bff; outline-offset: 0.1em; }
+.send[data-state="held"] .send-thumb { cursor: grabbing; }
+.send:not([data-state="held"]) .send-thumb { transition: transform var(--send-back) cubic-bezier(0.3, 1.35, 0.4, 1), scale 0.3s; }
+.send:not([data-state="held"]) .send-fill { transition: width var(--send-back) cubic-bezier(0.3, 1.1, 0.4, 1), opacity 0.3s; }
+.send[data-state="held"] .send-thumb { scale: 0.94; }
+.send[data-state="sent"] .send-thumb { cursor: default; }
+.send svg { width: 1.6em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.send-arrow { transition: translate 0.3s, opacity 0.2s; }
+.send-check { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.4s 0.15s ease-out; }
+.send[data-state="sent"] .send-arrow { translate: 0.8em 0; opacity: 0; }
+.send[data-state="sent"] .send-check { stroke-dashoffset: 0; opacity: 1; }
+.send-done { opacity: 0; translate: 0 0.6em; transition: opacity 0.3s 0.15s, translate 0.5s 0.15s cubic-bezier(0.3, 1.5, 0.4, 1); }
+.send[data-state="sent"] .send-done { opacity: 1; translate: 0 0; }
+@keyframes send-shine { from { background-position: 100% 0; } to { background-position: -66% 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .send-text { animation: none; }
+  .send .send-thumb, .send .send-fill, .send-done, .send-arrow, .send-check { transition: none !important; }
+}

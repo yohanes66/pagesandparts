@@ -1,0 +1,24 @@
+.spark { overflow: hidden; width: 23em; border-radius: 1.5em; background: #0c0d1c; color: #fff; box-shadow: 0 1.4em 2.8em rgb(12 13 28 / 0.28); }
+.spark-head { display: flex; justify-content: space-between; align-items: start; padding: 1.3em 1.4em 0; color: #b3b5cc; }
+.spark-head b { display: block; margin-top: 0.1em; color: #fff; font-size: 2em; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.spark-head > div { display: flex; gap: 0.15em; }
+.spark-head button { padding: 0.35em 0.65em; border: 0; border-radius: 0.6em; background: none; color: inherit; font: inherit; font-size: 0.88em; font-weight: 500; cursor: pointer; }
+.spark-head button:hover { color: #fff; }
+.spark-head button[aria-pressed="true"] { background: #23263f; color: #fff; }
+.spark-head button:focus-visible { outline: 2px solid #a9d4ff; }
+.spark-plot { position: relative; height: 8.4em; margin-top: 0.4em; }
+.spark-plot svg { width: 100%; height: 100%; overflow: visible; }
+.spark-stroke { fill: none; stroke: #9be8c4; stroke-width: 3; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.spark-area { fill: #9be8c4; opacity: 0.12; }
+/* Uncovers the chart from left to right the first time. */
+.spark-plot svg { animation: spark-draw 1.1s cubic-bezier(0.4, 0, 0.1, 1); }
+@keyframes spark-draw { from { clip-path: inset(-20% 100% -20% 0); } to { clip-path: inset(-20% 0 -20% 0); } }
+.spark-guide { position: absolute; inset-block: 0; left: var(--x); width: 1px; background: linear-gradient(transparent, rgb(255 255 255 / 0.35)); pointer-events: none; }
+.spark-dot { position: absolute; left: var(--x); top: var(--y); width: 0.95em; height: 0.95em; border: 0.2em solid #0c0d1c; border-radius: 50%; background: #fff; box-shadow: 0 0 0 0.35em rgb(155 232 196 / 0.3); translate: -50% -50%; pointer-events: none; }
+.spark-guide, .spark-dot { transition: left 0.14s ease-out; }
+.spark-plot input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: crosshair; }
+.spark:has(input:focus-visible) .spark-dot { box-shadow: 0 0 0 0.35em #2b3bff; }
+@media (prefers-reduced-motion: reduce) {
+  .spark-plot svg { animation: none; }
+  .spark-guide, .spark-dot { transition: none; }
+}

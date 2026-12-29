@@ -1,0 +1,36 @@
+.pin { position: relative; display: grid; justify-items: center; gap: 1em; color: #0c0d1c; cursor: text; }
+.pin input { position: absolute; inset: 0; z-index: 1; width: 100%; height: 4.4em; padding: 0; border: 0; opacity: 0; font-size: 16px; cursor: text; }
+.pin-cells { display: flex; gap: 0.6em; }
+.pin-cells > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  width: 3.5em;
+  height: 4.4em;
+  border-radius: 1em;
+  background: #fff;
+  box-shadow: 0 0.5em 1.4em rgb(12 13 28 / 0.12), inset 0 0 0 0 #2b3bff;
+  transition: box-shadow 0.2s, background 0.3s, color 0.3s;
+}
+.pin-cells b { font-size: 1.9em; font-weight: 600; animation: pin-drop 0.34s cubic-bezier(0.3, 1.7, 0.5, 1); }
+@keyframes pin-drop { from { opacity: 0; translate: 0 -0.7em; scale: 0.6; filter: blur(4px); } }
+/* The next cell has a ring and a blinking caret. */
+.pin-cells > [data-next] { box-shadow: 0 0.5em 1.4em rgb(12 13 28 / 0.12), inset 0 0 0 0.1em #2b3bff; }
+.pin input:focus ~ .pin-cells [data-next] { box-shadow: 0 0.5em 1.4em rgb(12 13 28 / 0.12), inset 0 0 0 0.2em #2b3bff; }
+.pin-cells [data-next]::after { content: ""; width: 2px; height: 1.6em; border-radius: 2px; background: #2b3bff; animation: pin-caret 1s steps(1) infinite; }
+@keyframes pin-caret { 50% { opacity: 0; } }
+.pin[data-state="wrong"] .pin-cells { animation: pin-shake 0.5s 0.15s both; }
+.pin[data-state="wrong"] .pin-cells > span { background: #ffe4dd; color: #c22f0c; }
+@keyframes pin-shake {
+  15%, 55% { translate: calc(var(--pin-shake) * -1) 0; }
+  35%, 75% { translate: var(--pin-shake) 0; }
+  90% { translate: calc(var(--pin-shake) * -0.4) 0; }
+}
+.pin[data-state="right"] .pin-cells > span { background: #0c0d1c; color: #9be8c4; transition-delay: calc(var(--i) * var(--pin-wave)); animation: pin-wave 0.55s calc(var(--i) * var(--pin-wave)) cubic-bezier(0.3, 0, 0.3, 1); }
+@keyframes pin-wave { 40% { translate: 0 -0.8em; } 70% { translate: 0 0.12em; } }
+.pin-note { padding: 0.35em 0.9em; border-radius: 9em; background: #0c0d1c; color: #fff; font-size: 0.9em; font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  .pin-cells *, .pin[data-state="right"] .pin-cells > span { animation: none; transition-delay: 0s; }
+  .pin[data-state="wrong"] .pin-cells { --pin-shake: 0em; }
+}

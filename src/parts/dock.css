@@ -1,0 +1,43 @@
+.dock {
+  display: flex;
+  align-items: flex-end;
+  height: 4.4em;
+  margin: 0;
+  padding: 0.6em;
+  border-radius: 1.5em;
+  background: rgb(255 255 255 / 0.72);
+  box-shadow: 0 1.4em 3em rgb(12 13 28 / 0.2), inset 0 0 0 1px rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(14px);
+  list-style: none;
+}
+.dock li { position: relative; width: calc(3.2em * var(--size)); height: calc(3.2em * var(--size)); padding: 0 0.22em; transition: width 0.16s ease-out, height 0.16s ease-out; }
+.dock button { display: grid; place-items: center; width: 100%; height: 100%; padding: 0; border: 0; border-radius: 28%; background: none; color: inherit; cursor: pointer; }
+.dock button > * { width: 100%; height: 100%; }
+.dock button:focus-visible { outline: 3px solid #2b3bff; outline-offset: 2px; }
+.dock button[data-hop] { animation: dock-hop 0.7s cubic-bezier(0.3, 0, 0.4, 1); }
+.dock span[data-on], .dock li > span {
+  position: absolute;
+  bottom: calc(100% + 0.7em);
+  left: 50%;
+  padding: 0.35em 0.75em;
+  border-radius: 0.6em;
+  background: #0c0d1c;
+  color: #fff;
+  font-size: 0.85em;
+  font-weight: 500;
+  white-space: nowrap;
+  translate: -50% 0.4em;
+  opacity: 0;
+  pointer-events: none;
+  transition: 0.16s;
+}
+.dock span[data-on] { translate: -50% 0; opacity: 1; }
+@keyframes dock-hop {
+  25% { translate: 0 -46%; scale: 0.96 1.06; animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.6); }
+  50% { translate: 0 0; scale: 1.08 0.9; }
+  70% { translate: 0 -14%; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock li, .dock span { transition: none; }
+  .dock button[data-hop] { animation: none; }
+}

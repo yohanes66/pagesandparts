@@ -1,0 +1,21 @@
+.pill { display: inline-flex; align-items: center; gap: 0.7em; height: 3.6em; padding: 0 1.5em 0 0.7em; border-radius: 9em; background: #0c0d1c; color: #fff; font-weight: 600; box-shadow: 0 1.1em 2.4em rgb(12 13 28 / 0.28); }
+.pill-icon { display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: 50%; background: #23263f; color: #a9d4ff; transition: background 0.3s, color 0.3s, scale var(--pill-ms) var(--pill-ease); }
+.pill-icon svg { width: 1.6em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.pill-icon svg > * { transform-origin: center; transition: stroke-dashoffset 0.4s, scale 0.35s, opacity 0.2s; }
+.pill-dot { fill: currentColor; stroke: none; }
+.pill:not([data-state="idle"]) .pill-dot { scale: 0; }
+.pill-ring { stroke-dasharray: 0.28 1; opacity: 0; }
+[data-state="loading"] .pill-ring { opacity: 1; animation: pill-spin 0.8s linear infinite; }
+@keyframes pill-spin { to { rotate: 360deg; } }
+.pill-check, .pill-cross { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+[data-state="done"] .pill-check, [data-state="failed"] .pill-cross { stroke-dashoffset: 0; opacity: 1; transition-delay: 0.12s; }
+.pill[data-state="done"] .pill-icon { background: #9be8c4; color: #0c0d1c; animation: pill-pop var(--pill-ms) var(--pill-ease); }
+.pill[data-state="failed"] .pill-icon { background: #ff7a59; color: #0c0d1c; animation: pill-pop var(--pill-ms) var(--pill-ease); }
+@keyframes pill-pop { from { scale: 0.5; } }
+.pill-clip { display: block; line-height: 2; transition: width var(--pill-ms) var(--pill-ease); }
+.pill-clip > span { display: block; width: max-content; animation: pill-text calc(var(--pill-ms) * 0.8) cubic-bezier(0.2, 1, 0.3, 1); }
+@keyframes pill-text { from { opacity: 0; filter: blur(6px); translate: 0 0.8em; } }
+@media (prefers-reduced-motion: reduce) {
+  .pill-clip, .pill-icon, .pill-icon svg > * { transition: none; }
+  .pill-clip > span, .pill .pill-icon { animation: none !important; }
+}

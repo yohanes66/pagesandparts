@@ -1,0 +1,4 @@
+.scramble { position: relative; font-family: ui-monospace, "Geist Mono Variable", "SF Mono", Menlo, monospace; font-weight: 600; white-space: pre; }
+.scramble [data-wait] { opacity: 0.45; }
+.scramble span:not([data-wait]) { transition: opacity 0.3s; }
+.scramble-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

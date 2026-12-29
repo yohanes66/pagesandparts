@@ -1,0 +1,28 @@
+.alert { --tone: #0f7a50; --soft: #9be8c4; overflow: hidden; width: 23em; border-radius: 1.6em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.alert[data-below] { --tone: #c93a17; --soft: #ffb39f; }
+.alert-head { display: flex; justify-content: space-between; align-items: start; padding: 1.2em 1.4em 0; color: #5a5b6e; }
+.alert-when { display: block; animation: alert-in 0.3s ease-out; }
+.alert-head b { display: block; color: #0c0d1c; font-size: 1.9em; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.alert-away { padding: 0.3em 0.7em; border-radius: 9em; background: color-mix(in srgb, var(--soft), #fff 50%); color: var(--tone); font-weight: 600; font-variant-numeric: tabular-nums; transition: background-color 0.3s, color 0.3s; }
+.alert-plot { position: relative; height: 11.5em; margin-top: 0.6em; }
+.alert-plot > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.alert-plot > svg path { fill: none; stroke: #0c0d1c; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+/* The area between the price now and the alert. It opens from whichever side the line is on. */
+.alert-zone { position: absolute; inset: min(var(--y), var(--now)) 0 calc(100% - max(var(--y), var(--now))); background: var(--soft); opacity: 0.32; transition: background-color 0.3s; }
+.alert-now { position: absolute; top: var(--now); left: 0; right: 0; border-top: 1px dashed #a6a8bd; }
+.alert-now span { position: absolute; left: 1.6em; padding: 0.2em 0.65em; border-radius: 9em; background: #f1f1f6; font-size: 0.86em; translate: 0 -50%; }
+.alert-line { position: absolute; top: var(--y); left: 0; right: 0; height: 2.6em; translate: 0 -50%; cursor: ns-resize; touch-action: none; outline: 0; }
+.alert-line::before { content: ""; position: absolute; inset: calc(50% - 0.1em) 0; border-radius: 1em; background: var(--tone); transition: background-color 0.3s, scale 0.3s; }
+.alert[data-held] .alert-line::before { scale: 1 1.6; }
+.alert-line i { position: absolute; right: 1.2em; display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--tone); color: #fff; box-shadow: 0 0 0 0.25em #fff, 0 0.5em 1.2em rgb(12 13 28 / 0.25); transition: scale 0.35s cubic-bezier(0.3, 1.8, 0.4, 1), background-color 0.3s; }
+.alert-line:hover i { scale: 1.08; }
+.alert[data-held] .alert-line i { scale: 1.2; }
+.alert-line:focus-visible i { outline: 0.2em solid #2b3bff; outline-offset: 0.3em; }
+.alert-line svg { width: 1.45em; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 12%; }
+.alert-line svg[data-ring] { animation: alert-ring 1s ease-in-out; }
+@keyframes alert-ring { 12% { rotate: var(--swing); } 30% { rotate: calc(var(--swing) * -0.8); } 48% { rotate: calc(var(--swing) * 0.55); } 66% { rotate: calc(var(--swing) * -0.32); } 82% { rotate: calc(var(--swing) * 0.14); } }
+@keyframes alert-in { from { opacity: 0; translate: 0 0.3em; } }
+@media (prefers-reduced-motion: reduce) {
+  .alert-line svg[data-ring], .alert-when { animation: none; }
+  .alert-line i { transition: none; }
+}

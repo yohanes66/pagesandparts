@@ -1,0 +1,128 @@
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+
+/* Tokens from the Figma variables, light value first. */
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#fff, #0b0c16);
+  --sunken: light-dark(#f1f1f6, #171928);
+  --ink: light-dark(#0c0d1c, #12142a);
+  --ink-raised: light-dark(#1d1f36, #23263f);
+  --text: light-dark(#0c0d1c, #f7f7fb);
+  --muted: light-dark(#5a5b6e, #a6a8bd);
+  --hairline: light-dark(#dddee8, #2b2e47);
+  --ink-line: #363955;
+  --action: light-dark(#0c0d1c, #f7f7fb);
+  --action-text: light-dark(#fff, #0c0d1c);
+  --cobalt: #2b3bff;
+  --focus: light-dark(#2b3bff, #a9d4ff);
+
+  --sans: "Geist Variable", system-ui, sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, monospace;
+  --gutter: 32px;
+  --gap: 20px;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* Shown while a backdrop loads. The names match the first word of the files in assets/backdrops. */
+.c-lilac { background: #c9bcff; }
+.c-sun { background: #ffc53d; }
+.c-coral { background: #ff7a59; }
+.c-mint { background: #9be8c4; }
+.c-pink { background: #ffb8e0; }
+.c-sky { background: #a9d4ff; }
+.c-ink { background: #14162b; }
+.backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+*, ::before, ::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 500 14px/1.3 var(--sans);
+  letter-spacing: -0.004em;
+  -webkit-font-smoothing: antialiased;
+}
+h1, h2, h3, p, ul, dl, dd, figure, pre { margin: 0; padding: 0; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+img, svg, iframe, video { display: block; }
+img { max-width: 100%; height: auto; }
+button, input, select { font: inherit; letter-spacing: inherit; color: inherit; }
+button { border: 0; padding: 0; background: none; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+code, pre { font: 400 13px/1.7 var(--mono); letter-spacing: -0.01em; }
+
+.meta { font-size: 13px; font-weight: 400; line-height: 1.4; letter-spacing: 0; color: var(--muted); }
+.title { font-size: 18px; font-weight: 600; line-height: 1.34; letter-spacing: -0.012em; }
+.title-l { font-size: 24px; font-weight: 600; line-height: 1.26; letter-spacing: -0.02em; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  background: var(--action);
+  color: var(--action-text);
+  transition: opacity 0.15s;
+}
+.btn:hover { opacity: 0.86; }
+.btn.secondary { border: 1px solid var(--hairline); background: var(--page); color: var(--text); }
+.btn.secondary:hover { opacity: 1; background: var(--sunken); }
+
+/* Moving around. Everything that reacts to you does so with the same short, soft timing.
+   :where keeps this weaker than any component, and it never reaches the parts on show. */
+:where(.nav, .bar, .side, .toolbar, .code-bar, .crumbs, .sections, .empty, footer) :where(a, button, select) {
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s, opacity 0.2s, scale 0.3s cubic-bezier(0.3, 1.6, 0.4, 1);
+}
+:where(.nav, .bar, .side, .toolbar, .code-bar, .sections, .empty) :where(button, .btn, .icon):active { scale: 0.96; transition-duration: 0.08s; }
+@keyframes rise { from { opacity: 0; translate: 0 12px; } }
+@keyframes fade { from { opacity: 0; } }
+
+.nav { view-transition-name: nav; }
+.stage { view-transition-name: stage; }
+.side { view-transition-name: side; }
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1); }
+::view-transition-old(root) { animation-duration: 0.16s; }
+::view-transition-new(root) { animation-duration: 0.34s; }
+/* The header is the same on both pages, so it should not blink. */
+::view-transition-old(nav) { display: none; }
+::view-transition-new(nav) { animation: none; }
+/* Tile and stage have different shapes. Both pictures fill the moving box instead of being squashed. */
+::view-transition-group(stage) { z-index: 1; }
+::view-transition-image-pair(stage) { overflow: clip; border-radius: 20px; }
+::view-transition-old(stage), ::view-transition-new(stage) { width: 100%; height: 100%; object-fit: cover; }
+::view-transition-new(side):only-child { animation: rise 0.45s 0.06s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+::view-transition-old(side):only-child { animation-duration: 0.14s; }
+
+/* The chosen tab in a row of tabs: one pill that slides. Without anchor support the tab colours itself. */
+:where(.seg) { position: relative; }
+.seg { isolation: isolate; anchor-scope: --chosen; }
+@supports (anchor-name: --chosen) {
+  .seg button[aria-pressed="true"] { anchor-name: --chosen; background: none !important; }
+  .seg::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    position-anchor: --chosen;
+    inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+    border-radius: 10px;
+    background: var(--pill);
+    transition: inset 0.38s cubic-bezier(0.25, 0.9, 0.25, 1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { scroll-behavior: auto !important; }
+  :where(.nav, .bar, .side, .toolbar, .code-bar, .crumbs, .sections, .empty, footer) :where(a, button, select), .seg::before { transition: none; }
+}
+@media (max-width: 760px) {
+  :root { --gutter: 14px; --gap: 10px; }
+}

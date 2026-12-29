@@ -1,0 +1,35 @@
+.receipts { width: 23em; margin: 0; padding: 0.6em; border-radius: 1.6em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); list-style: none; }
+.receipts li { transition: opacity 0.3s; }
+.receipts[data-open] li:not([data-on]) { opacity: 0.45; }
+.receipts[data-open] li:not([data-on]):is(:hover, :focus-within) { opacity: 1; }
+.receipts button { display: flex; align-items: center; gap: 0.8em; width: 100%; padding: 0.6em 0.7em; border: 0; border-radius: 1.1em; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; transition: background-color 0.2s; }
+.receipts button:hover { background: #f1f1f6; }
+.receipts button:focus-visible { outline: 0.15em solid #2b3bff; }
+.receipts i { display: grid; place-items: center; flex: none; width: 2.5em; height: 2.5em; border-radius: 0.8em; }
+.receipts svg { width: 55%; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.receipts small { display: block; color: #5a5b6e; font-size: 0.85em; font-weight: 400; }
+.receipts b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.receipts b[data-in] { color: #0f7a50; }
+/* The row makes room smoothly, the paper comes out in little stops like a real printer. */
+.receipts-slot { display: grid; grid-template-rows: 0fr; margin: 0 0.7em; transition: grid-template-rows 0.32s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.receipts li[data-on] .receipts-slot { grid-template-rows: 1fr; transition-duration: var(--print); }
+.receipts-slot > div { overflow: hidden; min-height: 0; border-top: 0.2em solid transparent; border-radius: 0.2em 0.2em 0 0; transition: border-color 0.2s; }
+.receipts li[data-on] .receipts-slot > div { border-color: #0c0d1c; }
+.receipts dl {
+  --tooth: 0.7em;
+  margin: 0 0.5em 0.5em;
+  padding: 0.7em 1em 1.2em;
+  background: #f1f1f6;
+  font: 400 0.86em/1.75 ui-monospace, "SF Mono", Menlo, monospace;
+  translate: 0 -100%;
+  transition: translate 0.32s;
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% 100% / var(--tooth) 51% repeat-x, linear-gradient(#000 0 0) top / 100% 50% no-repeat;
+}
+.receipts li[data-on] dl { translate: 0 0; transition: translate var(--print) var(--feed); }
+.receipts dl div { display: flex; justify-content: space-between; gap: 1em; }
+.receipts dl div:last-child { margin-top: 0.3em; padding-top: 0.3em; border-top: 1px dashed #a6a8bd; font-weight: 600; }
+.receipts dt { color: #5a5b6e; }
+.receipts dd { margin: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .receipts li, .receipts .receipts-slot, .receipts dl { transition: none !important; }
+}

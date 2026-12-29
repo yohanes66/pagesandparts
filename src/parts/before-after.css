@@ -1,0 +1,95 @@
+.before-after {
+  position: relative;
+  overflow: hidden;
+  width: 30em;
+  max-width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 1.2em;
+  isolation: isolate;
+}
+.before-after img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.before-after-top {
+  clip-path: inset(0 calc(100% - var(--ba-at)) 0 0);
+}
+/* One handle wider than the photo, so the centre of the thumb always sits on the divider. */
+.before-after input {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(var(--ba-handle) / -2);
+  width: calc(100% + var(--ba-handle));
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: ew-resize;
+  appearance: none;
+  touch-action: pan-y;
+}
+.before-after input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--ba-handle);
+  height: 100vh;
+}
+.before-after input::-moz-range-thumb {
+  width: var(--ba-handle);
+  height: 100vh;
+  border: 0;
+}
+.before-after-line,
+.before-after-handle {
+  position: absolute;
+  left: var(--ba-at);
+  translate: -50% 0;
+  pointer-events: none;
+}
+.before-after-line {
+  inset-block: 0;
+  width: 2px;
+  background: #fff;
+}
+.before-after-handle {
+  top: 50%;
+  width: var(--ba-handle);
+  height: var(--ba-handle);
+  translate: -50% -50%;
+  padding: calc(var(--ba-handle) * 0.28);
+  border-radius: 50%;
+  background: #fff;
+  fill: none;
+  stroke: #0c0d1c;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  box-shadow: 0 6px 24px rgb(12 13 28 / 0.28);
+}
+.before-after input:focus-visible ~ .before-after-handle {
+  outline: 3px solid #2b3bff;
+  outline-offset: 3px;
+}
+.before-after-label {
+  position: absolute;
+  top: 1em;
+  left: 1em;
+  padding: 0.35em 0.85em;
+  border-radius: 99px;
+  background: #fff;
+  color: #0c0d1c;
+  font-weight: 500;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+.before-after-label:last-child {
+  left: auto;
+  right: 1em;
+  background: #0c0d1c;
+  color: #fff;
+}
+.before-after-label[data-off] {
+  opacity: 0;
+}

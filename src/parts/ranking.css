@@ -1,0 +1,30 @@
+.rank { position: relative; width: 23em; height: calc(var(--rows) * 3em + 1.6em); margin: 0; padding: 0; border-radius: 1.5em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); list-style: none; }
+.rank li {
+  --spring: cubic-bezier(0.3, 1.25, 0.4, 1);
+  position: absolute;
+  inset: 0.8em 1.2em auto;
+  display: grid;
+  grid-template-columns: 1.4em 1fr 3em;
+  align-items: center;
+  gap: 0.5em;
+  height: 3em;
+  transform: translateY(calc(var(--place) * 100%));
+  transition: transform var(--rank-ms) var(--spring);
+  transition-delay: calc(var(--place) * var(--rank-step));
+}
+.rank-place { color: #5a5b6e; font-variant-numeric: tabular-nums; }
+.rank-bar { position: relative; display: flex; align-items: center; height: 2.3em; }
+.rank-bar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0.75em;
+  background: var(--color);
+  width: calc(var(--share) * 100%);
+  transition: width var(--rank-ms) var(--spring);
+}
+.rank-bar > span { position: relative; padding-left: 0.85em; font-weight: 600; white-space: nowrap; }
+.rank-value { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) {
+  .rank li, .rank-bar::before { transition: none; }
+}

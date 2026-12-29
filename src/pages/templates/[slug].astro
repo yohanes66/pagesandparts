@@ -1,0 +1,200 @@
+---
+import type { ImageMetadata } from "astro";
+import "../../styles/detail.css";
+import Art from "../../components/Art.astro";
+import Backdrop from "../../components/Backdrop.astro";
+import Base from "../../layouts/Base.astro";
+import CoffeeCard from "../../components/CoffeeCard.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import Command from "../../components/Command.astro";
+import Feed from "../../components/Feed.astro";
+import Icon from "../../components/Icon.astro";
+import films from "../../films.json";
+import { command, components, href, related, site, templates } from "../../content";
+
+export const getStaticPaths = () => templates.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+const { item } = Astro.props;
+
+const shots = import.meta.glob<{ default: ImageMetadata }>("../../assets/sections/*.webp", { eager: true });
+const times = films[item.slug as keyof typeof films] as unknown as Record<string, [number, number]>;
+const get = command(item);
+const prompt = `Set up this website template for me: run "${get}", then "npm ci" and "npm run dev" inside the new folder. Read its README, then help me replace the brand name, copy and photos with my own. Keep the layout and the motion as they are.`;
+const added = new Date(item.added).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const facts = [["Built with", item.stack], ["Sections", item.sections.length], ["Licence", "MIT, free"], ["Added", added]];
+const parts = (item.parts ?? []).map(([slug, where]) => ({ part: components.find((c) => c.slug === slug)!, where }));
+---
+<Base title={item.name} description={item.description} active="template">
+  <Crumbs item={item} />
+  <div class="detail">
+    <div class="left">
+      <div class:list={["stage", "device-stage", `c-${item.backdrop.split("-")[0]}`]}>
+        <Backdrop name={item.backdrop} sizes="(max-width: 1100px) 100vw, 1000px" />
+        <div class="browser">
+          <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="screen">
+            <video src={`/films/${item.slug}.mp4`} poster={`/films/${item.slug}.webp`} muted loop playsinline preload="metadata" aria-label={`${item.name}, scrolling from top to bottom`}></video>
+            <iframe data-src={item.demo} title={`${item.name}, live`} hidden></iframe>
+          </div>
+        </div>
+        <div class="toolbar seg" role="group" aria-label="Preview">
+          <button type="button" aria-pressed="true" data-size="1280x800" data-film-button aria-label="Auto scroll, play or pause"><Icon name="play" size={16} /><Icon name="pause" size={16} /><span>Auto scroll</span></button>
+          <button type="button" aria-pressed="false" data-size="1440x972"><Icon name="monitor" size={16} /><span>Desktop</span></button>
+          <button type="button" aria-pressed="false" data-size="820x1100"><Icon name="tablet" size={16} /><span>Tablet</span></button>
+          <button type="button" aria-pressed="false" data-size="390x844"><Icon name="phone" size={16} /><span>Phone</span></button>
+        </div>
+      </div>
+      <section class="sections">
+        <h2 class="title-l">{item.sections.length} sections</h2>
+        <ul>
+          {item.sections.map(([file, label]) => {
+            const [from, to] = times[file];
+            return (
+              <li>
+                <button type="button" data-from={from} data-to={to}>
+                  <span class="clip"><video data-film data-from={from} data-to={to} src={`/films/${item.slug}-s.mp4`} poster={shots[`../../assets/sections/${item.slug}-${file}.webp`]!.default.src} width="640" height="400" muted playsinline preload="none" aria-hidden="true"></video></span>
+                  {label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    </div>
+
+    <div class="side">
+      <div class="head"><h1>{item.name}</h1><p>{item.description}</p></div>
+      <div class="get">
+        <Command text={get} />
+        <div>
+          <a class="btn" href={item.demo} target="_blank" rel="noopener">Live preview <Icon name="arrow-up-right" /></a>
+          <button class="btn secondary" type="button" data-copy={prompt}>Copy prompt <Icon name="copy" /></button>
+        </div>
+      </div>
+      <dl class="facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      {parts.length > 0 && (
+        <section class="parts">
+          <h2 class="title">Parts from this page</h2>
+          {parts.map(({ part, where }) => (
+            <a href={href(part)}>
+              <span class="thumb"><Art item={part} still /></span>
+              <span>{part.name}<span class="meta">{where}</span></span>
+              <Icon name="arrow-up-right" size={16} />
+            </a>
+          ))}
+        </section>
+      )}
+      <CoffeeCard />
+      <a class="meta source" href={`https://github.com/${site.templates}/tree/main/apps/${item.folder}`}>See the code on GitHub</a>
+    </div>
+  </div>
+  <section class="more"><h2 class="title-l">More like this</h2><Feed items={related(item)} /></section>
+</Base>
+
+<script>
+  import { calm, playInView } from "../../components/film";
+
+  const stage = document.querySelector<HTMLElement>(".device-stage")!;
+  const screen = stage.querySelector<HTMLElement>(".screen")!;
+  const film = stage.querySelector("video")!;
+  const frame = stage.querySelector("iframe")!;
+  const sizes = [...stage.querySelectorAll<HTMLButtonElement>("[data-size]")];
+  const sections = [...document.querySelectorAll<HTMLButtonElement>(".sections button")];
+  const auto = sizes[0];
+  /** Set while one section is on repeat. */
+  let only: HTMLButtonElement | null = null;
+  /** Set when the visitor paused the film, so scrolling back does not start it again. */
+  let paused = calm;
+
+  // The live site keeps its real width inside the frame and is scaled to fit the stage.
+  function fit() {
+    const [w, h] = sizes.find((b) => b.ariaPressed === "true")!.dataset.size!.split("x").map(Number);
+    const scale = Math.min(840 / w, (stage.clientWidth * 0.9) / w, (stage.clientHeight - 176) / h);
+    screen.style.width = `${w * scale}px`;
+    screen.style.height = `${h * scale}px`;
+    frame.style.cssText = `width:${w}px;height:${h}px;scale:${scale}`;
+  }
+  function choose(button: HTMLButtonElement) {
+    for (const b of sizes) b.ariaPressed = String(b === button);
+    const live = button !== auto;
+    if (live && !frame.src) frame.src = frame.dataset.src!;
+    frame.hidden = !live;
+    if (!calm) (live ? frame : film).animate({ opacity: [0, 1] }, { duration: 450, easing: "ease-out" });
+    film.hidden = live;
+    if (live) film.pause();
+    fit();
+  }
+  const play = () => { paused = false; film.play().catch(() => {}); };
+
+  for (const b of sizes) b.addEventListener("click", () => {
+    if (b !== auto) return choose(b);
+    if (film.hidden || only) { only = null; choose(auto); play(); }
+    else if (film.paused) play();
+    else { paused = true; film.pause(); }
+  });
+  film.addEventListener("click", () => auto.click());
+  for (const b of sections) b.addEventListener("click", () => {
+    only = b;
+    choose(auto);
+    film.currentTime = Number(b.dataset.from);
+    play();
+    stage.scrollIntoView({ block: "center", behavior: calm ? "auto" : "smooth" });
+  });
+  for (const type of ["play", "pause"]) film.addEventListener(type, () => { auto.dataset.on = String(!film.paused); });
+  film.addEventListener("timeupdate", () => {
+    const t = film.currentTime;
+    if (only && t >= Number(only.dataset.to)) film.currentTime = Number(only.dataset.from);
+    // Marks the section that is on screen.
+    const now = only ?? sections.findLast((b) => t >= Number(b.dataset.from) - 0.5);
+    for (const b of sections) b.toggleAttribute("data-now", b === now);
+  });
+
+  new ResizeObserver(fit).observe(stage);
+  setTimeout(() => { screen.dataset.ready = ""; }, 300);
+  new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) film.pause();
+    else if (!paused && !film.hidden) film.play().catch(() => {});
+  }, { threshold: 0.2 }).observe(stage);
+  document.querySelectorAll<HTMLVideoElement>(".sections [data-film]").forEach(playInView);
+</script>
+
+<style>
+  .device-stage { height: 720px; place-items: start center; padding-top: 48px; }
+  .browser { position: relative; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 30px 60px rgb(8 8 31 / 0.28); }
+  .dots { display: flex; align-items: center; gap: 7px; height: 36px; padding-left: 14px; }
+  .dots i { width: 9px; height: 9px; border-radius: 50%; background: #dddee8; }
+  .screen { overflow: hidden; background: #f1f1f6; }
+  /* Only after the first layout, so the frame does not grow on arrival. */
+  .screen[data-ready] { transition: width 0.5s cubic-bezier(0.25, 0.9, 0.25, 1), height 0.5s cubic-bezier(0.25, 0.9, 0.25, 1); }
+  @media (prefers-reduced-motion: reduce) { .screen[data-ready] { transition: none; } }
+  .toolbar { --pill: #fff; }
+  .screen video { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
+  iframe { border: 0; transform-origin: 0 0; }
+  [data-film-button] :global(svg:nth-of-type(2)), [data-on="true"] :global(svg:nth-of-type(1)) { display: none; }
+  [data-on="true"] :global(svg:nth-of-type(2)) { display: block; }
+
+  .sections { padding-top: 20px; }
+  .sections ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .sections button { width: 100%; text-align: left; }
+  .clip { position: relative; display: block; overflow: hidden; margin-bottom: 8px; border-radius: 14px; box-shadow: 0 0 0 1px var(--hairline); transition: box-shadow 0.25s, translate 0.25s; }
+  .clip video { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; }
+  .sections button:hover .clip { translate: 0 -3px; box-shadow: 0 0 0 1px var(--hairline), 0 12px 24px rgb(8 8 31 / 0.16); }
+  .sections button[data-now] .clip { box-shadow: 0 0 0 2px var(--page), 0 0 0 4px var(--focus); }
+  .sections button:focus-visible { outline: 0; }
+  .sections button:focus-visible .clip { outline: 2px solid var(--focus); outline-offset: 5px; }
+
+  .get { display: grid; gap: 10px; min-width: 0; }
+  .get > div:last-child { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .parts { display: grid; gap: 10px; }
+  .parts a { display: flex; align-items: center; gap: 12px; padding: 8px 14px 8px 8px; border: 1px solid var(--hairline); border-radius: 16px; }
+  .parts a:hover { background: var(--sunken); }
+  .parts a > span:nth-child(2) { flex: 1; }
+  .parts .meta { display: block; }
+  .thumb { position: relative; overflow: hidden; width: 72px; height: 54px; border-radius: 10px; }
+  .source { justify-self: start; text-decoration: underline; text-underline-offset: 3px; }
+
+  @media (max-width: 760px) {
+    .device-stage { height: 400px; padding-top: 28px; }
+    .device-stage .toolbar button:not([aria-pressed="true"]) span { display: none; }
+    .sections ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  }
+</style>

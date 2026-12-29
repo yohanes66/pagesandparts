@@ -1,0 +1,33 @@
+.candle { overflow: hidden; width: 25em; padding: 1.3em 1.4em 1.1em; border-radius: 1.6em; background: #0c0d1c; color: #fff; box-shadow: 0 1.4em 2.8em rgb(12 13 28 / 0.28); }
+.candle-head { display: flex; justify-content: space-between; align-items: start; color: #b3b5cc; }
+.candle-head b { display: block; margin-top: 0.05em; color: #fff; font-size: 1.9em; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.candle-change { padding: 0.3em 0.7em; border-radius: 9em; background: rgb(155 232 196 / 0.16); color: #9be8c4; font-weight: 600; font-variant-numeric: tabular-nums; transition: background-color 0.3s, color 0.3s; }
+.candle-change[data-down] { background: rgb(255 122 89 / 0.18); color: #ff9a80; }
+.candle-plot { position: relative; overflow: hidden; height: 9em; margin: 0.8em 0; border-radius: 0.4em; cursor: crosshair; touch-action: pan-y; }
+.candle-plot:focus-visible { outline: 0.15em solid #a9d4ff; outline-offset: 0.3em; }
+.candle-plot i {
+  --w: calc(100% / var(--count));
+  position: absolute;
+  top: var(--top);
+  left: calc(var(--x) * var(--w));
+  width: var(--w);
+  height: var(--tall);
+  color: #9be8c4;
+  transition: left var(--candle-ms) cubic-bezier(0.3, 0.9, 0.2, 1), top var(--candle-ms) cubic-bezier(0.3, 0.9, 0.2, 1), height var(--candle-ms) cubic-bezier(0.3, 0.9, 0.2, 1), opacity 0.25s;
+  animation: candle-in var(--candle-ms) cubic-bezier(0.3, 1.3, 0.4, 1);
+}
+.candle-plot i[data-down] { color: #ff7a59; }
+.candle-plot i[data-gone] { opacity: 0; }
+/* While one is picked the rest step back. */
+.candle-plot:has([data-on]) i:not([data-on]) { opacity: 0.4; }
+.candle-plot i::before, .candle-plot i::after { content: ""; position: absolute; background: currentColor; }
+.candle-plot i::before { inset: 0 calc(50% - 0.05em); }
+.candle-plot i::after { inset: var(--from) 18% var(--to); min-height: 0.15em; border-radius: 0.2em; }
+.candle-line { position: absolute; top: var(--y); left: 0; right: 0; border-top: 1px dashed rgb(255 255 255 / 0.4); transition: top 0.25s ease-out; pointer-events: none; }
+.candle dl { display: flex; justify-content: space-between; margin: 0; }
+.candle dt { color: #b3b5cc; font-size: 0.8em; font-weight: 400; }
+.candle dd { margin: 0; font-size: 0.92em; font-variant-numeric: tabular-nums; }
+@keyframes candle-in { from { opacity: 0; scale: 1 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .candle-plot i, .candle-line { animation: none; transition: none; }
+}

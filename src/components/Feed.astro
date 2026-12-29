@@ -1,0 +1,39 @@
+---
+import Tile from "./Tile.astro";
+import CoffeeCard from "./CoffeeCard.astro";
+import { columns, few } from "./grid";
+import type { Item } from "../content";
+
+interface Props { items: Item[]; coffee?: boolean }
+const { items, coffee } = Astro.props;
+const n = items.length;
+---
+<ul class="feed" data-even={n <= few || undefined} style={`--cols: ${columns(n, 4)}; --cols-m: ${columns(n, 3)}`}>
+  {items.map((item, i) => <>
+    <Tile item={item} />
+    {coffee && i === Math.min(9, items.length - 1) && <li class="coffee-slot"><CoffeeCard /></li>}
+  </>)}
+</ul>
+
+<style>
+  /* Masonry with plain grid: rows are 2px tall and each tile spans its own height plus the gap.
+     Tiles that get hidden simply drop out, so filtering needs no layout code. */
+  .feed { --k: 1; --row-gap: 22; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 2px; column-gap: var(--gap); }
+  .feed > :global(.tile) { grid-row: span calc((var(--h) * var(--k) + var(--row-gap)) / 2); margin-bottom: calc(var(--row-gap) * 1px); }
+  .coffee-slot { grid-row: span 44; }
+  /* A handful of tiles: one height, and as many columns as fill the last row. Phones keep the two uneven columns. */
+  @media (min-width: 761px) {
+    .feed[data-even] { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+    .feed[data-even] > :global(.tile) { --h: 340 !important; }
+    .feed[data-even] > .coffee-slot { order: 1; }
+  }
+  @media (min-width: 761px) and (max-width: 1100px) {
+    .feed[data-even] { grid-template-columns: repeat(var(--cols-m), minmax(0, 1fr)); }
+    :global(.more) .feed > :global(.tile:nth-child(n + 4)) { display: none; }
+  }
+  @media (max-width: 1100px) { .feed:not([data-even]) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 760px) {
+    .feed { --k: 0.68; --row-gap: 14; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .coffee-slot { order: 1; grid-column: 1 / -1; }
+  }
+</style>

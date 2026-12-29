@@ -1,0 +1,10 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import type { Backdrop } from "../content";
+
+interface Props { name: Backdrop; sizes?: string }
+const { name, sizes = "(max-width: 760px) 50vw, 340px" } = Astro.props;
+const all = import.meta.glob<{ default: ImageMetadata }>("../assets/backdrops/*.webp", { eager: true });
+---
+<Image class="backdrop" src={all[`../assets/backdrops/${name}.webp`]!.default} alt="" widths={[480, 800, 1600]} sizes={sizes} loading="lazy" />

@@ -1,0 +1,601 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "pagesandparts",
+  "homepage": "https://github.com/yohanes66/pagesandparts",
+  "items": [
+    {
+      "name": "swap-card",
+      "type": "registry:item",
+      "title": "Swap card",
+      "description": "Two tokens trade places. They swing past each other, and what you got becomes what you pay.",
+      "files": [
+        {
+          "path": "src/parts/swap-card.tsx",
+          "type": "registry:file",
+          "target": "~/components/swap-card.tsx"
+        },
+        {
+          "path": "src/parts/swap-card.css",
+          "type": "registry:file",
+          "target": "~/components/swap-card.css"
+        }
+      ]
+    },
+    {
+      "name": "swipe-deck",
+      "type": "registry:item",
+      "title": "Swipe deck",
+      "description": "A pile of cards you throw left or right. A quick flick is enough, and there are buttons if you would rather not drag.",
+      "files": [
+        {
+          "path": "src/parts/swipe-deck.tsx",
+          "type": "registry:file",
+          "target": "~/components/swipe-deck.tsx"
+        },
+        {
+          "path": "src/parts/swipe-deck.css",
+          "type": "registry:file",
+          "target": "~/components/swipe-deck.css"
+        }
+      ]
+    },
+    {
+      "name": "rolling-number",
+      "type": "registry:item",
+      "title": "Rolling number",
+      "description": "Digits roll to their new value like an old counter, and overshoot a little before they settle.",
+      "files": [
+        {
+          "path": "src/parts/rolling-number.tsx",
+          "type": "registry:file",
+          "target": "~/components/rolling-number.tsx"
+        },
+        {
+          "path": "src/parts/rolling-number.css",
+          "type": "registry:file",
+          "target": "~/components/rolling-number.css"
+        }
+      ]
+    },
+    {
+      "name": "candle-chart",
+      "type": "registry:item",
+      "title": "Candle chart",
+      "description": "A price chart that moves along with every new candle and rescales as it goes. Point at one to read it.",
+      "files": [
+        {
+          "path": "src/parts/candle-chart.tsx",
+          "type": "registry:file",
+          "target": "~/components/candle-chart.tsx"
+        },
+        {
+          "path": "src/parts/candle-chart.css",
+          "type": "registry:file",
+          "target": "~/components/candle-chart.css"
+        }
+      ]
+    },
+    {
+      "name": "before-after",
+      "type": "registry:item",
+      "title": "Before and after",
+      "description": "Drag to compare two photos. It is a normal range input under the hood, so touch and arrow keys just work.",
+      "files": [
+        {
+          "path": "src/parts/before-after.tsx",
+          "type": "registry:file",
+          "target": "~/components/before-after.tsx"
+        },
+        {
+          "path": "src/parts/before-after.css",
+          "type": "registry:file",
+          "target": "~/components/before-after.css"
+        }
+      ]
+    },
+    {
+      "name": "allocation-ring",
+      "type": "registry:item",
+      "title": "Allocation ring",
+      "description": "Where the money is. Point at a slice and it swells while the middle tells you its share.",
+      "files": [
+        {
+          "path": "src/parts/allocation-ring.tsx",
+          "type": "registry:file",
+          "target": "~/components/allocation-ring.tsx"
+        },
+        {
+          "path": "src/parts/allocation-ring.css",
+          "type": "registry:file",
+          "target": "~/components/allocation-ring.css"
+        }
+      ]
+    },
+    {
+      "name": "hold-to-confirm",
+      "type": "registry:item",
+      "title": "Hold to confirm",
+      "description": "A button for things you cannot undo. Press and hold until it fills, let go to cancel.",
+      "files": [
+        {
+          "path": "src/parts/hold-button.tsx",
+          "type": "registry:file",
+          "target": "~/components/hold-button.tsx"
+        },
+        {
+          "path": "src/parts/hold-button.css",
+          "type": "registry:file",
+          "target": "~/components/hold-button.css"
+        }
+      ]
+    },
+    {
+      "name": "source-trace",
+      "type": "registry:item",
+      "title": "Source trace",
+      "description": "Two lists joined by lines. Pick an item and light runs to everything it is linked to.",
+      "files": [
+        {
+          "path": "src/parts/source-trace.tsx",
+          "type": "registry:file",
+          "target": "~/components/source-trace.tsx"
+        },
+        {
+          "path": "src/parts/source-trace.css",
+          "type": "registry:file",
+          "target": "~/components/source-trace.css"
+        }
+      ]
+    },
+    {
+      "name": "slide-to-send",
+      "type": "registry:item",
+      "title": "Slide to send",
+      "description": "Moving money should take a real gesture. Slide all the way to send, let go early and it springs back.",
+      "files": [
+        {
+          "path": "src/parts/slide-to-send.tsx",
+          "type": "registry:file",
+          "target": "~/components/slide-to-send.tsx"
+        },
+        {
+          "path": "src/parts/slide-to-send.css",
+          "type": "registry:file",
+          "target": "~/components/slide-to-send.css"
+        }
+      ]
+    },
+    {
+      "name": "dock",
+      "type": "registry:item",
+      "title": "Dock",
+      "description": "Icons swell under the pointer and push their neighbours aside. Click one and it hops.",
+      "files": [
+        {
+          "path": "src/parts/dock.tsx",
+          "type": "registry:file",
+          "target": "~/components/dock.tsx"
+        },
+        {
+          "path": "src/parts/dock.css",
+          "type": "registry:file",
+          "target": "~/components/dock.css"
+        }
+      ]
+    },
+    {
+      "name": "receipt-list",
+      "type": "registry:item",
+      "title": "Receipt list",
+      "description": "Tap a payment and its receipt prints out underneath, one line at a time.",
+      "files": [
+        {
+          "path": "src/parts/receipt-list.tsx",
+          "type": "registry:file",
+          "target": "~/components/receipt-list.tsx"
+        },
+        {
+          "path": "src/parts/receipt-list.css",
+          "type": "registry:file",
+          "target": "~/components/receipt-list.css"
+        }
+      ]
+    },
+    {
+      "name": "card-carousel",
+      "type": "registry:item",
+      "title": "Card carousel",
+      "description": "Photos turn away in depth as they leave the middle. It loops forever in both directions.",
+      "files": [
+        {
+          "path": "src/parts/card-carousel.tsx",
+          "type": "registry:file",
+          "target": "~/components/card-carousel.tsx"
+        },
+        {
+          "path": "src/parts/card-carousel.css",
+          "type": "registry:file",
+          "target": "~/components/card-carousel.css"
+        }
+      ]
+    },
+    {
+      "name": "elastic-tabs",
+      "type": "registry:item",
+      "title": "Elastic tabs",
+      "description": "The pill stretches towards the tab you pick, then its tail catches up.",
+      "files": [
+        {
+          "path": "src/parts/elastic-tabs.tsx",
+          "type": "registry:file",
+          "target": "~/components/elastic-tabs.tsx"
+        },
+        {
+          "path": "src/parts/elastic-tabs.css",
+          "type": "registry:file",
+          "target": "~/components/elastic-tabs.css"
+        }
+      ]
+    },
+    {
+      "name": "card-freeze",
+      "type": "registry:item",
+      "title": "Card freeze",
+      "description": "Flip the switch and frost creeps over the card until it is locked.",
+      "files": [
+        {
+          "path": "src/parts/card-freeze.tsx",
+          "type": "registry:file",
+          "target": "~/components/card-freeze.tsx"
+        },
+        {
+          "path": "src/parts/card-freeze.css",
+          "type": "registry:file",
+          "target": "~/components/card-freeze.css"
+        }
+      ]
+    },
+    {
+      "name": "theme-switch",
+      "type": "registry:item",
+      "title": "Theme switch",
+      "description": "The sun sets, a shadow turns it into a moon and the stars come out.",
+      "files": [
+        {
+          "path": "src/parts/theme-switch.tsx",
+          "type": "registry:file",
+          "target": "~/components/theme-switch.tsx"
+        },
+        {
+          "path": "src/parts/theme-switch.css",
+          "type": "registry:file",
+          "target": "~/components/theme-switch.css"
+        }
+      ]
+    },
+    {
+      "name": "toast-stack",
+      "type": "registry:item",
+      "title": "Toast stack",
+      "description": "Messages pile up in a tidy stack. Hover to spread them out, swipe one away to dismiss it.",
+      "files": [
+        {
+          "path": "src/parts/toast-stack.tsx",
+          "type": "registry:file",
+          "target": "~/components/toast-stack.tsx"
+        },
+        {
+          "path": "src/parts/toast-stack.css",
+          "type": "registry:file",
+          "target": "~/components/toast-stack.css"
+        }
+      ]
+    },
+    {
+      "name": "price-alert",
+      "type": "registry:item",
+      "title": "Price alert",
+      "description": "Drag the line to the price you care about. Drop it and the bell rings once.",
+      "files": [
+        {
+          "path": "src/parts/price-alert.tsx",
+          "type": "registry:file",
+          "target": "~/components/price-alert.tsx"
+        },
+        {
+          "path": "src/parts/price-alert.css",
+          "type": "registry:file",
+          "target": "~/components/price-alert.css"
+        }
+      ]
+    },
+    {
+      "name": "like-button",
+      "type": "registry:item",
+      "title": "Like button",
+      "description": "The heart squeezes, pops and throws confetti in two rings.",
+      "files": [
+        {
+          "path": "src/parts/like-button.tsx",
+          "type": "registry:file",
+          "target": "~/components/like-button.tsx"
+        },
+        {
+          "path": "src/parts/like-button.css",
+          "type": "registry:file",
+          "target": "~/components/like-button.css"
+        }
+      ]
+    },
+    {
+      "name": "amount-keypad",
+      "type": "registry:item",
+      "title": "Amount keypad",
+      "description": "Digits drop in, the amount shrinks to fit, and it shakes its head when you go over your balance.",
+      "files": [
+        {
+          "path": "src/parts/amount-keypad.tsx",
+          "type": "registry:file",
+          "target": "~/components/amount-keypad.tsx"
+        },
+        {
+          "path": "src/parts/amount-keypad.css",
+          "type": "registry:file",
+          "target": "~/components/amount-keypad.css"
+        }
+      ]
+    },
+    {
+      "name": "elastic-slider",
+      "type": "registry:item",
+      "title": "Elastic slider",
+      "description": "The value bubble leans back when you drag fast and swings to a stop when you do.",
+      "files": [
+        {
+          "path": "src/parts/elastic-slider.tsx",
+          "type": "registry:file",
+          "target": "~/components/elastic-slider.tsx"
+        },
+        {
+          "path": "src/parts/elastic-slider.css",
+          "type": "registry:file",
+          "target": "~/components/elastic-slider.css"
+        }
+      ]
+    },
+    {
+      "name": "expand-gallery",
+      "type": "registry:item",
+      "title": "Expanding gallery",
+      "description": "A row of narrow photos. The one you point at opens up and the others make room.",
+      "files": [
+        {
+          "path": "src/parts/expand-gallery.tsx",
+          "type": "registry:file",
+          "target": "~/components/expand-gallery.tsx"
+        },
+        {
+          "path": "src/parts/expand-gallery.css",
+          "type": "registry:file",
+          "target": "~/components/expand-gallery.css"
+        }
+      ]
+    },
+    {
+      "name": "order-book",
+      "type": "registry:item",
+      "title": "Order book",
+      "description": "Bids and asks with depth behind them. Point at a row to see what it costs to go that far.",
+      "files": [
+        {
+          "path": "src/parts/order-book.tsx",
+          "type": "registry:file",
+          "target": "~/components/order-book.tsx"
+        },
+        {
+          "path": "src/parts/order-book.css",
+          "type": "registry:file",
+          "target": "~/components/order-book.css"
+        }
+      ]
+    },
+    {
+      "name": "spark-line",
+      "type": "registry:item",
+      "title": "Spark line",
+      "description": "A small chart that draws itself, follows your pointer and bends into the next period.",
+      "files": [
+        {
+          "path": "src/parts/spark-line.tsx",
+          "type": "registry:file",
+          "target": "~/components/spark-line.tsx"
+        },
+        {
+          "path": "src/parts/spark-line.css",
+          "type": "registry:file",
+          "target": "~/components/spark-line.css"
+        }
+      ]
+    },
+    {
+      "name": "growth-planner",
+      "type": "registry:item",
+      "title": "Growth planner",
+      "description": "Pick a monthly amount and watch the years stack up. Blue is what you put in, green is what it grew.",
+      "files": [
+        {
+          "path": "src/parts/growth-planner.tsx",
+          "type": "registry:file",
+          "target": "~/components/growth-planner.tsx"
+        },
+        {
+          "path": "src/parts/growth-planner.css",
+          "type": "registry:file",
+          "target": "~/components/growth-planner.css"
+        }
+      ]
+    },
+    {
+      "name": "pin-input",
+      "type": "registry:item",
+      "title": "PIN input",
+      "description": "Digits drop into place. A wrong code shakes, the right one sends a wave across.",
+      "files": [
+        {
+          "path": "src/parts/pin-input.tsx",
+          "type": "registry:file",
+          "target": "~/components/pin-input.tsx"
+        },
+        {
+          "path": "src/parts/pin-input.css",
+          "type": "registry:file",
+          "target": "~/components/pin-input.css"
+        }
+      ]
+    },
+    {
+      "name": "status-pill",
+      "type": "registry:item",
+      "title": "Status pill",
+      "description": "One pill for the whole story: ready, working, done or failed. It changes width to fit each message.",
+      "files": [
+        {
+          "path": "src/parts/status-pill.tsx",
+          "type": "registry:file",
+          "target": "~/components/status-pill.tsx"
+        },
+        {
+          "path": "src/parts/status-pill.css",
+          "type": "registry:file",
+          "target": "~/components/status-pill.css"
+        }
+      ]
+    },
+    {
+      "name": "tilt-card",
+      "type": "registry:item",
+      "title": "Tilt card",
+      "description": "A card that leans towards your pointer, shimmers like foil and turns over when you click.",
+      "files": [
+        {
+          "path": "src/parts/tilt-card.tsx",
+          "type": "registry:file",
+          "target": "~/components/tilt-card.tsx"
+        },
+        {
+          "path": "src/parts/tilt-card.css",
+          "type": "registry:file",
+          "target": "~/components/tilt-card.css"
+        }
+      ]
+    },
+    {
+      "name": "reorder-list",
+      "type": "registry:item",
+      "title": "Reorder list",
+      "description": "Pick up a row and the others step aside. Drop it and it falls into place.",
+      "files": [
+        {
+          "path": "src/parts/reorder-list.tsx",
+          "type": "registry:file",
+          "target": "~/components/reorder-list.tsx"
+        },
+        {
+          "path": "src/parts/reorder-list.css",
+          "type": "registry:file",
+          "target": "~/components/reorder-list.css"
+        }
+      ]
+    },
+    {
+      "name": "stream-text",
+      "type": "registry:item",
+      "title": "Streaming text",
+      "description": "An answer that arrives word by word, out of a soft blur.",
+      "files": [
+        {
+          "path": "src/parts/stream-text.tsx",
+          "type": "registry:file",
+          "target": "~/components/stream-text.tsx"
+        },
+        {
+          "path": "src/parts/stream-text.css",
+          "type": "registry:file",
+          "target": "~/components/stream-text.css"
+        }
+      ]
+    },
+    {
+      "name": "ranking",
+      "type": "registry:item",
+      "title": "Live ranking",
+      "description": "Bars grow and rows trade places when the numbers change.",
+      "files": [
+        {
+          "path": "src/parts/ranking.tsx",
+          "type": "registry:file",
+          "target": "~/components/ranking.tsx"
+        },
+        {
+          "path": "src/parts/ranking.css",
+          "type": "registry:file",
+          "target": "~/components/ranking.css"
+        }
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:item",
+      "title": "Copy button",
+      "description": "Two sheets merge into a check mark, the label swaps and one ring leaves the button.",
+      "files": [
+        {
+          "path": "src/parts/copy-button.tsx",
+          "type": "registry:file",
+          "target": "~/components/copy-button.tsx"
+        },
+        {
+          "path": "src/parts/copy-button.css",
+          "type": "registry:file",
+          "target": "~/components/copy-button.css"
+        }
+      ]
+    },
+    {
+      "name": "accordion",
+      "type": "registry:item",
+      "title": "Accordion",
+      "description": "The open row breaks away from the group and its neighbours round off.",
+      "files": [
+        {
+          "path": "src/parts/accordion.tsx",
+          "type": "registry:file",
+          "target": "~/components/accordion.tsx"
+        },
+        {
+          "path": "src/parts/accordion.css",
+          "type": "registry:file",
+          "target": "~/components/accordion.css"
+        }
+      ]
+    },
+    {
+      "name": "scramble-text",
+      "type": "registry:item",
+      "title": "Scramble text",
+      "description": "Letters shuffle like a departure board and settle from left to right.",
+      "files": [
+        {
+          "path": "src/parts/scramble-text.tsx",
+          "type": "registry:file",
+          "target": "~/components/scramble-text.tsx"
+        },
+        {
+          "path": "src/parts/scramble-text.css",
+          "type": "registry:file",
+          "target": "~/components/scramble-text.css"
+        }
+      ]
+    }
+  ]
+}

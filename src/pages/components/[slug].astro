@@ -1,0 +1,55 @@
+---
+import { Code } from "astro:components";
+import "../../styles/detail.css";
+import "../../styles/playground.css";
+import Base from "../../layouts/Base.astro";
+import CoffeeCard from "../../components/CoffeeCard.astro";
+import Crumbs from "../../components/Crumbs.astro";
+import Command from "../../components/Command.astro";
+import Feed from "../../components/Feed.astro";
+import { Playground } from "../../components/Playground";
+import { command, components, related } from "../../content";
+
+export const getStaticPaths = () => components.map((item) => ({ params: { slug: item.slug }, props: { item } }));
+const { item } = Astro.props;
+
+const sources = import.meta.glob<string>("../../parts/*", { eager: true, query: "?raw", import: "default" });
+const files = [`${item.file}.tsx`, `${item.file}.css`].map((name) => ({ name, code: sources[`../../parts/${name}`]!.trim() }));
+const get = command(item);
+const states = [["Idle", "sky", "Hold to buy", 0], ["Holding", "sun", "Keep holding", 64], ["Let go early", "pink", "Hold to buy", 17], ["Confirmed", "mint", "Order placed", 100]] as const;
+---
+<Base title={item.name} description={item.description} active="component">
+  <Crumbs item={item} />
+  <Playground client:load slug={item.slug} file={item.file} backdrop={item.backdrop} prompt={item.prompt} files={files}>
+    <Fragment slot="head">
+      <div class="head"><h1>{item.name}</h1><p>{item.description}</p></div>
+      <Command text={get} />
+    </Fragment>
+    {item.slug === "hold-to-confirm" && (
+      <div class="states" slot="states">
+        {states.map(([label, color, text, fill]) => (
+          <div>
+            <div class:list={["box", `c-${color}`]}>
+              <span class="hold" style="--hold-radius: 48px" aria-hidden="true">{text}<span class="hold-fill" style={`clip-path: inset(0 ${100 - fill}% 0 0)`}>{text}</span></span>
+            </div>
+            {label}
+          </div>
+        ))}
+      </div>
+    )}
+    <Code slot="tsx" code={files[0].code} lang="tsx" theme="vesper" />
+    <Code slot="css" code={files[1].code} lang="css" theme="vesper" />
+    <section class="notes">
+      <h2 class="title">How it works</h2>
+      <dl class="facts"><div><dt>Motion</dt><dd>{item.motion}</dd></div><div><dt>Input</dt><dd>{item.input}</dd></div></dl>
+    </section>
+    <dl class="facts">
+      {item.from && <div><dt>Comes from</dt><dd>{item.from}</dd></div>}
+      <div><dt>Dependencies</dt><dd>React only</dd></div>
+      <div><dt>Reduced motion</dt><dd>Supported</dd></div>
+    </dl>
+    <CoffeeCard />
+  </Playground>
+  <section class="more"><h2 class="title-l">More like this</h2><Feed items={related(item)} /></section>
+</Base>
+

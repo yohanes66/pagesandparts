@@ -1,0 +1,10 @@
+.stream { margin: 0; line-height: 1.55; }
+.stream > span { display: inline-block; white-space: pre; animation: stream-in 0.5s calc(var(--i) * var(--stream-pace)) cubic-bezier(0.2, 0.9, 0.3, 1) both; }
+/* Words arrive in the accent colour and cool down to the text colour. */
+@keyframes stream-in {
+  from { opacity: 0; filter: blur(var(--stream-blur)); translate: 0 0.5em; color: #2b3bff; }
+  55% { color: #2b3bff; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stream > span { animation: none; }
+}

@@ -1,0 +1,27 @@
+---
+// An item on its backdrop, moving: templates scroll through their film, components play themselves.
+import Backdrop from "./Backdrop.astro";
+import { Demo } from "./Demo";
+import type { Item } from "../content";
+
+interface Props { item: Item; still?: boolean }
+const { item, still } = Astro.props;
+---
+<Backdrop name={item.backdrop} />
+{item.kind === "template" ? (
+  <video class="shot" data-film src={`/films/${item.slug}-s.mp4`} poster={`/films/${item.slug}.webp`} width="640" height="400" muted loop playsinline preload="none" aria-hidden="true"></video>
+) : still ? (
+  <div inert aria-hidden="true"><Demo slug={item.slug} /></div>
+) : (
+  <div inert aria-hidden="true"><Demo client:visible slug={item.slug} auto /></div>
+)}
+
+<script>
+  import { playInView } from "./film";
+  document.querySelectorAll<HTMLVideoElement>("[data-film]").forEach((v) => playInView(v));
+</script>
+
+<style>
+  .shot { position: absolute; top: 50%; left: 50%; width: 86%; height: auto; border-radius: 10px; translate: -50% -50%; box-shadow: 0 14px 30px rgb(8 8 31 / 0.32); transition: translate 0.25s, box-shadow 0.25s; }
+  :global(.tile:hover) .shot { translate: -50% calc(-50% - 6px); box-shadow: 0 26px 44px rgb(8 8 31 / 0.42); }
+</style>

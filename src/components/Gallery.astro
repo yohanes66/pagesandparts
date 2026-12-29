@@ -1,0 +1,185 @@
+---
+import Backdrop from "./Backdrop.astro";
+import Base from "../layouts/Base.astro";
+import Feed from "./Feed.astro";
+import Icon from "./Icon.astro";
+import { site, type Item } from "../content";
+
+interface Props { items: Item[]; active: "all" | "template" | "component"; title?: string }
+const { items, active, title } = Astro.props;
+// Fullest first, so whatever ends up past the edge of the row is the least used.
+const count = (c: string) => items.filter((i) => i.category === c).length;
+const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => count(b) - count(a));
+---
+<Base title={title} active={active}>
+  <h1 class="sr-only">{title ?? "All templates and components"}</h1>
+  <div class="bar">
+    <div class="filter">
+      <div class="chips" role="group" aria-label="Category">
+        <button type="button" aria-pressed="true" data-category="">All</button>
+        {categories.map((c) => <button type="button" aria-pressed="false" data-category={c}>{c}</button>)}
+      </div>
+      <!-- For a mouse. Touch swipes the row and the keyboard scrolls it by moving focus. -->
+      <button class="step" type="button" tabindex="-1" aria-hidden="true" data-step="-1"><Icon name="chevron-down" size={18} /></button>
+      <button class="step" type="button" tabindex="-1" aria-hidden="true" data-step="1"><Icon name="chevron-down" size={18} /></button>
+    </div>
+    <label class="sort">
+      <select aria-label="Sort"><option value="">Latest</option><option value="name">A to Z</option></select>
+      <Icon name="chevron-down" size={16} />
+    </label>
+  </div>
+  <div class="feed-wrap"><Feed items={items} coffee /></div>
+  <div class="empty" hidden>
+    <div class="cards" aria-hidden="true">
+      {(["sky-clouds", "pink-petals", "sun-rays"] as const).map((name) => <span><Backdrop {name} sizes="190px" /></span>)}
+    </div>
+    <h2 class="title-l"></h2>
+    <p>Ask for the one you need. The most requested gets built next.</p>
+    <a class="btn" href={`https://github.com/${site.templates}/issues/new`}>Request one <Icon name="plus" /></a>
+  </div>
+  <p class="sr-only" role="status" id="count"></p>
+</Base>
+
+<script>
+  import { columns, few } from "./grid";
+
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const feed = document.querySelector<HTMLElement>(".feed")!;
+  const tiles = [...feed.querySelectorAll<HTMLElement>(".tile")];
+  const chips = [...document.querySelectorAll<HTMLElement>(".chips button")];
+  const row = document.querySelector<HTMLElement>(".chips")!;
+  const search = document.querySelector<HTMLInputElement>('.nav [name="q"]')!;
+  const sort = document.querySelector<HTMLSelectElement>(".sort select")!;
+  const empty = document.querySelector<HTMLElement>(".empty")!;
+  const state = new URLSearchParams(location.search);
+
+  const byName = [...tiles].sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!));
+  // The coffee card keeps its place after the tenth tile whatever the order is.
+  const coffee = feed.querySelector<HTMLElement>(".coffee-slot")!;
+  const tablet = matchMedia("(max-width: 1100px)");
+  const phone = matchMedia("(max-width: 760px)");
+
+  /** Runs a change to the feed. Tiles that stay glide to their new place, new ones fade in. */
+  function glide(change: () => void) {
+    if (calm.matches) return change();
+    const cells = [...tiles, coffee];
+    const near = (r: DOMRect) => r.height > 0 && r.bottom > -200 && r.top < innerHeight + 200;
+    const before = new Map(cells.map((c) => [c, c.getBoundingClientRect()]));
+    // Measured above with any running glide, so a quick second click continues from where things are.
+    for (const c of cells) for (const a of c.getAnimations()) if (a.id === "glide") a.cancel();
+    change();
+    for (const c of cells) {
+      const from = before.get(c)!, to = c.getBoundingClientRect();
+      if (!near(to)) continue;
+      const frames = near(from)
+        ? [{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${from.width / to.width}, ${from.height / to.height})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }]
+        : [{ opacity: 0, transform: "translateY(14px) scale(0.97)" }, { opacity: 1, transform: "none" }];
+      c.animate(frames, { id: "glide", duration: near(from) ? 460 : 380, easing: "cubic-bezier(0.25, 0.8, 0.25, 1)", fill: "backwards", delay: near(from) ? 0 : 60 });
+    }
+  }
+
+  function show() {
+    const q = (state.get("q") ?? "").trim();
+    const category = state.get("category") ?? "";
+    let shown = 0;
+    for (const t of tiles) {
+      t.hidden = !(t.dataset.search!.includes(q.toLowerCase()) && (!category || t.dataset.category === category));
+      if (!t.hidden) shown++;
+    }
+    for (const c of chips) c.setAttribute("aria-pressed", String(c.dataset.category === category));
+    feed.hidden = !shown;
+    const cols = columns(shown, 4), colsM = columns(shown, 3);
+    feed.toggleAttribute("data-even", shown <= few);
+    feed.style.setProperty("--cols", String(cols));
+    feed.style.setProperty("--cols-m", String(colsM));
+    // With the last row already full, the coffee card would sit on a row of its own.
+    coffee.hidden = !phone.matches && shown <= few && shown % (tablet.matches ? colsM : cols) === 0;
+    empty.hidden = !!shown;
+    empty.querySelector("h2")!.textContent = q ? `Nothing for “${q}”` : `No ${category.toLowerCase()} yet`;
+    document.querySelector("#count")!.textContent = q || category ? `${shown} shown` : "";
+  }
+  function set(key: string, value: string) {
+    if (value) state.set(key, value); else state.delete(key);
+    history.replaceState(history.state, "", state.size ? `?${state}` : location.pathname);
+    glide(show);
+  }
+
+  // Tells the CSS on which side there is more to see.
+  function edges() {
+    row.parentElement!.toggleAttribute("data-before", row.scrollLeft > 2);
+    row.parentElement!.toggleAttribute("data-after", row.scrollLeft < row.scrollWidth - row.clientWidth - 2);
+  }
+  /** Moves the row only, never the page. */
+  function reveal(chip: HTMLElement) {
+    row.scrollTo({ left: chip.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2 });
+  }
+  row.addEventListener("scroll", edges, { passive: true });
+  new ResizeObserver(edges).observe(row);
+  for (const b of document.querySelectorAll<HTMLElement>(".step")) b.addEventListener("click", () => row.scrollBy({ left: Number(b.dataset.step) * row.clientWidth * 0.7 }));
+
+  for (const c of chips) c.addEventListener("click", () => { set("category", c.dataset.category!); reveal(c); });
+  search.addEventListener("input", () => set("q", search.value));
+  search.form!.addEventListener("submit", (e) => e.preventDefault());
+  sort.addEventListener("change", () => {
+    const order = sort.value ? byName : tiles;
+    glide(() => feed.replaceChildren(...order.slice(0, 10), coffee, ...order.slice(10)));
+  });
+  for (const size of [tablet, phone]) size.addEventListener("change", show);
+  search.value = state.get("q") ?? "";
+  show();
+  reveal(chips.find((c) => c.ariaPressed === "true") ?? chips[0]);
+</script>
+
+<style>
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px var(--gutter) 20px; }
+  /* Always one row. What does not fit scrolls sideways and fades out at the edge. */
+  .filter { --l: 0px; --r: 0px; position: relative; flex: 1; min-width: 0; }
+  .filter[data-before] { --l: 84px; }
+  .filter[data-after] { --r: 84px; }
+  .chips {
+    position: relative;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    margin: -4px;
+    padding: 4px;
+    scroll-behavior: smooth;
+    scroll-padding-inline: 60px;
+    scrollbar-width: none;
+    mask: linear-gradient(90deg, transparent calc(var(--l) * 0.45), #000 var(--l), #000 calc(100% - var(--r)), transparent calc(100% - var(--r) * 0.45));
+  }
+  .step { position: absolute; top: 0; left: 0; display: none; place-items: center; width: 38px; height: 38px; border: 1px solid var(--hairline); border-radius: 10px; background: var(--page); }
+  .step:hover { background: var(--sunken); }
+  .step :global(svg) { rotate: 90deg; }
+  .step[data-step="1"] { left: auto; right: 0; }
+  .step[data-step="1"] :global(svg) { rotate: -90deg; }
+  [data-before] > .step[data-step="-1"], [data-after] > .step[data-step="1"] { display: grid; }
+  .chips button { flex: none; height: 38px; padding: 0 16px; border-radius: 10px; background: var(--sunken); white-space: nowrap; }
+  .chips button:hover { background: var(--hairline); }
+  .chips button[aria-pressed="true"] { background: var(--action); color: var(--action-text); }
+  .sort { position: relative; display: flex; align-items: center; align-self: start; }
+  .sort select { height: 40px; padding: 0 36px 0 16px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--page); appearance: none; cursor: pointer; }
+  .sort :global(svg) { position: absolute; right: 13px; pointer-events: none; }
+  .feed-wrap { padding: 0 var(--gutter); }
+
+  @media (prefers-reduced-motion: reduce) { .chips { scroll-behavior: auto; } }
+
+  .empty { display: grid; justify-items: center; padding: 130px var(--gutter); text-align: center; }
+  .empty:not([hidden]) > * { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .empty > :nth-child(n + 2) { animation-delay: 0.06s; }
+  .empty p { margin: 8px 0 20px; font-weight: 400; font-size: 16px; line-height: 1.56; color: var(--muted); }
+  .cards { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
+  .cards span { position: relative; overflow: hidden; width: 150px; height: 110px; border-radius: 16px; background: var(--sunken); }
+  .cards span:nth-child(2) { width: 190px; height: 138px; }
+
+  @media (max-width: 760px) {
+    .bar { padding: 0 0 14px; }
+    .sort { display: none; }
+    .filter[data-before] { --l: 32px; }
+    .filter[data-after] { --r: 32px; }
+    .chips { margin: 0; padding: 4px var(--gutter); }
+    .filter > .step[data-step] { display: none; }
+    .empty { padding-block: 60px; }
+    .cards span { width: 90px !important; }
+  }
+</style>
