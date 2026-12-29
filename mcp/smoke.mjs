@@ -132,7 +132,7 @@ for (const page of pages.filter((page) => !page.startsWith("previews/"))) {
   for (const path of ["/templates", "/components", "/mcp-guide", "#top"]) assert(footer.includes(`href="${path}"`), `${page} missing footer link ${path}`);
   assert(/<header\b[^>]*id="top"/.test(html), `${page} missing back-to-top target`);
   assert(footer.includes("footer-signature") && footer.includes("Request a template or part"), `${page} missing editorial footer signature or request action`);
-  assert(html.includes('href="/favicon.svg?v=2"'), `${page} missing updated favicon URL`);
+  assert(html.includes('href="/favicon.svg?v=3"'), `${page} missing updated favicon URL`);
 }
 console.log("Global footer navigation and anchors verified.");
 

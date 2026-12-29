@@ -1,90 +1,84 @@
 ---
-import Logo from "../assets/logo.svg";
 import Nico from "../assets/nico.svg";
-import Icon from "./Icon.astro";
 import { requests, site } from "../content";
 const repo = `https://github.com/${site.components}`;
 ---
 <footer class="site-footer" id="end">
-  <div class="footer-main">
-    <div class="footer-intro">
-      <p class="footer-kicker">OPEN SOURCE · MIT</p>
-      <p class="footer-lead">Good things<br class="desktop-break" /> are built in parts.</p>
-      <a class="footer-request" href={requests.ask}>Request a template or part <Icon name="arrow-up-right" size={16} /></a>
+  <nav class="footer-nav" aria-label="Footer">
+    <div class="footer-group">
+      <h2>Explore</h2>
+      <a href="/templates">Templates</a>
+      <a href="/components">Components</a>
     </div>
-    <nav class="footer-nav" aria-label="Footer">
-      <div class="footer-group">
-        <h2>Library</h2>
-        <a href="/templates">Templates</a>
-        <a href="/components">Components</a>
-        <a href="/mcp-guide">MCP setup</a>
-      </div>
-      <div class="footer-group">
-        <h2>Project</h2>
-        <a href={repo}>GitHub <Icon name="arrow-up-right" size={13} /></a>
-        <a href={`${repo}/commits/main`}>Changelog</a>
-        <a href={`${repo}/blob/main/LICENSE`}>MIT licence</a>
-      </div>
-    </nav>
+    <div class="footer-group">
+      <h2>Developers</h2>
+      <a href="/mcp-guide">MCP setup</a>
+      <a href={repo}>GitHub</a>
+    </div>
+    <div class="footer-group">
+      <h2>Project</h2>
+      <a href={`${repo}/commits/main`}>Changelog</a>
+      <a href={`${repo}/blob/main/LICENSE`}>MIT licence</a>
+    </div>
+  </nav>
+  <div class="footer-utility">
+    <span class="footer-status"><span class="footer-dot" aria-hidden="true"></span> Open source</span>
+    <a class="footer-request" href={requests.ask}>Request a template or part</a>
   </div>
   <a class="footer-signature" href="/" aria-label="Pages & Parts home">
-    <span class="signature-mark"><Logo aria-hidden="true" /></span>
-    <span class="signature-name" aria-hidden="true">Pages<span class="amp">&amp;</span>Parts</span>
+    <span aria-hidden="true" class="signature-name">Pages<span class="amp">&amp;</span>Parts</span>
   </a>
   <div class="footer-bottom">
-    <a href={site.portfolio} class="by">Made by <Nico width="51" height="16" role="img" aria-label="Nico" /></a>
-    <a href="#top" class="back-top">Back to top <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
+    <a href={site.portfolio} class="by"><span>Made by</span><Nico width="60" height="19" role="img" aria-label="Nico" /></a>
+    <a href="#top" class="back-top">Back to top</a>
   </div>
 </footer>
 <style>
   .site-footer {
-    margin-top: 68px;
-    padding: 32px var(--gutter) 12px;
-    border-top: 1px solid var(--hairline);
+    margin-top: 64px;
+    padding: 32px var(--gutter) 10px;
+    background: light-dark(#f5f5f8,#10111c);
     color: var(--text);
+    border-top: 1px solid var(--hairline);
   }
-  .footer-main { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr); gap: 40px; align-items: start; }
-  .footer-intro { display: grid; justify-items: start; gap: 14px; min-width: 0; }
-  .footer-kicker { color: var(--muted); font: 500 11px/1.4 var(--mono); letter-spacing: .03em; }
-  .footer-lead { font-size: clamp(25px, 3.15vw, 43px); line-height: 1.06; font-weight: 620; letter-spacing: -.052em; }
-  .footer-request { min-height: 44px; display: inline-flex; gap: 9px; align-items: center; font-size: 14px; font-weight: 550; }
-  .footer-request :global(svg), .back-top svg { transition: transform .2s ease; }
-  .footer-request:hover { color: var(--focus); }
-  .footer-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-  .footer-group { display: grid; align-content: start; justify-items: start; min-width: 0; }
-  .footer-group h2 { color: var(--muted); font-size: 12px; font-weight: 500; line-height: 1.4; margin: 0 0 8px; }
-  .footer-group a { display: inline-flex; align-items: center; gap: 5px; min-height: 38px; font-size: 15px; font-weight: 500; max-width: 100%; }
-  .footer-group a :global(svg) { flex: none; color: var(--muted); }
+  .footer-nav { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: start; gap: 12px; padding-bottom: 32px; }
+  .footer-group { display: grid; justify-items: start; align-content: start; min-width: 0; }
+  .footer-group h2 {
+    background: light-dark(#e8e8f0,#202236);
+    color: var(--text);
+    width: 100%;
+    border-radius: 3px;
+    padding: 7px 10px;
+    font: 500 11px/1.3 var(--mono);
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    margin: 0 0 9px;
+  }
+  .footer-group a { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; font-size: 15px; letter-spacing: -.01em; font-weight: 500; max-width: 100%; padding-inline: 10px; }
   .footer-group a:hover { color: var(--focus); text-decoration: underline; text-underline-offset: 4px; }
-  .footer-signature {
-    container-type: inline-size;
-    display: flex; align-items: center; gap: clamp(8px, 1.9vw, 28px);
-    margin-top: 42px; margin-bottom: 14px; min-height: 44px;
-  }
-  .signature-mark { width: 12%; flex: none; }
-  .signature-mark :global(svg) { display: block; width: 100%; height: auto; }
-  .signature-name { font-size: 13.1cqi; font-weight: 700; line-height: .98; letter-spacing: -.055em; white-space: nowrap; }
-  .amp { color: light-dark(#2B3BFF, #8490FF); margin-inline: .075em; }
-  .footer-bottom { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 48px; }
-  .by, .back-top { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-size: 13px; font-weight: 450; color: var(--muted); white-space: nowrap; }
+  .footer-utility { border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+  .footer-status { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .footer-dot { background: light-dark(#2B3BFF,#8490FF); width: 7px; height: 7px; border-radius: 1px; flex: none; }
+  .footer-request { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; font-size: 13px; font-weight: 550; }
+  .footer-request { text-decoration: underline; text-decoration-color: var(--muted); text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .footer-request:hover { color: var(--focus); text-decoration-color: currentColor; }
+  .footer-signature { container-type: inline-size; display: block; padding-block: 14px 18px; }
+  .signature-name { display: block; font-size: 15.95cqi; line-height: .99; font-weight: 630; letter-spacing: -.03em; white-space: nowrap; }
+  .amp { margin-inline: .10em; }
+  .footer-bottom { border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; align-items: center; min-height: 60px; gap: 12px; padding-block: 9px; }
+  .by, .back-top { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--muted); font-size: 13px; font-weight: 450; white-space: nowrap; }
+  .by { display: grid; justify-items: start; gap: 4px; padding-block: 3px; line-height: 1.2; }
   .by :global(svg) { display: block; color: var(--text); flex: none; }
-  .by:hover, .back-top:hover { color: var(--text); }
-  @media (hover: hover) {
-    .footer-request:hover :global(svg) { transform: translate(2px,-2px); }
-    .back-top:hover svg { transform: translateY(-3px); }
+  .by:hover,.back-top:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width:760px) {
+    .site-footer { margin-top: 44px; padding-block: 20px 6px; }
+    .footer-nav { gap: 8px; padding-bottom: 20px; }
+    .footer-group h2 { padding: 7px 6px; font-size: 10px; margin-bottom: 4px; }
+    .footer-group a { font-size: 13px; padding-inline: 6px; min-height: 44px; gap: 3px; }
+    .footer-status, .footer-request, .back-top { font-size: 12px; gap: 5px; }
+    .by { font-size: 12px; gap: 4px; }
+    .footer-utility { gap: 8px; flex-wrap: wrap; }
+    .footer-signature { padding-block: 11px 12px; }
+    .signature-name { font-size: 15.95cqi; }
   }
-  @media (max-width: 760px) {
-    .site-footer { margin-top: 44px; padding-block: 24px 8px; }
-    .footer-main { grid-template-columns: 1fr; gap: 24px; }
-    .footer-intro { gap: 9px; }
-    .footer-lead { font-size: 28px; }
-    .desktop-break { display: none; }
-    .footer-nav { gap: 20px; }
-    .footer-group h2 { margin-bottom: 3px; }
-    .footer-group a { min-height: 44px; font-size: 14px; }
-    .footer-signature { margin-top: 24px; margin-bottom: 8px; }
-    .signature-name { font-size: 12.9cqi; }
-    .by, .back-top { font-size: 12px; gap: 6px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .footer-request :global(svg), .back-top svg { transition: none; } }
 </style>
