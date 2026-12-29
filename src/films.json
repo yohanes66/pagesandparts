@@ -47,13 +47,13 @@
     "faq": [27.97, 30.33]
   },
   "grove-hris": {
-    "overview": [0.0, 1.6],
-    "people": [1.6, 3.2],
-    "time-off": [3.2, 4.8],
-    "attendance": [4.8, 6.4],
-    "payroll": [6.4, 8.0],
-    "documents": [8.0, 9.6],
-    "settings": [9.6, 11.2]
+    "overview": [0.0, 5.0],
+    "people": [5.0, 7.333],
+    "time-off": [7.333, 9.667],
+    "attendance": [9.667, 12.0],
+    "payroll": [12.0, 14.333],
+    "documents": [14.333, 16.667],
+    "settings": [16.667, 19.0]
   },
   "tunas": {
     "overview": [0.0, 2.5],

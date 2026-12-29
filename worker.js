@@ -4,14 +4,15 @@ import { handleMcp } from "./mcp/server.ts";
 // and no browser can jump to a section. This runs for /films/*, with /mcp dispatched separately. Everything else is served as a plain file.
 export default {
   async fetch(request, env) {
-    const path = new URL(request.url).pathname;
+    const url = new URL(request.url);
+    const path = url.pathname;
     if (path === "/mcp" || path === "/mcp/") return handleMcp(request, env);
     if (!path.startsWith("/films/")) return env.ASSETS.fetch(request);
     const file = await env.ASSETS.fetch(new Request(request.url, { method: request.method }));
     if (!file.ok) return file;
     const headers = new Headers(file.headers);
     headers.set("Accept-Ranges", "bytes");
-    headers.set("Cache-Control", "public, max-age=86400");
+    headers.set("Cache-Control", url.searchParams.has("v") ? "public, max-age=86400" : "public, max-age=0, must-revalidate");
 
     const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range") ?? "");
     if (!range || (!range[1] && !range[2]) || request.method !== "GET") return new Response(file.body, { headers });

@@ -3,13 +3,14 @@
 import Backdrop from "./Backdrop.astro";
 import { Demo } from "./Demo";
 import type { Item } from "../content";
+import { versionedPublicAsset } from "./versioned-asset.mjs";
 
 interface Props { item: Item; still?: boolean }
 const { item, still } = Astro.props;
 ---
 <Backdrop name={item.backdrop} />
 {item.kind === "template" ? (
-  <video class="shot" data-film src={`/films/${item.slug}-s.mp4`} poster={`/films/${item.slug}.webp`} width="640" height="400" muted loop playsinline preload="none" aria-hidden="true"></video>
+  <video class="shot" data-film src={versionedPublicAsset(`/films/${item.slug}-s.mp4`)} poster={versionedPublicAsset(`/films/${item.slug}.webp`)} width="640" height="400" muted loop playsinline preload="none" aria-hidden="true"></video>
 ) : still ? (
   <div inert aria-hidden="true"><Demo slug={item.slug} /></div>
 ) : (
