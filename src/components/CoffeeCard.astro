@@ -1,11 +1,10 @@
 ---
-import { Image } from "astro:assets";
 import Icon from "./Icon.astro";
-import cup from "../assets/coffee.webp";
+import cup from "../assets/coffee-cup.svg?url";
 import { site } from "../content";
 ---
 <a class="coffee" href={site.coffee} target="_blank" rel="noopener" aria-label="Buy me a coffee on Saweria, opens in a new tab">
-  <Image src={cup} alt="" width={48} height={48} densities={[1, 2, 3]} />
+  <img src={cup} alt="" width="48" height="48" />
   <span>Buy me a coffee<span class="meta">Everything here is free</span></span>
   <Icon name="arrow-up-right" size={16} />
 </a>
@@ -14,7 +13,7 @@ import { site } from "../content";
   .coffee { display: flex; align-items: center; gap: 10px; height: 66px; padding: 0 14px 0 8px; border: 1px solid var(--hairline); border-radius: 16px; }
   .coffee:hover { background: var(--sunken); }
   .coffee > span { flex: 1; min-width: 0; }
-  .coffee :global(img) { transition: rotate 0.5s cubic-bezier(0.3, 1.8, 0.4, 1), scale 0.5s cubic-bezier(0.3, 1.8, 0.4, 1); }
+  .coffee :global(img) { flex: none; width: 48px; height: 48px; transition: rotate 0.5s cubic-bezier(0.3, 1.8, 0.4, 1), scale 0.5s cubic-bezier(0.3, 1.8, 0.4, 1); }
   .coffee:hover :global(img) { rotate: -14deg; scale: 1.08; }
   .meta { display: block; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .coffee :global(svg) { color: var(--muted); }

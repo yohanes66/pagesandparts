@@ -39,6 +39,10 @@ import { ImageReveal } from "../parts/image-reveal";
 import { InventoryGrid } from "../parts/inventory-grid";
 import { InviteField } from "../parts/invite-field";
 import { Joystick } from "../parts/joystick";
+import { HoopUpload } from "../parts/hoop-upload";
+import { VinylScrubber } from "../parts/vinyl-scrubber";
+import { PaperShredder } from "../parts/paper-shredder";
+import { PatchBay } from "../parts/patch-bay";
 import { LevelBar } from "../parts/level-bar";
 import { LikeButton } from "../parts/like-button";
 import { LivePulse } from "../parts/live-pulse";
@@ -476,6 +480,34 @@ function Pal(props: { pace: number; bounce: number }) {
 
 /** To make a part tunable, list its number props in `controls`. The sliders and the copied code both come from that. */
 export const demos: Record<string, Demo> = {
+  "hoop-upload": {
+    tag: "HoopUpload", fixed: ['file={{ name: "Court-side.png", size: "2.4 MB" }}'], size: [23, 21],
+    controls: { duration: control("Upload", 600, 2200, 100, 1400, "ms") },
+    auto: async (h) => { await h.drag(".hoop-shot", 4, -3, 520); await h.wait(2700); h.restart(); await h.wait(800); },
+    render: (v) => <HoopUpload file={{ name: "Court-side.png", size: "2.4 MB" }} duration={v.duration} />,
+  },
+  "vinyl-scrubber": {
+    tag: "VinylScrubber", fixed: ['title="Studio take"', 'subtitle="FIELD NOTES / 01"', 'duration={186}', 'initialTime={42}'], size: [23, 19],
+    controls: { secondsPerTurn: control("Seek per turn", 12, 120, 6, 48, "s") },
+    auto: async (h) => { await h.click(".vinyl-play"); await h.wait(1200); await h.drag(".vinyl-disc", 4.5, -1.8, 900); await h.wait(1200); h.restart(); await h.wait(800); },
+    render: (v) => <VinylScrubber title="Studio take" subtitle="FIELD NOTES / 01" duration={186} initialTime={42} secondsPerTurn={v.secondsPerTurn} />,
+  },
+  "paper-shredder": {
+    tag: "PaperShredder", fixed: ['filename="Project brief.pdf"'], size: [23, 18],
+    controls: { duration: control("Shred", 750, 2200, 50, 1450, "ms") },
+    auto: async (h) => { await h.drag(".ps-sheet", 0, 2.3, 650); await h.wait(1750); await h.click(".ps-action"); await h.wait(1100); h.restart(); await h.wait(500); },
+    render: (v) => <PaperShredder filename="Project brief.pdf" duration={v.duration} />,
+  },
+  "patch-bay": {
+    tag: "PatchBay", fixed: ['initialConnections={[{ source: "events", destination: "inbox" }]}'], size: [23, 18],
+    controls: { settle: control("Snap", 120, 700, 20, 360, "ms") },
+    auto: async (h) => {
+      await h.drag('.patch-source[data-port="files"]', 13, 0, 850); await h.wait(700);
+      await h.click('.patch-source[data-port="forms"]'); await h.click('.patch-destination[data-port="sheets"]'); await h.wait(1100);
+      h.restart(); await h.wait(750);
+    },
+    render: (v) => <PatchBay settle={v.settle} initialConnections={[{ source: "events", destination: "inbox" }]} />,
+  },
   "rolling-number": {
     tag: "RollingNumber", fixed: ["value={total}"], size: [21, 12], easing: [0.3, 1.25, 0.4, 1],
     controls: { duration: control("Roll", 200, 2000, 50, 900, "ms"), stagger: control("Stagger", 0, 150, 5, 45, "ms") },

@@ -4,7 +4,7 @@ A gallery of landing page templates and animated interface components. Try them 
 
 ![The gallery feed](.github/preview.png)
 
-- **76 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
+- **80 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
 - **5 templates.** Complete landing pages you can preview section by section and download with one command.
 - **Made for everyone.** The components work with mouse, touch and keyboard, and calm down when someone asks for reduced motion.
 
@@ -32,6 +32,7 @@ You can also copy the two files by hand. Sizes are in `em`, so a component grows
 
 | Type | Components |
 | --- | --- |
+| Experimental | [Hoop upload](src/parts/hoop-upload.tsx), [Vinyl scrubber](src/parts/vinyl-scrubber.tsx), [Paper shredder](src/parts/paper-shredder.tsx), [Patch bay](src/parts/patch-bay.tsx) |
 | Charts & numbers | [Agent timeline](src/parts/agent-timeline.tsx), [Activity heatmap](src/parts/heat-map.tsx), [Live visitors](src/parts/live-pulse.tsx), [Context window](src/parts/context-meter.tsx), [Comparison bars](src/parts/compare-bars.tsx), [Gauge](src/parts/gauge.tsx), [Conversion funnel](src/parts/funnel.tsx), [Rolling number](src/parts/rolling-number.tsx), [Candle chart](src/parts/candle-chart.tsx), [Allocation ring](src/parts/allocation-ring.tsx), [Source trace](src/parts/source-trace.tsx), [Order book](src/parts/order-book.tsx), [Spark line](src/parts/spark-line.tsx), [Growth planner](src/parts/growth-planner.tsx), [Live ranking](src/parts/ranking.tsx) |
 | Inputs | [Prompt box](src/parts/prompt-box.tsx), [Inventory](src/parts/inventory-grid.tsx), [Joystick](src/parts/joystick.tsx), [Date range picker](src/parts/date-range.tsx), [Seat stepper](src/parts/seat-stepper.tsx), [Invite by email](src/parts/invite-field.tsx), [Filter tokens](src/parts/filter-tokens.tsx), [Swap card](src/parts/swap-card.tsx), [Theme switch](src/parts/theme-switch.tsx), [Price alert](src/parts/price-alert.tsx), [Amount keypad](src/parts/amount-keypad.tsx), [Elastic slider](src/parts/elastic-slider.tsx), [PIN input](src/parts/pin-input.tsx) |
 | Cards | [Hand of cards](src/parts/card-hand.tsx), [Approval card](src/parts/approval-card.tsx), [Hero select](src/parts/hero-select.tsx), [Plan picker](src/parts/plan-picker.tsx), [Metric grid](src/parts/metric-grid.tsx), [Swipe deck](src/parts/swipe-deck.tsx), [Card carousel](src/parts/card-carousel.tsx), [Card freeze](src/parts/card-freeze.tsx), [Tilt card](src/parts/tilt-card.tsx) |
@@ -42,7 +43,7 @@ You can also copy the two files by hand. Sizes are in `em`, so a component grows
 | Text | [Edit review](src/parts/edit-review.tsx), [Cited answer](src/parts/cited-answer.tsx), [Word odds](src/parts/word-odds.tsx), [Self-hiding API key](src/parts/api-key.tsx), [Streaming text](src/parts/stream-text.tsx), [Scramble text](src/parts/scramble-text.tsx) |
 | Media | [Image reveal](src/parts/image-reveal.tsx), [Before and after](src/parts/before-after.tsx), [Expanding gallery](src/parts/expand-gallery.tsx) |
 
-Prices, names and balances in the demos are made up.
+Prices, names and balances in the demos are made up. Experimental previews simulate upload, media playback, deletion and connectivity locally; no file transfer, music playback, document destruction or external connection is performed. Use the exported props and callbacks to integrate your own application.
 
 ## Use a template
 

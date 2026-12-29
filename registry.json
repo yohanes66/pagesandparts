@@ -4,6 +4,78 @@
   "homepage": "https://github.com/yohanes66/pagesandparts",
   "items": [
     {
+      "name": "hoop-upload",
+      "type": "registry:item",
+      "title": "Hoop upload",
+      "description": "Turn a file into a basketball. Throw it through the hoop to upload, then watch the score confirm your result.",
+      "files": [
+        {
+          "path": "src/parts/hoop-upload.tsx",
+          "type": "registry:file",
+          "target": "~/components/hoop-upload.tsx"
+        },
+        {
+          "path": "src/parts/hoop-upload.css",
+          "type": "registry:file",
+          "target": "~/components/hoop-upload.css"
+        }
+      ]
+    },
+    {
+      "name": "vinyl-scrubber",
+      "type": "registry:item",
+      "title": "Vinyl scrubber",
+      "description": "A turntable that doubles as a media timeline. Rotate the record to scrub through a track.",
+      "files": [
+        {
+          "path": "src/parts/vinyl-scrubber.tsx",
+          "type": "registry:file",
+          "target": "~/components/vinyl-scrubber.tsx"
+        },
+        {
+          "path": "src/parts/vinyl-scrubber.css",
+          "type": "registry:file",
+          "target": "~/components/vinyl-scrubber.css"
+        }
+      ]
+    },
+    {
+      "name": "paper-shredder",
+      "type": "registry:item",
+      "title": "Paper shredder",
+      "description": "Feed a document into a paper shredder. Watch it fall into strips, and undo the removal if you change your mind.",
+      "files": [
+        {
+          "path": "src/parts/paper-shredder.tsx",
+          "type": "registry:file",
+          "target": "~/components/paper-shredder.tsx"
+        },
+        {
+          "path": "src/parts/paper-shredder.css",
+          "type": "registry:file",
+          "target": "~/components/paper-shredder.css"
+        }
+      ]
+    },
+    {
+      "name": "patch-bay",
+      "type": "registry:item",
+      "title": "Patch bay",
+      "description": "Connect integrations with patch cables. Pull a cable between ports and see the connection light up.",
+      "files": [
+        {
+          "path": "src/parts/patch-bay.tsx",
+          "type": "registry:file",
+          "target": "~/components/patch-bay.tsx"
+        },
+        {
+          "path": "src/parts/patch-bay.css",
+          "type": "registry:file",
+          "target": "~/components/patch-bay.css"
+        }
+      ]
+    },
+    {
       "name": "bot-companion",
       "type": "registry:item",
       "title": "Bot companion",

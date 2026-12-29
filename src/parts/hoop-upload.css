@@ -1,0 +1,54 @@
+.hoop-upload { width: 23em; padding: .85em; background: #fff; color: #0c0d1c; border-radius: 1.55em; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / .17); user-select: none; }
+.hoop-upload, .hoop-upload * { box-sizing: border-box; }
+.hoop-upload button { font: inherit; cursor: pointer; }
+.hoop-upload button:focus-visible { outline: .17em solid #2b3bff; outline-offset: .16em; }
+.hoop-file { display: flex; align-items: center; gap: .65em; padding: .1em .25em .7em; }
+.hoop-file-icon { width: 2.55em; height: 2.55em; flex: none; display: grid; place-items: center; border-radius: .7em; background: #ffdfbc; color: #99491e; }
+.hoop-file-icon svg { width: 1.3em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.hoop-file-name { display: grid; min-width: 0; gap: .13em; line-height: 1.2; }
+.hoop-file-name b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 650; }
+.hoop-file-name small { color: #73778a; font-size: .8em; font-weight: 400; }
+.hoop-percent { margin-left: auto; padding-right: .16em; color: #727587; font-size: .86em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hoop-court { width: 21.3em; height: 11.65em; background: linear-gradient(155deg, #fff4de, #f0be7b 83%); border-radius: 1em; overflow: hidden; position: relative; isolation: isolate; box-shadow: inset 0 0 0 .07em #edd8b4; }
+.hoop-court-lines { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgb(255 255 255 / .46); stroke-width: 1.8; pointer-events: none; }
+.hoop-backboard { position: absolute; left: 10.4em; top: .8em; width: 10.7em; height: 7.89em; filter: drop-shadow(.35em .25em .28em #906c444d); pointer-events: none; }
+.hoop-backboard svg { width: 100%; height: 100%; display: block; }
+.hoop-net-front { position: absolute; pointer-events: none; z-index: 4; width: 5.34em; height: 2.68em; left: 12.67em; top: 5.2em; transform-origin: 50% 0; }
+.hoop-net-front svg { width: 100%; height: 100%; }
+.hoop-aim { position: absolute; top: 6.25em; left: 8.6em; width: 1.5em; height: 1.5em; fill: none; stroke: #9d7048; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .65; transition: opacity .2s; pointer-events: none; }
+.hoop-ball-shadow { position: absolute; width: 4.4em; height: .62em; left: 3.02em; bottom: .82em; border-radius: 50%; background: #6c3b1a3c; filter: blur(.16em); transition: opacity .25s, transform .3s; }
+.hoop-shot { position: absolute; width: 4.4em; height: 4.4em; left: 3em; top: 6.05em; border: 0; padding: 0; border-radius: 50%; overflow: hidden; z-index: 3; background: radial-gradient(circle at 28% 16%, #ffcc87, transparent 49%), radial-gradient(circle at 25% 25%, #f8a461 5%, #e28c42 45%, #b45c2a 84%, #784321); box-shadow: inset -.12em -.17em .43em #803c19a8, .04em .23em .3em #88502b65; touch-action: none; cursor: grab !important; translate: var(--dx, 0em) var(--dy, 0em); transition: translate .4s cubic-bezier(.2,1.5,.4,1), scale .2s; }
+.hoop-shot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle, #50251066 0.035em, transparent .065em) 0 0 / .18em .18em; opacity: .32; pointer-events: none; }
+.hoop-shot svg { display: block; width: 100%; height: 100%; pointer-events: none; }
+.hoop-upload[data-dragging] .hoop-shot { transition: none; cursor: grabbing !important; scale: 1.04; }
+.hoop-upload:not([data-phase="ready"]) .hoop-aim, .hoop-upload[data-dragging] .hoop-aim { opacity: 0; }
+.hoop-upload:not([data-phase="ready"]) .hoop-ball-shadow { opacity: .1; transform: scale(.6); }
+.hoop-upload[data-phase="flying"] .hoop-shot { animation: hoop-flight .54s cubic-bezier(.3,.1,.5,.9) forwards; pointer-events: none; }
+.hoop-upload[data-phase="waiting"] .hoop-shot { translate: 10.1em -4.6em; rotate: 280deg; scale: .77; animation: hoop-float .9s ease-in-out infinite alternate; pointer-events: none; }
+.hoop-upload[data-phase="scored"] .hoop-shot { animation: hoop-swish .75s cubic-bezier(.32,.05,.66,.86) both; pointer-events: none; }
+.hoop-upload[data-phase="scored"] .hoop-net-front { animation: hoop-net .6s .1s ease-out; }
+.hoop-upload[data-phase="missed"] .hoop-shot { animation: hoop-miss .6s ease both; }
+.hoop-badge, .hoop-error { position: absolute; top: .65em; right: .65em; width: 1.65em; height: 1.65em; border-radius: 50%; display: grid; place-items: center; background: #d4f4df; color: #147b46; box-shadow: 0 .16em .3em #483f302d; animation: hoop-badge .35s .35s cubic-bezier(.3,1.8,.4,1) both; font-weight: 700; }
+.hoop-badge svg { width: 1.26em; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.hoop-error { color: #a8432b; background: #ffe4dd; animation-delay: 0s; }
+.hoop-foot { display: flex; justify-content: space-between; align-items: center; gap: 1em; min-height: 3.35em; padding: .75em .25em 0; }
+.hoop-state { display: grid; gap: .18em; line-height: 1.2; }
+.hoop-state b { font-weight: 650; }
+.hoop-state span { font-size: .82em; color: #6e7283; font-weight: 400; }
+.hoop-upload[data-phase="scored"] .hoop-state b { color: #147b46; }
+.hoop-upload[data-phase="missed"] .hoop-state b { color: #a8432b; }
+.hoop-progress { width: 6.5em; height: .34em; background: #eeeef3; border-radius: .4em; overflow: hidden; }
+.hoop-progress span { display: block; height: 100%; width: 100%; border-radius: inherit; background: #2b3bff; transform-origin: left; transform: scaleX(var(--p)); transition: transform .16s linear; }
+.hoop-reset { padding: .54em .9em; border: 0; background: #0c0d1c; color: #fff; border-radius: .7em; font-size: .88em !important; font-weight: 600 !important; }
+@keyframes hoop-flight { 0% { translate: var(--dx) var(--dy); rotate: 0deg; scale: 1; } 47% { translate: 5.2em -7em; rotate: 145deg; scale: .89; } 100% { translate: 10.1em -4.6em; rotate: 280deg; scale: .77; } }
+@keyframes hoop-float { to { translate: 10.1em -4.8em; } }
+@keyframes hoop-swish { 0% { translate: 10.1em -4.6em; rotate: 280deg; scale: .77; } 38% { translate: 10.1em -1.6em; rotate: 340deg; scale: .69; } 75% { translate: 10.1em 4.5em; rotate: 430deg; scale: .62; opacity: 1; } 100% { translate: 10.1em 5.2em; rotate: 470deg; opacity: 0; scale: .55; } }
+@keyframes hoop-net { 28% { transform: scaleY(1.34) skewX(-8deg); } 58% { transform: scaleY(.87) skewX(3deg); } }
+@keyframes hoop-miss { 0% { translate: 10.1em -4.6em; rotate: 280deg; scale: .77; } 28% { translate: 7.7em -6em; rotate: 170deg; scale: .85; } 74% { translate: 1em .9em; rotate: 35deg; scale: 1; } 100% { translate: 0 0; rotate: 0deg; scale: 1; } }
+@keyframes hoop-badge { from { opacity: 0; scale: .5; } }
+@media (prefers-reduced-motion: reduce) {
+ .hoop-upload *, .hoop-upload *::before, .hoop-upload *::after { animation: none !important; transition: none !important; }
+ .hoop-upload:is([data-phase="flying"], [data-phase="waiting"]) .hoop-shot { translate: 10.1em -4.6em; }
+ .hoop-upload[data-phase="scored"] .hoop-shot { opacity: 0; }
+ .hoop-upload[data-phase="missed"] .hoop-shot { translate: 0 0; }
+}

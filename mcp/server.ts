@@ -19,7 +19,7 @@ function serverFor(env: Env, origin: string) {
   });
   server.registerTool("search_components", {
     description: "Find relevant reusable React/CSS components by query, component type or topic. Returns matching previews, slugs and install commands; use get_component for exact source.",
-    inputSchema: z.object({ query, type: z.string().trim().max(80).optional().describe("Exact type, e.g. Charts & numbers, Inputs, Cards, Navigation, Feedback."), topic, limit, offset }),
+    inputSchema: z.object({ query, type: z.string().trim().max(80).optional().describe("Exact type, e.g. Charts & numbers, Inputs, Cards, Navigation, Feedback, Experimental."), topic, limit, offset }),
     annotations: readOnly,
   }, (args) => result(searchComponents(args)));
 
