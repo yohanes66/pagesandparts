@@ -1,0 +1,25 @@
+// Cloudflare's file hosting always sends a whole file. Videos need parts of it: Safari refuses to play without,
+// and no browser can jump to a section. This runs for /films/* only, everything else is served as a plain file.
+export default {
+  async fetch(request, env) {
+    const file = await env.ASSETS.fetch(new Request(request.url, { method: request.method }));
+    if (!file.ok) return file;
+    const headers = new Headers(file.headers);
+    headers.set("Accept-Ranges", "bytes");
+    headers.set("Cache-Control", "public, max-age=86400");
+
+    const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range") ?? "");
+    if (!range || (!range[1] && !range[2]) || request.method !== "GET") return new Response(file.body, { headers });
+
+    // ponytail: reads the whole file to cut a piece out. Fine for films of a few MB, move them to R2 when they get large.
+    const bytes = await file.arrayBuffer();
+    const size = bytes.byteLength;
+    // "bytes=-500" means the last 500.
+    const from = range[1] ? Number(range[1]) : Math.max(0, size - Number(range[2]));
+    const to = range[1] && range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+    if (from > to) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${size}` } });
+    headers.set("Content-Range", `bytes ${from}-${to}/${size}`);
+    headers.set("Content-Length", String(to - from + 1));
+    return new Response(bytes.slice(from, to + 1), { status: 206, headers });
+  },
+};
