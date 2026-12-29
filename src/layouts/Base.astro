@@ -88,7 +88,7 @@ const repo = `https://github.com/${site.components}`;
   </head>
   <body>
     <header class:list={["nav", { "nav-mcp": isMcp }]}>
-      <a href="/" class="logo title" aria-label={isMcp ? "Back to gallery" : undefined}>{isMcp && <Icon name="arrow-left" size={17} />}<Logo width="25.5" height="25.5" aria-hidden="true" />{site.name}</a>
+      <a href="/" class="logo title"><Logo width="25.5" height="25.5" aria-hidden="true" />{site.name}</a>
       {!isMcp && <>
       <nav class="seg" aria-label="Main">
         {Object.entries(tabs).map(([id, { url, label }]) => <a href={url} aria-current={id === active ? "page" : undefined}>{label}</a>)}
@@ -163,10 +163,7 @@ const repo = `https://github.com/${site.components}`;
 <style>
   .nav { display: flex; align-items: center; gap: 8px; padding: 14px var(--gutter); }
   .logo { display: flex; align-items: center; gap: 8px; margin-right: 20px; white-space: nowrap; }
-  .nav-mcp { border-bottom: 1px solid var(--hairline); }
   .nav-mcp .logo { margin-right: auto; min-width: 0; }
-  .nav-mcp .logo :global([data-icon="arrow-left"]) { color: var(--muted); }
-  .nav-mcp .logo:hover :global([data-icon="arrow-left"]) { color: var(--text); }
   nav { display: flex; gap: 2px; margin-right: auto; transition: background-color 0.18s; }
   nav a { padding: 9px 14px; border-radius: 10px; color: var(--muted); transition: color 0.2s; -webkit-tap-highlight-color: transparent; }
   nav a:hover { color: var(--text); }
