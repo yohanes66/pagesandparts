@@ -18,7 +18,7 @@ const repo = `https://github.com/${site.components}`;
     <meta name="viewport" content="width=device-width" />
     <title>{title ? `${title} · ${site.name}` : site.name}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
     <!-- In the page itself: from a stylesheet the browser can read this too late and skip the transition. -->
     <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <!-- If a deploy races an open tab, recover from a failed local stylesheet
@@ -88,7 +88,7 @@ const repo = `https://github.com/${site.components}`;
   </head>
   <body>
     <header id="top" class:list={["nav", { "nav-mcp": isMcp }]}>
-      <a href="/" class="logo title"><Logo width="25.5" height="25.5" aria-hidden="true" />{site.name}</a>
+      <a href="/" class="logo title"><Logo width="27" height="27" aria-hidden="true" />{site.name}</a>
       {!isMcp && <>
       <nav class="seg" aria-label="Main">
         {Object.entries(tabs).map(([id, { url, label }]) => <a href={url} aria-current={id === active ? "page" : undefined}>{label}</a>)}
