@@ -1,0 +1,11 @@
+.stick { position: relative; display: grid; place-items: center; width: 8em; height: 8em; border-radius: 50%; background: rgb(12 13 28 / 0.16); box-shadow: inset 0 0 0 0.18em rgb(255 255 255 / 0.55); cursor: grab; touch-action: none; user-select: none; }
+.stick, .stick * { box-sizing: border-box; }
+.stick > * { grid-area: 1 / 1; }
+.stick:focus-visible { outline: 0.18em solid #2b3bff; outline-offset: 0.2em; }
+.stick[data-on] { cursor: grabbing; }
+.stick-thumb { width: 3.7em; height: 3.7em; border-radius: 50%; background: radial-gradient(circle at 50% 28%, #fff, #e9eaf4 70%); box-shadow: 0 0.35em 0.9em rgb(12 13 28 / 0.3), inset 0 -0.2em 0 rgb(12 13 28 / 0.08); translate: var(--x) var(--y); transition: translate var(--back) cubic-bezier(0.3, 2.2, 0.4, 1), scale 0.2s; }
+.stick[data-on] .stick-thumb { scale: 0.93; transition: translate 0.05s linear, scale 0.2s; }
+/* A piece of the rim lights up on the side you push to. */
+.stick-way { width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(from 45deg, transparent, #fff 45deg, transparent 90deg 360deg); mask: radial-gradient(closest-side, transparent calc(100% - 0.55em), #000 calc(100% - 0.5em)); rotate: var(--way); opacity: var(--power); }
+.stick:not([data-on]) .stick-way { transition: opacity 0.25s; }
+@media (prefers-reduced-motion: reduce) { .stick * { transition: none !important; } }

@@ -1,0 +1,26 @@
+.usage { --tone: #ffefc4; width: 24em; padding: 1.3em 1.4em; border-radius: 1.6em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.usage[data-state="full"] { --tone: #ffe0d7; }
+.usage, .usage * { box-sizing: border-box; }
+.usage-head { display: flex; justify-content: space-between; align-items: end; color: #5a5b6e; font-variant-numeric: tabular-nums; }
+.usage-head b { display: block; color: #0c0d1c; font-size: 1.9em; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; }
+.usage-bar { display: flex; gap: 0.2em; overflow: hidden; height: 1.3em; margin: 0.9em 0 1em; border-radius: 0.5em; background: #eceef5; }
+.usage-bar i { flex: none; width: var(--w); border-radius: 0.25em; transition: width var(--usage-ms) calc(var(--i) * 70ms) cubic-bezier(0.3, 1.1, 0.35, 1), opacity 0.2s; animation: usage-fill var(--usage-ms) calc(var(--i) * 90ms) cubic-bezier(0.3, 1.1, 0.35, 1) backwards; }
+.usage-bar i:last-child { flex-shrink: 1; }
+.usage[data-state="full"] .usage-bar { animation: usage-knock 0.5s calc(var(--usage-ms) * 0.8); }
+.usage ul { display: grid; gap: 0.15em; margin: 0 -0.6em; padding: 0; list-style: none; }
+.usage li { display: flex; align-items: center; gap: 0.7em; padding: 0.35em 0.6em; border-radius: 0.7em; transition: opacity 0.2s, background-color 0.2s; }
+.usage li:hover { background: #f1f1f6; }
+.usage li i { width: 0.75em; height: 0.75em; border-radius: 0.25em; }
+.usage li b { margin-left: auto; font-weight: 600; font-variant-numeric: tabular-nums; }
+.usage [data-dim] { opacity: 0.35; }
+/* The warning makes its own room at the bottom instead of covering anything. */
+.usage-warn { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s cubic-bezier(0.3, 1.1, 0.35, 1), opacity 0.25s; }
+.usage-warn > div { display: flex; justify-content: space-between; align-items: center; overflow: hidden; min-height: 0; border-radius: 1em; background: var(--tone); transition: margin 0.45s, background-color 0.3s; }
+.usage[data-state] .usage-warn { grid-template-rows: 1fr; opacity: 1; transition-delay: calc(var(--usage-ms) * 0.6); }
+.usage[data-state] .usage-warn > div { margin-top: 0.9em; }
+.usage-warn p { margin: 0; padding: 0.95em 1.1em; font-weight: 600; }
+.usage-warn button { height: 2.3em; margin-right: 0.5em; padding: 0 1em; border: 0; border-radius: 0.75em; background: #0c0d1c; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.usage-warn button:focus-visible { outline: 0.15em solid #2b3bff; }
+@keyframes usage-fill { from { width: 0; } }
+@keyframes usage-knock { 20% { translate: 0.35em 0; } 45% { translate: -0.25em 0; } 70% { translate: 0.12em 0; } }
+@media (prefers-reduced-motion: reduce) { .usage, .usage * { transition: none !important; animation: none !important; } }

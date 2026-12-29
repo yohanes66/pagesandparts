@@ -4,6 +4,546 @@
   "homepage": "https://github.com/yohanes66/pagesandparts",
   "items": [
     {
+      "name": "loot-chest",
+      "type": "registry:item",
+      "title": "Loot chest",
+      "description": "Press it and it starts to shake. Then the lid flies up and your reward comes out.",
+      "files": [
+        {
+          "path": "src/parts/loot-chest.tsx",
+          "type": "registry:file",
+          "target": "~/components/loot-chest.tsx"
+        },
+        {
+          "path": "src/parts/loot-chest.css",
+          "type": "registry:file",
+          "target": "~/components/loot-chest.css"
+        }
+      ]
+    },
+    {
+      "name": "card-hand",
+      "type": "registry:item",
+      "title": "Hand of cards",
+      "description": "A fan of cards. The one you look at stands up straight, the others make room, and you throw it on the table.",
+      "files": [
+        {
+          "path": "src/parts/card-hand.tsx",
+          "type": "registry:file",
+          "target": "~/components/card-hand.tsx"
+        },
+        {
+          "path": "src/parts/card-hand.css",
+          "type": "registry:file",
+          "target": "~/components/card-hand.css"
+        }
+      ]
+    },
+    {
+      "name": "activity-heatmap",
+      "type": "registry:item",
+      "title": "Activity heatmap",
+      "description": "A square for every day. The ones around your pointer grow, and the total turns into that day.",
+      "files": [
+        {
+          "path": "src/parts/heat-map.tsx",
+          "type": "registry:file",
+          "target": "~/components/heat-map.tsx"
+        },
+        {
+          "path": "src/parts/heat-map.css",
+          "type": "registry:file",
+          "target": "~/components/heat-map.css"
+        }
+      ]
+    },
+    {
+      "name": "hero-select",
+      "type": "registry:item",
+      "title": "Hero select",
+      "description": "Pick who you want to be. The old one leans out, the new one walks in, and the bars settle on new numbers.",
+      "files": [
+        {
+          "path": "src/parts/hero-select.tsx",
+          "type": "registry:file",
+          "target": "~/components/hero-select.tsx"
+        },
+        {
+          "path": "src/parts/hero-select.css",
+          "type": "registry:file",
+          "target": "~/components/hero-select.css"
+        }
+      ]
+    },
+    {
+      "name": "plan-picker",
+      "type": "registry:item",
+      "title": "Plan picker",
+      "description": "Three plans, monthly or yearly. One frame travels to the plan you choose and the prices roll over.",
+      "files": [
+        {
+          "path": "src/parts/plan-picker.tsx",
+          "type": "registry:file",
+          "target": "~/components/plan-picker.tsx"
+        },
+        {
+          "path": "src/parts/plan-picker.css",
+          "type": "registry:file",
+          "target": "~/components/plan-picker.css"
+        }
+      ]
+    },
+    {
+      "name": "health-bar",
+      "type": "registry:item",
+      "title": "Health bar",
+      "description": "Shows what a hit has cost you. The lost part stays pale for a moment, then drains away.",
+      "files": [
+        {
+          "path": "src/parts/health-bar.tsx",
+          "type": "registry:file",
+          "target": "~/components/health-bar.tsx"
+        },
+        {
+          "path": "src/parts/health-bar.css",
+          "type": "registry:file",
+          "target": "~/components/health-bar.css"
+        }
+      ]
+    },
+    {
+      "name": "live-pulse",
+      "type": "registry:item",
+      "title": "Live visitors",
+      "description": "A bar for every second, moving past in one steady stream with the newest in green.",
+      "files": [
+        {
+          "path": "src/parts/live-pulse.tsx",
+          "type": "registry:file",
+          "target": "~/components/live-pulse.tsx"
+        },
+        {
+          "path": "src/parts/live-pulse.css",
+          "type": "registry:file",
+          "target": "~/components/live-pulse.css"
+        }
+      ]
+    },
+    {
+      "name": "inventory-grid",
+      "type": "registry:item",
+      "title": "Inventory",
+      "description": "Drag things to another slot. If something is there already, the two trade places.",
+      "files": [
+        {
+          "path": "src/parts/inventory-grid.tsx",
+          "type": "registry:file",
+          "target": "~/components/inventory-grid.tsx"
+        },
+        {
+          "path": "src/parts/inventory-grid.css",
+          "type": "registry:file",
+          "target": "~/components/inventory-grid.css"
+        }
+      ]
+    },
+    {
+      "name": "setup-list",
+      "type": "registry:item",
+      "title": "Setup checklist",
+      "description": "The first steps of a new account. Finish one and it is ticked, crossed out, and the next one opens.",
+      "files": [
+        {
+          "path": "src/parts/setup-list.tsx",
+          "type": "registry:file",
+          "target": "~/components/setup-list.tsx"
+        },
+        {
+          "path": "src/parts/setup-list.css",
+          "type": "registry:file",
+          "target": "~/components/setup-list.css"
+        }
+      ]
+    },
+    {
+      "name": "prize-wheel",
+      "type": "registry:item",
+      "title": "Prize wheel",
+      "description": "Give it a spin. A little flap is knocked by every pin that goes by, until it stops.",
+      "files": [
+        {
+          "path": "src/parts/prize-wheel.tsx",
+          "type": "registry:file",
+          "target": "~/components/prize-wheel.tsx"
+        },
+        {
+          "path": "src/parts/prize-wheel.css",
+          "type": "registry:file",
+          "target": "~/components/prize-wheel.css"
+        }
+      ]
+    },
+    {
+      "name": "metric-grid",
+      "type": "registry:item",
+      "title": "Metric grid",
+      "description": "Four numbers in a square. Press one and it takes the room, with its chart.",
+      "files": [
+        {
+          "path": "src/parts/metric-grid.tsx",
+          "type": "registry:file",
+          "target": "~/components/metric-grid.tsx"
+        },
+        {
+          "path": "src/parts/metric-grid.css",
+          "type": "registry:file",
+          "target": "~/components/metric-grid.css"
+        }
+      ]
+    },
+    {
+      "name": "ability-bar",
+      "type": "registry:item",
+      "title": "Ability bar",
+      "description": "Four spells that need time to recover. A dark cover opens like a clock, and the button jumps when it is ready.",
+      "files": [
+        {
+          "path": "src/parts/ability-bar.tsx",
+          "type": "registry:file",
+          "target": "~/components/ability-bar.tsx"
+        },
+        {
+          "path": "src/parts/ability-bar.css",
+          "type": "registry:file",
+          "target": "~/components/ability-bar.css"
+        }
+      ]
+    },
+    {
+      "name": "command-menu",
+      "type": "registry:item",
+      "title": "Command menu",
+      "description": "Type to find an action. The list closes up around what is left and shows which letters matched.",
+      "files": [
+        {
+          "path": "src/parts/command-menu.tsx",
+          "type": "registry:file",
+          "target": "~/components/command-menu.tsx"
+        },
+        {
+          "path": "src/parts/command-menu.css",
+          "type": "registry:file",
+          "target": "~/components/command-menu.css"
+        }
+      ]
+    },
+    {
+      "name": "level-bar",
+      "type": "registry:item",
+      "title": "Level up",
+      "description": "Points come in, the bar fills up, and at the end the badge flips over to the next level.",
+      "files": [
+        {
+          "path": "src/parts/level-bar.tsx",
+          "type": "registry:file",
+          "target": "~/components/level-bar.tsx"
+        },
+        {
+          "path": "src/parts/level-bar.css",
+          "type": "registry:file",
+          "target": "~/components/level-bar.css"
+        }
+      ]
+    },
+    {
+      "name": "compare-bars",
+      "type": "registry:item",
+      "title": "Comparison bars",
+      "description": "This year, and one switch to see last year next to it. Hover a month and the header counts only that one.",
+      "files": [
+        {
+          "path": "src/parts/compare-bars.tsx",
+          "type": "registry:file",
+          "target": "~/components/compare-bars.tsx"
+        },
+        {
+          "path": "src/parts/compare-bars.css",
+          "type": "registry:file",
+          "target": "~/components/compare-bars.css"
+        }
+      ]
+    },
+    {
+      "name": "combo-counter",
+      "type": "registry:item",
+      "title": "Combo counter",
+      "description": "Keep hitting. The number jumps, the word gets better, and the bar shows how long you have for the next one.",
+      "files": [
+        {
+          "path": "src/parts/combo-counter.tsx",
+          "type": "registry:file",
+          "target": "~/components/combo-counter.tsx"
+        },
+        {
+          "path": "src/parts/combo-counter.css",
+          "type": "registry:file",
+          "target": "~/components/combo-counter.css"
+        }
+      ]
+    },
+    {
+      "name": "joystick",
+      "type": "registry:item",
+      "title": "Joystick",
+      "description": "A thumb stick for touch screens. The rim lights up on the side you push to, and it swings back when you let go.",
+      "files": [
+        {
+          "path": "src/parts/joystick.tsx",
+          "type": "registry:file",
+          "target": "~/components/joystick.tsx"
+        },
+        {
+          "path": "src/parts/joystick.css",
+          "type": "registry:file",
+          "target": "~/components/joystick.css"
+        }
+      ]
+    },
+    {
+      "name": "save-bar",
+      "type": "registry:item",
+      "title": "Unsaved changes bar",
+      "description": "Comes up when something changed, counts the changes, and shakes if you try to leave without saving.",
+      "files": [
+        {
+          "path": "src/parts/save-bar.tsx",
+          "type": "registry:file",
+          "target": "~/components/save-bar.tsx"
+        },
+        {
+          "path": "src/parts/save-bar.css",
+          "type": "registry:file",
+          "target": "~/components/save-bar.css"
+        }
+      ]
+    },
+    {
+      "name": "date-range",
+      "type": "registry:item",
+      "title": "Date range picker",
+      "description": "Drag across the days, or click the first and the last one. A bar stretches after you.",
+      "files": [
+        {
+          "path": "src/parts/date-range.tsx",
+          "type": "registry:file",
+          "target": "~/components/date-range.tsx"
+        },
+        {
+          "path": "src/parts/date-range.css",
+          "type": "registry:file",
+          "target": "~/components/date-range.css"
+        }
+      ]
+    },
+    {
+      "name": "seat-stepper",
+      "type": "registry:item",
+      "title": "Seat stepper",
+      "description": "Add a seat and someone takes it. When the row is full the rest becomes a number.",
+      "files": [
+        {
+          "path": "src/parts/seat-stepper.tsx",
+          "type": "registry:file",
+          "target": "~/components/seat-stepper.tsx"
+        },
+        {
+          "path": "src/parts/seat-stepper.css",
+          "type": "registry:file",
+          "target": "~/components/seat-stepper.css"
+        }
+      ]
+    },
+    {
+      "name": "data-table",
+      "type": "registry:item",
+      "title": "Sortable table",
+      "description": "Sort by any column and the rows travel to their new place. Select a few and a bar with actions comes up.",
+      "files": [
+        {
+          "path": "src/parts/data-table.tsx",
+          "type": "registry:file",
+          "target": "~/components/data-table.tsx"
+        },
+        {
+          "path": "src/parts/data-table.css",
+          "type": "registry:file",
+          "target": "~/components/data-table.css"
+        }
+      ]
+    },
+    {
+      "name": "api-key",
+      "type": "registry:item",
+      "title": "Self-hiding API key",
+      "description": "Show it and the dots roll over into letters. A few seconds later it hides itself again.",
+      "files": [
+        {
+          "path": "src/parts/api-key.tsx",
+          "type": "registry:file",
+          "target": "~/components/api-key.tsx"
+        },
+        {
+          "path": "src/parts/api-key.css",
+          "type": "registry:file",
+          "target": "~/components/api-key.css"
+        }
+      ]
+    },
+    {
+      "name": "gauge",
+      "type": "registry:item",
+      "title": "Gauge",
+      "description": "A dial with a needle that swings a little too far before it settles, like a real one.",
+      "files": [
+        {
+          "path": "src/parts/gauge.tsx",
+          "type": "registry:file",
+          "target": "~/components/gauge.tsx"
+        },
+        {
+          "path": "src/parts/gauge.css",
+          "type": "registry:file",
+          "target": "~/components/gauge.css"
+        }
+      ]
+    },
+    {
+      "name": "invite-field",
+      "type": "registry:item",
+      "title": "Invite by email",
+      "description": "Type an address and it turns into a person. Paste ten and it sorts out the good ones.",
+      "files": [
+        {
+          "path": "src/parts/invite-field.tsx",
+          "type": "registry:file",
+          "target": "~/components/invite-field.tsx"
+        },
+        {
+          "path": "src/parts/invite-field.css",
+          "type": "registry:file",
+          "target": "~/components/invite-field.css"
+        }
+      ]
+    },
+    {
+      "name": "side-nav",
+      "type": "registry:item",
+      "title": "Folding side menu",
+      "description": "A side menu that folds down to its icons. The labels come back as you hover.",
+      "files": [
+        {
+          "path": "src/parts/side-nav.tsx",
+          "type": "registry:file",
+          "target": "~/components/side-nav.tsx"
+        },
+        {
+          "path": "src/parts/side-nav.css",
+          "type": "registry:file",
+          "target": "~/components/side-nav.css"
+        }
+      ]
+    },
+    {
+      "name": "usage-meter",
+      "type": "registry:item",
+      "title": "Plan usage",
+      "description": "What fills up the plan, in one bar. Get close to the limit and it makes room for a way out.",
+      "files": [
+        {
+          "path": "src/parts/usage-meter.tsx",
+          "type": "registry:file",
+          "target": "~/components/usage-meter.tsx"
+        },
+        {
+          "path": "src/parts/usage-meter.css",
+          "type": "registry:file",
+          "target": "~/components/usage-meter.css"
+        }
+      ]
+    },
+    {
+      "name": "funnel",
+      "type": "registry:item",
+      "title": "Conversion funnel",
+      "description": "Where people drop out, as one shape. Point at a step and it says how many went on.",
+      "files": [
+        {
+          "path": "src/parts/funnel.tsx",
+          "type": "registry:file",
+          "target": "~/components/funnel.tsx"
+        },
+        {
+          "path": "src/parts/funnel.css",
+          "type": "registry:file",
+          "target": "~/components/funnel.css"
+        }
+      ]
+    },
+    {
+      "name": "workspace-switcher",
+      "type": "registry:item",
+      "title": "Workspace switcher",
+      "description": "Unrolls out of its own button. Choose another workspace and the logo turns over.",
+      "files": [
+        {
+          "path": "src/parts/workspace-switcher.tsx",
+          "type": "registry:file",
+          "target": "~/components/workspace-switcher.tsx"
+        },
+        {
+          "path": "src/parts/workspace-switcher.css",
+          "type": "registry:file",
+          "target": "~/components/workspace-switcher.css"
+        }
+      ]
+    },
+    {
+      "name": "filter-tokens",
+      "type": "registry:item",
+      "title": "Filter tokens",
+      "description": "Filters you can read as a sentence. Press one to change its value, or take it away.",
+      "files": [
+        {
+          "path": "src/parts/filter-tokens.tsx",
+          "type": "registry:file",
+          "target": "~/components/filter-tokens.tsx"
+        },
+        {
+          "path": "src/parts/filter-tokens.css",
+          "type": "registry:file",
+          "target": "~/components/filter-tokens.css"
+        }
+      ]
+    },
+    {
+      "name": "upload-list",
+      "type": "registry:item",
+      "title": "Upload list",
+      "description": "Every row is its own progress bar. When one fails it says so and waits for you.",
+      "files": [
+        {
+          "path": "src/parts/upload-list.tsx",
+          "type": "registry:file",
+          "target": "~/components/upload-list.tsx"
+        },
+        {
+          "path": "src/parts/upload-list.css",
+          "type": "registry:file",
+          "target": "~/components/upload-list.css"
+        }
+      ]
+    },
+    {
       "name": "swap-card",
       "type": "registry:item",
       "title": "Swap card",

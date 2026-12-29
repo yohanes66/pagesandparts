@@ -1,0 +1,22 @@
+.key { position: relative; overflow: hidden; width: 27em; padding: 1.1em 1.2em 1.4em; border-radius: 1.5em; background: #0c0d1c; color: #fff; box-shadow: 0 1.4em 2.8em rgb(12 13 28 / 0.28); }
+.key, .key * { box-sizing: border-box; }
+.key-head { display: flex; align-items: center; gap: 0.4em; }
+.key-head > span { margin-right: auto; color: #b3b5cc; }
+.key button { min-width: 4.4em; height: 2.2em; padding: 0 0.8em; border: 0; border-radius: 0.75em; background: #23263f; color: inherit; font: inherit; font-weight: 600; cursor: pointer; transition: background-color 0.2s, color 0.2s; }
+.key button:hover { background: #363955; }
+.key button:focus-visible { outline: 0.15em solid #a9d4ff; }
+.key button[data-copied] { background: #9be8c4; color: #0c0d1c; }
+.key code { display: flex; margin-top: 1em; font: 500 1.1em/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+.key code > span[aria-hidden] { display: grid; flex: 1; justify-items: center; overflow: hidden; }
+/* Letter and dot share one place. One rolls out while the other rolls in. */
+.key code i { grid-area: 1 / 1; font-style: normal; transition: translate 0.34s cubic-bezier(0.3, 1.2, 0.4, 1), opacity 0.2s; transition-delay: calc(var(--i) * var(--key-step)); }
+.key code i:first-child { translate: 0 100%; opacity: 0; }
+.key code i:last-child { color: #7e82a8; }
+.key[data-shown] code i:first-child, .key code [data-open] i:first-child { translate: 0 0; opacity: 1; }
+.key[data-shown] code i:last-child, .key code [data-open] i:last-child { translate: 0 -100%; opacity: 0; }
+.key code [data-open] { color: #a9d4ff; }
+.key-time { position: absolute; inset: auto 0 0; height: 0.25em; background: #ffc53d; scale: 0 1; transform-origin: 0 50%; }
+.key[data-shown] .key-time { animation: key-time var(--stay) linear; }
+.key-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@keyframes key-time { from { scale: 1 1; } to { scale: 0 1; } }
+@media (prefers-reduced-motion: reduce) { .key code i { transition: none; } }

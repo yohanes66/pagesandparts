@@ -1,0 +1,24 @@
+.seats { width: 21em; padding: 1.4em; border-radius: 1.7em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.seats, .seats * { box-sizing: border-box; }
+.seats-row { display: flex; justify-content: center; height: 3.2em; }
+/* An empty seat takes no room, so the row stays in the middle while it fills. */
+.seats-row > * { display: grid; flex: none; place-items: center; overflow: hidden; width: 3.2em; height: 3.2em; margin-right: -3.2em; border: 0.22em solid #fff; border-radius: 50%; scale: 0; opacity: 0; transition: scale 0.4s var(--seats-ease), margin 0.4s cubic-bezier(0.2, 0.9, 0.3, 1), opacity 0.15s; }
+.seats-row > [data-on] { margin-right: -0.7em; scale: 1; opacity: 1; }
+.seats-row svg { align-self: end; width: 100%; fill: rgb(12 13 28 / 0.82); }
+.seats-row b { background: #0c0d1c; color: #fff; font-size: 1em; font-weight: 600; font-variant-numeric: tabular-nums; }
+.seats-step { display: flex; justify-content: space-between; align-items: center; margin: 1.2em 0 1.1em; padding: 0.4em; border-radius: 1.2em; background: #f1f1f6; }
+.seats-step button { display: grid; place-items: center; width: 2.9em; height: 2.9em; padding: 0; border: 0; border-radius: 0.9em; background: #fff; color: inherit; font: inherit; cursor: pointer; box-shadow: 0 0.15em 0.5em rgb(12 13 28 / 0.1); transition: scale 0.3s var(--seats-ease), opacity 0.2s; }
+.seats-step button:active { scale: 0.88; }
+.seats-step button:disabled { opacity: 0.45; cursor: default; }
+.seats-step button:focus-visible { outline: 0.15em solid #2b3bff; }
+.seats-step svg { width: 1.4em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.seats label { display: flex; align-items: baseline; gap: 0.35em; color: #5a5b6e; }
+.seats input { width: 2ch; padding: 0; border: 0; border-radius: 0.2em; background: none; color: #0c0d1c; font: inherit; font-size: 1.7em; font-weight: 600; letter-spacing: -0.02em; text-align: right; font-variant-numeric: tabular-nums; }
+.seats input:focus-visible { outline: 0.1em solid #2b3bff; outline-offset: 0.1em; }
+.seats p { display: flex; justify-content: space-between; align-items: baseline; margin: 0; color: #5a5b6e; }
+.seats p b { overflow: hidden; color: #0c0d1c; font-size: 1.35em; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.seats b > span { display: block; animation: seats-down 0.3s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.seats[data-up] b > span { animation-name: seats-up; }
+@keyframes seats-up { from { opacity: 0; translate: 0 80%; } }
+@keyframes seats-down { from { opacity: 0; translate: 0 -80%; } }
+@media (prefers-reduced-motion: reduce) { .seats * { transition: none !important; animation: none !important; } }

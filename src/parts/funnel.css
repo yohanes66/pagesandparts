@@ -1,0 +1,18 @@
+.funnel { width: 26em; padding: 1.3em 1.4em 1.2em; border-radius: 1.6em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.funnel, .funnel * { box-sizing: border-box; }
+.funnel-head { display: flex; justify-content: space-between; color: #5a5b6e; }
+.funnel-head b { display: block; color: #0c0d1c; font-size: 1.9em; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.funnel-lost { font-variant-numeric: tabular-nums; animation: funnel-in 0.3s ease-out; }
+.funnel ol { display: flex; margin: 0.9em 0 0; padding: 0; list-style: none; }
+.funnel li { flex: 1; min-width: 0; transition: opacity 0.2s; }
+.funnel li[data-dim] { opacity: 0.4; }
+.funnel button { width: 100%; padding: 0; border: 0; border-radius: 0.5em; background: none; color: #5a5b6e; font: inherit; text-align: left; cursor: pointer; }
+.funnel button:focus-visible { outline: 0.15em solid #2b3bff; outline-offset: 0.2em; }
+/* A hair wider than its column, so no light shines through between the steps. */
+.funnel svg { display: block; width: calc(100% + 1px); height: 8.5em; margin-bottom: 0.6em; }
+.funnel li:first-child svg { border-radius: 0.7em 0 0 0.7em; }
+.funnel li:last-child svg { width: 100%; border-radius: 0 0.7em 0.7em 0; }
+.funnel path { transition: d var(--funnel-ms) cubic-bezier(0.3, 1.1, 0.35, 1); }
+.funnel button b { display: block; color: #0c0d1c; font-weight: 600; font-variant-numeric: tabular-nums; }
+@keyframes funnel-in { from { opacity: 0; translate: 0.5em 0; } }
+@media (prefers-reduced-motion: reduce) { .funnel path, .funnel li { transition: none; } .funnel-lost { animation: none; } }

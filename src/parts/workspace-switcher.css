@@ -1,0 +1,28 @@
+.spaces { position: relative; width: 19em; color: #0c0d1c; }
+.spaces, .spaces * { box-sizing: border-box; }
+.spaces button { display: flex; align-items: center; gap: 0.8em; width: 100%; height: 3.9em; padding: 0 1em 0 0.7em; border: 0; border-radius: 1.2em; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.spaces button:focus-visible { outline: 0.15em solid #2b3bff; outline-offset: -0.15em; }
+.spaces small { display: block; color: #5a5b6e; font-size: 0.86em; font-weight: 400; }
+.spaces i { display: grid; flex: none; place-items: center; width: 2.5em; height: 2.5em; border-radius: 0.8em; font-style: normal; }
+.spaces svg { width: 1.4em; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spaces-now { position: relative; z-index: 1; background: #fff !important; box-shadow: 0 0.8em 2em rgb(12 13 28 / 0.16); }
+.spaces-face { perspective: 12em; }
+/* The new logo turns in like a card, the name comes up behind it. */
+.spaces-face i { animation: spaces-flip calc(var(--spaces-ms) * 1.3) var(--spaces-ease); }
+.spaces-now > span:nth-child(2) { animation: spaces-roll var(--spaces-ms) cubic-bezier(0.2, 0.9, 0.3, 1); }
+.spaces-now path { transition: translate var(--spaces-ms) var(--spaces-ease); }
+.spaces[data-open] .spaces-up { translate: 0 -1.5px; }
+.spaces[data-open] .spaces-down { translate: 0 1.5px; }
+/* Opens out of the button: the panel is cut to nothing at the top edge and unrolls. */
+.spaces ul { position: absolute; top: calc(100% + 0.5em); left: 0; right: 0; margin: 0; padding: 0.45em; border-radius: 1.5em; background: #fff; list-style: none; clip-path: inset(0 8% 100% 8% round 1.5em); opacity: 0; translate: 0 -0.8em; transition: clip-path var(--spaces-ms) cubic-bezier(0.3, 0.95, 0.3, 1), translate var(--spaces-ms) var(--spaces-ease), opacity 0.15s; filter: drop-shadow(0 1em 1.6em rgb(12 13 28 / 0.14)); }
+.spaces[data-open] ul { clip-path: inset(0 0 0 0 round 1.5em); opacity: 1; translate: 0 0; }
+.spaces li { opacity: 0; translate: 0 -0.7em; transition: opacity 0.2s, translate var(--spaces-ms) var(--spaces-ease); }
+.spaces[data-open] li { opacity: 1; translate: 0 0; transition-delay: calc(var(--i) * 45ms); }
+.spaces li button { height: 3.5em; }
+.spaces li button:hover { background: #f1f1f6; }
+.spaces li svg { color: #2b3bff; stroke-width: 2.6; }
+.spaces li path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.3s 0.15s; }
+.spaces li [aria-current] path { stroke-dashoffset: 0; opacity: 1; }
+@keyframes spaces-flip { from { transform: rotateY(-110deg); } }
+@keyframes spaces-roll { from { opacity: 0; translate: 0 0.7em; } }
+@media (prefers-reduced-motion: reduce) { .spaces * { transition: none !important; animation: none !important; } }

@@ -1,0 +1,26 @@
+.versus { width: 24em; padding: 1.3em 1.4em 1em; border-radius: 1.6em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.versus, .versus * { box-sizing: border-box; }
+.versus button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.versus-head { display: flex; justify-content: space-between; align-items: start; color: #5a5b6e; }
+.versus-head b { display: block; color: #0c0d1c; font-size: 1.9em; font-weight: 600; line-height: 1.2; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.versus-head button { display: flex; align-items: center; gap: 0.5em; padding: 0.35em 0.8em 0.35em 0.45em; border-radius: 9em; background: #f1f1f6; color: #0c0d1c; }
+.versus-head button:focus-visible, .versus li button:focus-visible { outline: 0.15em solid #2b3bff; outline-offset: 0.1em; }
+.versus-head button i { position: relative; width: 1.9em; height: 1.15em; border-radius: 9em; background: #a6a8bd; transition: background-color 0.25s; }
+.versus-head button i::before { content: ""; position: absolute; inset: 0.15em auto 0.15em 0.15em; width: 0.85em; border-radius: 9em; background: #fff; transition: translate 0.35s cubic-bezier(0.3, 1.6, 0.4, 1); }
+.versus-head button[aria-checked="true"] i { background: #2b3bff; }
+.versus-head button[aria-checked="true"] i::before { translate: 0.75em 0; }
+.versus-note { height: 1.5em; margin: 0; color: #5a5b6e; font-size: 0.93em; opacity: 0; translate: 0 -0.4em; transition: opacity 0.2s, translate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.versus[data-both] .versus-note { opacity: 1; translate: 0 0; }
+.versus-note b { color: #0f7a50; font-weight: 600; }
+.versus-note b[data-down] { color: #c93a17; }
+.versus ul { display: flex; gap: 0.3em; margin: 0.6em -0.3em 0; padding: 0; list-style: none; }
+.versus li { flex: 1; transition: opacity 0.2s; }
+.versus li[data-dim] { opacity: 0.4; }
+.versus li button { width: 100%; border-radius: 0.5em; color: #5a5b6e; font-size: 0.93em; }
+.versus-plot { position: relative; display: block; height: 9em; margin: 0 0.3em 0.45em; }
+.versus-plot i { position: absolute; bottom: 0; right: 0; width: 100%; height: calc(var(--now) * 100%); border-radius: 0.45em; background: #2b3bff; transition: width var(--versus-ms) cubic-bezier(0.3, 1.25, 0.4, 1), height var(--versus-ms) cubic-bezier(0.3, 1.25, 0.4, 1); transition-delay: calc(var(--i) * var(--versus-step)); }
+/* The second bar waits behind the first and steps out to the left. */
+.versus-plot i:first-child { right: auto; left: 0; width: 46%; height: calc(var(--now) * 90%); background: #a9b1ff; }
+.versus[data-both] .versus-plot i:first-child { height: calc(var(--before) * 100%); }
+.versus[data-both] .versus-plot i:last-child { width: 46%; }
+@media (prefers-reduced-motion: reduce) { .versus *, .versus *::before { transition: none !important; } }
