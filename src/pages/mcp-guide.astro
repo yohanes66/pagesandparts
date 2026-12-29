@@ -1,6 +1,7 @@
 ---
 import Base from "../layouts/Base.astro";
 import Icon from "../components/Icon.astro";
+import Crumbs from "../components/Crumbs.astro";
 import { components, templates, site } from "../content";
 
 const endpoint = `${site.url}/mcp`;
@@ -22,6 +23,7 @@ const prompts = [
 ];
 ---
 <Base title="MCP" description="Connect Pages & Parts to your coding agent. Search components, get their original source, and discover landing page templates." active="mcp">
+  <div class="guide-breadcrumb"><Crumbs page="MCP" /></div>
   <div class="mcp-guide">
     <header class="intro" aria-labelledby="mcp-title">
       <h1 id="mcp-title"><Icon name="plug" size={25} /> MCP</h1>
@@ -131,7 +133,8 @@ const prompts = [
 </script>
 
 <style>
-  .mcp-guide { max-width: 808px; margin-inline: auto; padding: 34px var(--gutter) 10px; }
+  .guide-breadcrumb { max-width: 808px; margin-inline: auto; padding-top: 6px; }
+  .mcp-guide { max-width: 808px; margin-inline: auto; padding: 14px var(--gutter) 10px; }
   .intro { margin-bottom: 36px; }
   .intro h1 { display: flex; align-items: center; gap: 10px; font-size: 32px; line-height: 1.2; font-weight: 650; letter-spacing: -.035em; margin-bottom: 9px; }
   .intro h1 :global(svg) { color: var(--focus); }
@@ -194,7 +197,7 @@ const prompts = [
   .tool-args .code-block { margin-top: 0; }
   .licence { font-size: 11px; margin-top: 24px; line-height: 1.55; }
   @media (max-width: 600px) {
-    .mcp-guide { padding-top: 24px; }
+    .mcp-guide { padding-top: 8px; }
     .intro { margin-bottom: 30px; }
     .intro h1 { font-size: 29px; margin-bottom: 7px; }
     .intro > p { font-size: 14px; line-height: 1.55; }
