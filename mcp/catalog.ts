@@ -107,6 +107,6 @@ export function getTemplate(slug: string) {
     components: (item.parts ?? []).map(([slug, where]) => ({ slug, where })),
     setup_commands: [command(item), `cd ${item.slug}`, "npm ci", "npm run dev"],
     license: "MIT (code); consult the template repository for asset-specific terms.",
-    integration: item.app ? "Read the app README, replace the fictional workspace and demo records, and connect a secure backend before processing real employee data. This is a separate standalone app, not code automatically copied into an existing project." : "Read the template README, replace demo branding, copy, and imagery with your own, and preserve copyright/license notices. The template is a separate project, not code copied into an existing project automatically.",
+    integration: item.app ? `Read the app README. ${item.appGuidance ?? "Replace the fictional demo data with your own and connect a secure backend if real data is required."} This is a separate standalone app, not code automatically copied into an existing project.` : "Read the template README, replace demo branding, copy, and imagery with your own, and preserve copyright/license notices. The template is a separate project, not code copied into an existing project automatically.",
   };
 }

@@ -39,6 +39,8 @@ export type Template = Base & {
   stack: string;
   /** Applications use a live device preview by default, with screenshots of their screens. */
   app?: boolean;
+  /** App-specific implementation and privacy guidance for copy prompt and MCP. */
+  appGuidance?: string;
   /** Each one needs assets/sections/<slug>-<section>.webp; websites also need a time in films.json. */
   sections: [file: string, label: string][];
   parts?: [slug: string, where: string][];
@@ -62,9 +64,17 @@ const component = (c: Omit<Component, "kind" | "added">): Component => ({ kind: 
 /** Feed order, newest first. */
 export const items: Item[] = [
   template({
+    slug: "tunas", name: "Tunas", topic: "Education", backdrop: "sun-weave", height: 360,
+    description: "A playful elementary-school LMS in Bahasa Indonesia. Explore three worlds with Piko, solve interactive quizzes, earn stars, and collect rewards.",
+    demo: `${site.url}/previews/tunas`, folder: "tunas-lms", stack: "React 19, TypeScript, Vite, TanStack Router", app: true,
+    appGuidance: "Adapt the sample curriculum and fictional profile to your learning context. For real children, implement curriculum validation, permission and privacy controls, secure storage and authentication before collecting any student information. Preserve the original mascot artwork, accessible feedback and motion preferences.",
+    sections: [["overview", "Home"], ["learn", "Adventure map"], ["lesson", "Interactive lesson"], ["missions", "Daily missions"], ["collection", "Collection"], ["profile", "Profile"]],
+  }),
+  template({
     slug: "grove-hris", name: "Grove HR", topic: "Dashboard", backdrop: "mint-topo", height: 350,
     description: "A clean, fully interactive HRIS dashboard. Manage people, time off, attendance, payroll, documents and settings with a local demo workspace.",
     demo: `${site.url}/previews/grove-hris`, folder: "grove-hris", stack: "React 19, TypeScript, Vite, TanStack Router", app: true,
+    appGuidance: "Replace the fictional workspace and demo records, and connect a secure backend before processing real employee data.",
     sections: [["overview", "Overview"], ["people", "People"], ["time-off", "Time off"], ["attendance", "Attendance"], ["payroll", "Payroll"], ["documents", "Documents"], ["settings", "Settings"]],
   }),
   component({

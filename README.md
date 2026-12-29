@@ -5,7 +5,7 @@ A gallery of website and app templates and animated interface components. Try th
 ![The gallery feed](.github/preview.png)
 
 - **80 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
-- **6 templates.** Standalone websites and a working HR dashboard, with visual previews and one-command installation.
+- **7 templates.** Standalone websites, a working HR dashboard, and a playful learning app, with visual previews and one-command installation.
 - **Made for everyone.** The components work with mouse, touch and keyboard, and calm down when someone asks for reduced motion.
 
 ## Use a component
@@ -50,6 +50,7 @@ Prices, names and balances in the demos are made up. Experimental previews simul
 | Template | For | Built with | Get it |
 | --- | --- | --- | --- |
 | [Grove HR](https://pagesandparts.yohanesnico50.workers.dev/previews/grove-hris) | Dashboard | React, Vite, TanStack Router | `npx degit yohanes66/templatevibecode/apps/grove-hris grove-hris` |
+| [Tunas](https://pagesandparts.yohanesnico50.workers.dev/previews/tunas) | Education | React, Vite, TanStack Router | `npx degit yohanes66/templatevibecode/apps/tunas-lms tunas` |
 | [Scalar](https://yohanesnickscalar.vercel.app) | SaaS | TanStack Start, React 19 | `npx degit yohanes66/templatevibecode/apps/scalar-ai scalar` |
 | [Mira](https://yohanesnickmiradating.vercel.app) | Mobile app | React 19, Vite, GSAP | `npx degit yohanes66/templatevibecode/apps/mira-dating mira` |
 | [Norte](https://yohanesnicknorte.vercel.app) | Agency | React 19, Vite | `npx degit yohanes66/templatevibecode/apps/norte-studio norte` |

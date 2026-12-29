@@ -56,11 +56,20 @@ for (const part of experimental.results) {
 }
 console.log("Experimental: all four components discoverable with complete source.");
 const templates = await tool("list_templates", {});
-assert(templates.total >= 6);
+assert(templates.total >= 7);
 const grove = await tool("get_template", { slug: "grove-hris" });
 assert.equal(grove.preview_kind, "application");
 assert.equal(grove.sections.length, 7);
 assert(grove.setup_commands[0].includes("apps/grove-hris"));
+const tunas = await tool("get_template", { slug: "tunas" });
+assert.equal(tunas.preview_kind, "application");
+assert.equal(tunas.sections.length, 6);
+assert(tunas.setup_commands[0].includes("apps/tunas-lms"));
+assert(tunas.integration.includes("privacy"));
+const education = await tool("list_templates", { topic: "Education" });
+assert(education.results.some((t) => t.slug === "tunas"));
+const lms = await tool("list_templates", { query: "LMS" });
+assert(lms.results.some((t) => t.slug === "tunas"));
 const t = await tool("get_template", { slug: "scalar" });
 assert(t.setup_commands[0].includes("degit") && t.sections.length > 0);
 console.log("Template:", t.name, t.setup_commands[0]);
