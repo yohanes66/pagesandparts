@@ -1,6 +1,7 @@
 // Local-only smoke test against the actual Worker handler, using built static assets.
 // No Cloudflare account, network requests or AI API are involved.
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import worker from "../worker.js";
 
@@ -107,3 +108,17 @@ const templatePositions = galleryKinds.flatMap((kind, index) => kind === "templa
 assert.equal(templatePositions.length, templates.total);
 assert(templatePositions.every((position, index) => !index || position - templatePositions[index - 1] >= 7), "Mixed feed templates must stay spaced apart");
 console.log("Mixed feed: template spacing verified.", templatePositions);
+
+// All gallery film, poster and app iframe URLs carry the actual file content hash.
+for (const slug of ["tunas", "grove-hris"]) {
+  const page = await readFile(new URL(`templates/${slug}/index.html`, dist), "utf8");
+  for (const asset of [`films/${slug}-s.mp4`, `films/${slug}.webp`, `previews/${slug}/`]) {
+    const file = asset.endsWith("/") ? asset + "index.html" : asset;
+    const hash = createHash("sha256").update(await readFile(new URL(file, dist))).digest("hex").slice(0,16);
+    const url = `/${asset}?v=${hash}`;
+    assert(page.includes(url), `${slug} detail stale/missing version: ${url}`);
+    if (!asset.startsWith("previews/")) assert(galleryHtml.includes(url), `${slug} gallery stale/missing version: ${url}`);
+  }
+}
+assert.equal((await worker.fetch(new Request(origin + "/films/scalar.mp4"), env)).headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
+console.log("Content-addressed dashboard tours, posters and standalone previews verified.");
