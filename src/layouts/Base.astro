@@ -106,11 +106,13 @@ const repo = `https://github.com/${site.components}`;
     </header>
     <main><slot /></main>
     <footer class="meta" id="end">
-      <a href={`${repo}/blob/main/LICENSE`}>MIT licence</a>
-      <a href={`${repo}/commits/main`}>Changelog</a>
-      <a href={repo}>GitHub</a>
-      {!isMcp && <a href="/mcp-guide">MCP</a>}
-      <a href={requests.ask}>Request one</a>
+      <div class="footer-links" role="navigation" aria-label="Footer">
+        <a href={`${repo}/blob/main/LICENSE`}>MIT licence</a>
+        <a href={`${repo}/commits/main`}>Changelog</a>
+        <a href={repo}>GitHub</a>
+        {!isMcp && <a href="/mcp-guide">MCP</a>}
+        <a href={requests.ask}>Request one</a>
+      </div>
       <a href={site.portfolio} class="by">Made by <Nico width="50" height="16" role="img" aria-label="Nico" /></a>
     </footer>
     <p id="toast" role="status"><Icon name="check" size={16} /><span></span></p>
@@ -186,9 +188,17 @@ const repo = `https://github.com/${site.components}`;
   :global(:root[data-theme="dark"]) #theme :global(svg:first-child),
   :global(:root:not([data-theme="dark"])) #theme :global(svg:last-child) { display: none; }
 
-  footer { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 56px; padding: 24px var(--gutter); border-top: 1px solid var(--hairline); }
+  footer { display: flex; align-items: center; justify-content: space-between; gap: 16px 24px; margin-top: 44px; padding: 18px var(--gutter); border-top: 1px solid var(--hairline); }
+  .footer-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; min-width: 0; }
+  .footer-links a, .by { display: inline-flex; align-items: center; min-height: 40px; }
   footer a:hover { color: var(--text); }
-  .by { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--text); }
+  .by { flex: none; gap: 8px; color: var(--text); }
+  @media (max-width: 600px) {
+    footer { display: grid; justify-content: stretch; gap: 12px; margin-top: 32px; padding-block: 16px 20px; }
+    .footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
+    .footer-links a, .by { min-height: 44px; }
+    .by { justify-self: start; }
+  }
 
   #toast { display: flex; align-items: center; gap: 9px; position: fixed; z-index: 10; bottom: 24px; left: 50%; padding: 14px 18px; border-radius: 12px; background: #1d1f36; color: #fff; box-shadow: 0 12px 32px rgb(8 8 31 / 0.3); translate: -50% 16px; scale: 0.96; opacity: 0; pointer-events: none; transition: translate 0.4s cubic-bezier(0.3, 1.4, 0.4, 1), scale 0.4s cubic-bezier(0.3, 1.4, 0.4, 1), opacity 0.2s; }
   #toast :global(svg) { display: none; color: #9be8c4; stroke-width: 2.4; }
