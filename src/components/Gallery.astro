@@ -3,21 +3,27 @@ import Backdrop from "./Backdrop.astro";
 import Base from "../layouts/Base.astro";
 import Feed from "./Feed.astro";
 import Icon from "./Icon.astro";
-import { site, type Item } from "../content";
+import { items, site } from "../content";
+import { tabs, type Tab } from "./grid";
 
-interface Props { items: Item[]; active: "all" | "template" | "component"; title?: string }
-const { items, active, title } = Astro.props;
+interface Props { tab: Tab }
+const { tab } = Astro.props;
+const kind = tab === "all" ? undefined : tab;
+const title = tab === "all" ? undefined : tabs[tab].label;
 // Fullest first, so whatever ends up past the edge of the row is the least used.
 const count = (c: string) => items.filter((i) => i.category === c).length;
 const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => count(b) - count(a));
 ---
-<Base title={title} active={active}>
+<Base title={title} active={tab}>
   <h1 class="sr-only">{title ?? "All templates and components"}</h1>
   <div class="bar">
     <div class="filter">
       <div class="chips" role="group" aria-label="Category">
         <button type="button" aria-pressed="true" data-category="">All</button>
-        {categories.map((c) => <button type="button" aria-pressed="false" data-category={c}>{c}</button>)}
+        {categories.map((c) => {
+          const of = items.find((i) => i.category === c)!.kind;
+          return <button type="button" aria-pressed="false" data-category={c} data-kind={of} hidden={!!kind && of !== kind}>{c}</button>;
+        })}
       </div>
       <!-- For a mouse. Touch swipes the row and the keyboard scrolls it by moving focus. -->
       <button class="step" type="button" tabindex="-1" aria-hidden="true" data-step="-1"><Icon name="chevron-down" size={18} /></button>
@@ -28,20 +34,20 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
       <Icon name="chevron-down" size={16} />
     </label>
   </div>
-  <div class="feed-wrap"><Feed items={items} coffee /></div>
+  <div class="feed-wrap"><Feed items={items} kind={kind} coffee /></div>
   <div class="empty" hidden>
     <div class="cards" aria-hidden="true">
       {(["sky-clouds", "pink-petals", "sun-rays"] as const).map((name) => <span><Backdrop {name} sizes="190px" /></span>)}
     </div>
     <h2 class="title-l"></h2>
     <p>Ask for the one you need. The most requested gets built next.</p>
-    <a class="btn" href={`https://github.com/${site.templates}/issues/new`}>Request one <Icon name="plus" /></a>
+    <a class="btn" href={`https://github.com/${site.components}/issues/new`}>Request one <Icon name="plus" /></a>
   </div>
   <p class="sr-only" role="status" id="count"></p>
 </Base>
 
 <script>
-  import { columns, few } from "./grid";
+  import { columns, few, tabs, type Tab } from "./grid";
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const feed = document.querySelector<HTMLElement>(".feed")!;
@@ -51,7 +57,11 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
   const search = document.querySelector<HTMLInputElement>('.nav [name="q"]')!;
   const sort = document.querySelector<HTMLSelectElement>(".sort select")!;
   const empty = document.querySelector<HTMLElement>(".empty")!;
-  const state = new URLSearchParams(location.search);
+  const links = [...document.querySelectorAll<HTMLAnchorElement>(".nav nav a")];
+  const name = document.title.split(" · ").pop()!;
+  let state = new URLSearchParams(location.search);
+  const tabNow = () => (Object.keys(tabs) as Tab[]).find((t) => tabs[t].url === (location.pathname.replace(/\/$/, "") || "/")) ?? "all";
+  const inTab = (el: HTMLElement) => tabNow() === "all" || !el.dataset.kind || el.dataset.kind === tabNow();
 
   const byName = [...tiles].sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!));
   // The coffee card keeps its place after the tenth tile whatever the order is.
@@ -59,34 +69,87 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
   const tablet = matchMedia("(max-width: 1100px)");
   const phone = matchMedia("(max-width: 760px)");
 
-  /** Runs a change to the feed. Tiles that stay glide to their new place, new ones fade in. */
+  /** Tiles on their way out, with what puts them away for good. */
+  const leaving = new Map<HTMLElement, () => void>();
+
+  /** Runs a change to the feed. Tiles that stay glide to their new place, new ones fade in, the rest fade out on the spot. */
   function glide(change: () => void) {
     if (calm.matches) return change();
+    for (const done of [...leaving.values()]) done();
     const cells = [...tiles, coffee];
     const near = (r: DOMRect) => r.height > 0 && r.bottom > -200 && r.top < innerHeight + 200;
     const before = new Map(cells.map((c) => [c, c.getBoundingClientRect()]));
     // Measured above with any running glide, so a quick second click continues from where things are.
     for (const c of cells) for (const a of c.getAnimations()) if (a.id === "glide") a.cancel();
     change();
+    const origin = feed.getBoundingClientRect();
     for (const c of cells) {
       const from = before.get(c)!, to = c.getBoundingClientRect();
+      if (!to.height && near(from) && !feed.hidden) {
+        c.hidden = false;
+        c.style.cssText += `;position:absolute;z-index:-1;grid-area:auto;margin:0;left:${from.x - origin.x}px;top:${from.y - origin.y}px;width:${from.width}px;height:${from.height}px`;
+        const fade = c.animate({ opacity: [1, 0], scale: [1, 0.97] }, { duration: 200, easing: "ease-out", fill: "forwards" });
+        const done = () => {
+          leaving.delete(c);
+          fade.cancel();
+          c.hidden = true;
+          for (const p of ["position", "z-index", "grid-area", "margin", "left", "top", "width", "height"]) c.style.removeProperty(p);
+        };
+        leaving.set(c, done);
+        fade.onfinish = done;
+        continue;
+      }
       if (!near(to)) continue;
       const frames = near(from)
         ? [{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${from.width / to.width}, ${from.height / to.height})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }]
         : [{ opacity: 0, transform: "translateY(14px) scale(0.97)" }, { opacity: 1, transform: "none" }];
-      c.animate(frames, { id: "glide", duration: near(from) ? 460 : 380, easing: "cubic-bezier(0.25, 0.8, 0.25, 1)", fill: "backwards", delay: near(from) ? 0 : 60 });
+      c.animate(frames, { id: "glide", duration: near(from) ? 440 : 320, easing: "cubic-bezier(0.25, 0.8, 0.25, 1)", fill: "backwards", delay: near(from) ? 0 : 90 });
     }
   }
 
+  /** Another tab is another list, so nothing glides across: the old one fades out, the new one comes up. */
+  function turn(back = false) {
+    if (calm.matches) return show();
+    const opacity = Number(getComputedStyle(feed).opacity);
+    for (const a of feed.getAnimations()) a.cancel();
+    const up = () => {
+      for (const done of [...leaving.values()]) done();
+      show();
+      if (!back) scrollTo({ top: 0, behavior: "instant" });
+      for (const a of feed.getAnimations()) a.cancel();
+      feed.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "cubic-bezier(0.25, 0.8, 0.25, 1)" });
+    };
+    // Going back changes at once, so the browser can put the scroll position back.
+    if (back) return up();
+    head();
+    feed.animate({ opacity: [opacity, 0] }, { duration: 90, easing: "ease-out", fill: "forwards" }).onfinish = up;
+  }
+
+  /** The tab itself and the chips under it. */
+  function head() {
+    const category = state.get("category") ?? "";
+    const tab = tabNow();
+    for (const c of chips) {
+      c.hidden = !inTab(c);
+      c.setAttribute("aria-pressed", String(c.dataset.category === category));
+    }
+    for (const a of links) {
+      if (a.pathname === tabs[tab].url) a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    }
+    document.title = tab === "all" ? name : `${tabs[tab].label} · ${name}`;
+    document.querySelector("h1")!.textContent = tab === "all" ? "All templates and components" : tabs[tab].label;
+  }
+
   function show() {
+    head();
     const q = (state.get("q") ?? "").trim();
     const category = state.get("category") ?? "";
     let shown = 0;
     for (const t of tiles) {
-      t.hidden = !(t.dataset.search!.includes(q.toLowerCase()) && (!category || t.dataset.category === category));
+      t.hidden = !(inTab(t) && t.dataset.search!.includes(q.toLowerCase()) && (!category || t.dataset.category === category));
       if (!t.hidden) shown++;
     }
-    for (const c of chips) c.setAttribute("aria-pressed", String(c.dataset.category === category));
     feed.hidden = !shown;
     const cols = columns(shown, 4), colsM = columns(shown, 3);
     feed.toggleAttribute("data-even", shown <= few);
@@ -116,6 +179,24 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
   row.addEventListener("scroll", edges, { passive: true });
   new ResizeObserver(edges).observe(row);
   for (const b of document.querySelectorAll<HTMLElement>(".step")) b.addEventListener("click", () => row.scrollBy({ left: Number(b.dataset.step) * row.clientWidth * 0.7 }));
+
+  // The three tabs are one list, so changing tab needs no new page. The addresses stay real.
+  for (const a of links) a.addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+    e.preventDefault();
+    if (a.pathname === location.pathname && !state.has("category")) return;
+    state.delete("category");
+    history.pushState(null, "", state.size ? `${a.pathname}?${state}` : a.pathname);
+    turn();
+    row.scrollTo({ left: 0 });
+    edges();
+  });
+  addEventListener("popstate", () => {
+    state = new URLSearchParams(location.search);
+    search.value = state.get("q") ?? "";
+    turn(true);
+    edges();
+  });
 
   for (const c of chips) c.addEventListener("click", () => { set("category", c.dataset.category!); reveal(c); });
   search.addEventListener("input", () => set("q", search.value));

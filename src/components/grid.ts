@@ -1,3 +1,11 @@
+/** The tabs in the header. They show one list, filtered by kind. */
+export const tabs = {
+  all: { url: "/", label: "All" },
+  template: { url: "/templates", label: "Templates" },
+  component: { url: "/components", label: "Components" },
+};
+export type Tab = keyof typeof tabs;
+
 /** Up to this many tiles get one height. Uneven heights only look intended when there are plenty. */
 export const few = 12;
 
