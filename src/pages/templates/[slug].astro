@@ -39,7 +39,7 @@ const parts = (item.parts ?? []).map(([slug, where]) => ({ part: components.find
         </div>
         <div class="toolbar seg" role="group" aria-label="Preview">
           <button type="button" aria-pressed={item.app ? "false" : "true"} data-size="1280x800" data-film-button aria-label={item.app ? "Screen tour, play or pause" : "Auto scroll, play or pause"}><Icon name="play" size={16} /><Icon name="pause" size={16} /><span>{item.app ? "Tour" : "Auto scroll"}</span></button>
-          <button type="button" aria-pressed={item.app ? "true" : "false"} data-size="1440x972"><Icon name="monitor" size={16} /><span>Desktop</span></button>
+          <button type="button" aria-pressed={item.app ? "true" : "false"} data-size={item.app ? "1440x900" : "1440x972"}><Icon name="monitor" size={16} /><span>Desktop</span></button>
           <button type="button" aria-pressed="false" data-size="820x1100"><Icon name="tablet" size={16} /><span>Tablet</span></button>
           <button type="button" aria-pressed="false" data-size="390x844"><Icon name="phone" size={16} /><span>Phone</span></button>
         </div>
@@ -112,9 +112,15 @@ const parts = (item.parts ?? []).map(([slug, where]) => ({ part: components.find
   // The live site keeps its real width inside the frame and is scaled to fit the stage.
   function fit() {
     const [w, h] = sizes.find((b) => b.ariaPressed === "true")!.dataset.size!.split("x").map(Number);
-    const scale = Math.min(840 / w, (stage.clientWidth * 0.9) / w, (stage.clientHeight - (isApp && mobile.matches ? 128 : 176)) / h);
+    // Application previews follow the selected device instead of retaining a
+    // portrait-height backdrop when switching to desktop or the screen tour.
+    const reserved = mobile.matches ? 128 : 160;
+    const maxStage = mobile.matches ? Math.min(720, Math.max(570, stage.clientWidth * 1.85)) : 720;
+    const available = isApp ? maxStage - reserved : stage.clientHeight - 176;
+    const scale = Math.min(840 / w, (stage.clientWidth * 0.9) / w, available / h);
     screen.style.width = `${w * scale}px`;
     screen.style.height = `${h * scale}px`;
+    if (isApp) stage.style.height = `${Math.ceil(h * scale + reserved)}px`;
     frame.style.cssText = `width:${w}px;height:${h}px;scale:${scale}`;
   }
   function choose(button: HTMLButtonElement) {
@@ -122,7 +128,7 @@ const parts = (item.parts ?? []).map(([slug, where]) => ({ part: components.find
     const live = button !== auto;
     if (live && !frame.src) frame.src = frame.dataset.src!;
     frame.hidden = !live;
-    if (!calm) (live ? frame : film).animate({ opacity: [0, 1] }, { duration: 450, easing: "ease-out" });
+    if (!calm && !isApp) (live ? frame : film).animate({ opacity: [0, 1] }, { duration: 450, easing: "ease-out" });
     film.hidden = live;
     if (live) film.pause();
     fit();
@@ -164,8 +170,13 @@ const parts = (item.parts ?? []).map(([slug, where]) => ({ part: components.find
   });
 
   if (isApp) choose(defaultDevice());
-  new ResizeObserver(fit).observe(stage);
-  setTimeout(() => { screen.dataset.ready = ""; }, 300);
+  let lastWidth = stage.clientWidth;
+  new ResizeObserver(() => {
+    const width = stage.clientWidth;
+    if (width !== lastWidth) { lastWidth = width; fit(); }
+  }).observe(stage);
+  mobile.addEventListener("change", fit);
+  setTimeout(() => { screen.dataset.ready = ""; stage.dataset.ready = ""; }, 300);
   new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) film.pause();
     else if (!paused && !film.hidden) film.play().catch(() => {});
@@ -181,7 +192,9 @@ const parts = (item.parts ?? []).map(([slug, where]) => ({ part: components.find
   .screen { overflow: hidden; background: #f1f1f6; }
   /* Only after the first layout, so the frame does not grow on arrival. */
   .screen[data-ready] { transition: width 0.5s cubic-bezier(0.25, 0.9, 0.25, 1), height 0.5s cubic-bezier(0.25, 0.9, 0.25, 1); }
-  @media (prefers-reduced-motion: reduce) { .screen[data-ready] { transition: none; } }
+  .device-stage[data-app] .screen[data-ready] { transition: none; }
+  .device-stage[data-app][data-ready] { transition: height 0.3s cubic-bezier(0.25, 0.9, 0.25, 1); }
+  @media (prefers-reduced-motion: reduce) { .screen[data-ready], .device-stage[data-app][data-ready] { transition: none; } }
   .toolbar { --pill: #fff; }
   .screen video { width: 100%; height: 100%; object-fit: cover; cursor: pointer; }
   iframe { border: 0; transform-origin: 0 0; }
