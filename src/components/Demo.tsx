@@ -28,6 +28,8 @@ type Props = { slug: string; values?: Record<string, number>; auto?: boolean };
 /** Shows one part at the size of its container. With `auto` it plays itself until someone takes over. */
 export function Demo({ slug, values, auto }: Props) {
   const demo = demos[slug];
+  const currentValues = useRef(values ?? defaults(slug));
+  currentValues.current = values ?? defaults(slug);
   const root = useRef<HTMLDivElement>(null);
   const cursor = useRef<SVGSVGElement>(null);
   const [run, setRun] = useState(0);
@@ -167,7 +169,7 @@ export function Demo({ slug, values, auto }: Props) {
 
       try {
         await pause(700);
-        while (true) await demo.auto!(hands);
+        while (true) await demo.auto!(hands, currentValues.current);
       } catch (error) {
         // Stopping rejects with nothing. Anything else is a real mistake in a script.
         if (error) throw error;
