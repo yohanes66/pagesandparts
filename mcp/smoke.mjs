@@ -124,13 +124,14 @@ assert.equal((await worker.fetch(new Request(origin + "/films/scalar.mp4"), env)
 console.log("Content-addressed dashboard tours, posters and standalone previews verified.");
 
 // The footer is shared by all gallery, detail and MCP pages: links stay useful
-// and the return-to-top target never disappears on a route-specific layout.
+// regardless of route-specific layout.
 for (const page of pages.filter((page) => !page.startsWith("previews/"))) {
   const html = await readFile(new URL(page, dist), "utf8");
   assert(/<footer\b[^>]*class="site-footer[^"]*"[^>]*id="end"/.test(html), `${page} missing global footer or render anchor`);
   const footer = html.slice(html.indexOf("<footer"), html.indexOf("</footer>"));
-  for (const path of ["/templates", "/components", "/mcp-guide", "#top"]) assert(footer.includes(`href="${path}"`), `${page} missing footer link ${path}`);
-  assert(/<header\b[^>]*id="top"/.test(html), `${page} missing back-to-top target`);
+  for (const path of ["/templates", "/components", "/mcp-guide"]) assert(footer.includes(`href="${path}"`), `${page} missing footer link ${path}`);
+  assert(/<header\b[^>]*id="top"/.test(html), `${page} missing global header target`);
+  assert(!footer.includes('href="#top"'), `${page} redundant footer back-to-top link`);
   assert(footer.includes("footer-signature") && footer.includes("Request a template or part"), `${page} missing editorial footer signature or request action`);
   assert(html.includes('href="/favicon.svg?v=3"'), `${page} missing updated favicon URL`);
 }

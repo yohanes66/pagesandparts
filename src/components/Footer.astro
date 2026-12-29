@@ -30,7 +30,6 @@ const repo = `https://github.com/${site.components}`;
   </a>
   <div class="footer-bottom">
     <a href={site.portfolio} class="by"><span>Made by</span><Nico width="60" height="19" role="img" aria-label="Nico" /></a>
-    <a href="#top" class="back-top">Back to top</a>
   </div>
 </footer>
 <style>
@@ -66,16 +65,16 @@ const repo = `https://github.com/${site.components}`;
   .signature-name { display: block; font-size: 15.95cqi; line-height: .99; font-weight: 630; letter-spacing: -.03em; white-space: nowrap; }
   .amp { margin-inline: .10em; }
   .footer-bottom { border-top: 1px solid var(--hairline); display: flex; justify-content: space-between; align-items: center; min-height: 60px; gap: 12px; padding-block: 9px; }
-  .by, .back-top { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--muted); font-size: 13px; font-weight: 450; white-space: nowrap; }
+  .by { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; color: var(--muted); font-size: 13px; font-weight: 450; white-space: nowrap; }
   .by { display: grid; justify-items: start; gap: 4px; padding-block: 3px; line-height: 1.2; }
   .by :global(svg) { display: block; color: var(--text); flex: none; }
-  .by:hover,.back-top:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+  .by:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
   @media (max-width:760px) {
     .site-footer { margin-top: 44px; padding-block: 20px 6px; }
     .footer-nav { gap: 8px; padding-bottom: 20px; }
     .footer-group h2 { padding: 7px 6px; font-size: 10px; margin-bottom: 4px; }
     .footer-group a { font-size: 13px; padding-inline: 6px; min-height: 44px; gap: 3px; }
-    .footer-status, .footer-request, .back-top { font-size: 12px; gap: 5px; }
+    .footer-status, .footer-request { font-size: 12px; gap: 5px; }
     .by { font-size: 12px; gap: 4px; }
     .footer-utility { gap: 8px; flex-wrap: wrap; }
     .footer-signature { padding-block: 11px 12px; }
