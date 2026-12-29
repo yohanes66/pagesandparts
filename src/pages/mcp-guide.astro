@@ -1,165 +1,214 @@
 ---
 import Base from "../layouts/Base.astro";
-import Command from "../components/Command.astro";
 import Icon from "../components/Icon.astro";
 import { components, templates, site } from "../content";
 
 const endpoint = `${site.url}/mcp`;
-const codex = `codex mcp add pages-and-parts --url ${endpoint}`;
-const claude = `claude mcp add --transport http pages-and-parts ${endpoint}`;
+// Keep displayed long URLs readable without changing the exact copied command.
+const wrapCode = (value: string) => value.split(/(?<=[./])/);
+const clients = [
+  { id: "codex", name: "Codex", icon: "/client-icons/codex.png", command: `codex mcp add pages-and-parts --url ${endpoint}`, verify: "codex mcp list", docs: "https://developers.openai.com/learn/docs-mcp" },
+  { id: "claude", name: "Claude Code", icon: "/client-icons/claude-code.png", command: `claude mcp add --transport http pages-and-parts ${endpoint}`, verify: "claude mcp list", docs: "https://code.claude.com/docs/en/mcp" },
+];
 const tools = [
-  { name: "search_components", label: "Find a component", description: "Search by phrase, type or topic. Get previews and install commands.", example: '{ "query": "crypto dashboard", "limit": 6 }' },
-  { name: "get_component", label: "Get the source", description: "Retrieve the original React and CSS files, motion and input notes, and licence.", example: '{ "slug": "swap-card" }' },
-  { name: "list_templates", label: "Browse templates", description: "Find complete landing pages by topic, use case or technology.", example: '{ "topic": "SaaS" }' },
-  { name: "get_template", label: "Start a template", description: "Get the live demo, sections, repository and setup commands.", example: '{ "slug": "scalar" }' },
+  { name: "search_components", description: "Find components by query, type or topic.", example: '{ "query": "crypto dashboard", "limit": 6 }' },
+  { name: "get_component", description: "Retrieve React and CSS source, setup notes and licence.", example: '{ "slug": "swap-card" }' },
+  { name: "list_templates", description: "Browse landing pages by use case, topic or stack.", example: '{ "topic": "SaaS" }' },
+  { name: "get_template", description: "Get a template’s demo, repository and installation steps.", example: '{ "slug": "scalar" }' },
 ];
 const prompts = [
-  { label: "Build a trading dashboard", text: "Use Pages & Parts to find finance dashboard components. Retrieve the original React and CSS for the best matches and integrate them into my project." },
-  { label: "Start a SaaS landing page", text: "Use Pages & Parts to find a SaaS landing page template. Get its setup commands and help me adapt the design to my brand." },
+  { label: "Find components", text: "Find finance dashboard components in Pages & Parts and use their original React and CSS in my project." },
+  { label: "Start a template", text: "Find a SaaS landing page in Pages & Parts and help me set it up for my brand." },
 ];
 ---
-<Base title="MCP" description="Connect Pages & Parts to your coding agent. Search, retrieve and use the original component code and templates directly." active="mcp">
+<Base title="MCP" description="Connect Pages & Parts to your coding agent. Search components, get their original source, and discover landing page templates." active="mcp">
   <div class="mcp-guide">
-    <a class="back meta" href="/"><Icon name="arrow-left" size={16} /> Back to gallery</a>
-    <section class="intro" aria-labelledby="mcp-title">
-      <div class="intro-copy">
-        <div class="eyebrow"><span class="plug"><Icon name="plug" size={17} /></span> Model Context Protocol</div>
-        <h1 id="mcp-title">Pages & Parts,<br />in your coding agent.</h1>
-        <p>Bring the gallery into your workflow. Find the right components, pull their original code, or start from a complete template without leaving your editor.</p>
-        <div class="facts"><span><strong>{components.length}</strong> components</span><span><strong>{templates.length}</strong> templates</span><span>MIT-licensed code</span></div>
-      </div>
-      <aside class="connect" aria-labelledby="connection-title">
-        <div class="connection-head"><div class="connection-symbol"><Icon name="plug" size={25} /></div><div><h2 id="connection-title" class="title">Connect to Pages & Parts</h2><p class="meta">Remote · Streamable HTTP</p></div></div>
-        <span class="endpoint-label" id="endpoint-label">Server URL</span>
-        <div class="endpoint">
-          <code id="server-url" tabindex="0" aria-labelledby="endpoint-label">{endpoint}</code>
-          <button type="button" data-copy={endpoint} data-copied="MCP URL copied" aria-label="Copy MCP server URL"><Icon name="copy" /><span class="flip-word"><span>Copy</span><span aria-hidden="true">Copied</span></span></button>
-        </div>
-        <div class="connection-note"><Icon name="check" size={16} /><span>Public, read-only. No API key or account required.</span></div>
-        <a class="btn" href="#setup">Get started <Icon name="arrow-up-right" size={16} /></a>
-      </aside>
-    </section>
+    <header class="intro" aria-labelledby="mcp-title">
+      <h1 id="mcp-title"><Icon name="plug" size={25} /> MCP</h1>
+      <p>Connect to Pages &amp; Parts from your coding agent. Browse {components.length} components, retrieve source code, or explore {templates.length} templates.</p>
+      <div class="server-info"><Icon name="check" size={15}/> <span>Read-only · No API key required</span></div>
+    </header>
 
     <section class="setup" id="setup" aria-labelledby="setup-title">
-      <div class="section-heading"><div><p class="meta section-kicker">01 / Connect</p><h2 class="title-l" id="setup-title">Choose your client</h2></div><p class="meta">Run the command in your terminal once.</p></div>
-      <div class="clients">
-        <article class="client">
-          <div class="client-header"><span class="client-icon"><img src="/client-icons/codex.png" width="34" height="34" alt="" /></span><div><h3 class="title">Codex</h3><p class="meta">CLI / IDE</p></div></div>
-          <Command text={codex} />
-          <div class="client-footer"><p class="meta">Run <code>codex mcp list</code> to check the connection.</p><a class="docs-link" href="https://developers.openai.com/learn/docs-mcp" target="_blank" rel="noopener"><Icon name="book-open" size={16} /><span>MCP docs</span><Icon name="arrow-up-right" size={14} /></a></div>
-        </article>
-        <article class="client">
-          <div class="client-header"><span class="client-icon"><img src="/client-icons/claude-code.png" width="34" height="34" alt="" /></span><div><h3 class="title">Claude Code</h3><p class="meta">CLI / IDE</p></div></div>
-          <Command text={claude} />
-          <div class="client-footer"><p class="meta">Run <code>claude mcp list</code> to check the connection.</p><a class="docs-link" href="https://code.claude.com/docs/en/mcp" target="_blank" rel="noopener"><Icon name="book-open" size={16} /><span>MCP docs</span><Icon name="arrow-up-right" size={14} /></a></div>
-        </article>
+      <h2 id="setup-title">Quick start</h2>
+      <div class="setup-panel">
+        <div class="client-tabs" role="tablist" aria-label="Coding agent">
+          {clients.map((client, i) => (
+            <button class="client-tab" type="button" role="tab" id={`tab-${client.id}`} aria-controls={`panel-${client.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} data-client-tab={client.id}>
+              <span class="client-icon"><img src={client.icon} width="24" height="24" alt="" /></span><span>{client.name}</span>
+            </button>
+          ))}
+        </div>
+        {clients.map((client, i) => (
+          <div class="client-panel" role="tabpanel" id={`panel-${client.id}`} aria-labelledby={`tab-${client.id}`} data-client-panel={client.id} hidden={i !== 0}>
+            <div class="step">
+              <span class="step-number" aria-hidden="true">1</span>
+              <div class="step-main"><h3>Add the server</h3><p class="meta">Run this command in your terminal.</p></div>
+            </div>
+            <div class="code-block">
+              <code tabindex="0">{wrapCode(client.command).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</code>
+              <button type="button" class="copy-btn" data-copy={client.command} aria-label={`Copy ${client.name} installation command`}><Icon name="copy" size={16}/><span class="flip-word"><span>Copy command</span><span aria-hidden="true">Copied</span></span></button>
+            </div>
+            <div class="step verify">
+              <span class="step-number" aria-hidden="true">2</span>
+              <div class="step-main"><h3>Verify the connection</h3><p class="meta">Run <code>{client.verify}</code> and make sure <code>pages-and-parts</code> is listed. Restart your agent if needed.</p></div>
+            </div>
+            <div class="client-footer">
+              <a class="docs-link" href={client.docs} target="_blank" rel="noopener"><Icon name="book-open" size={16}/><span>{client.name} MCP docs</span><Icon name="arrow-up-right" size={14}/></a>
+            </div>
+          </div>
+        ))}
       </div>
-      <p class="other-client meta">Using another MCP client? Add the server URL above as a Streamable HTTP connection.</p>
-    </section>
-
-    <section class="tools" aria-labelledby="tools-title">
-      <div class="section-heading"><div><p class="meta section-kicker">02 / Discover</p><h2 class="title-l" id="tools-title">Four tools. One catalogue.</h2></div><p class="meta">Source code is served from the same build as the gallery.</p></div>
-      <div class="tool-list">
-        {tools.map((tool, index) => <article class="tool-row">
-          <div class="tool-index meta">0{index + 1}</div><div class="tool-name"><h3>{tool.label}</h3><code>{tool.name}</code></div>
-          <p>{tool.description}</p><div class="tool-example"><code>{tool.example}</code><button data-copy={tool.example} data-copied="Example arguments copied" type="button" aria-label={`Copy ${tool.name} example`}><Icon name="copy" size={16}/></button></div>
-        </article>)}
-      </div>
+      <details class="manual">
+        <summary><div><span class="summary-title">Connect manually</span><span class="meta">For Cursor, VS Code and other MCP clients</span></div><Icon name="chevron-down" size={18}/></summary>
+        <div class="manual-content">
+          <p class="meta">Use this server URL with Streamable HTTP transport.</p>
+          <div class="code-block">
+            <code id="server-url" tabindex="0" aria-label="MCP server URL">{wrapCode(endpoint).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</code>
+            <button type="button" class="copy-btn" data-copy={endpoint} data-copied="MCP URL copied" aria-label="Copy MCP server URL"><Icon name="copy" size={16}/><span class="flip-word"><span>Copy URL</span><span aria-hidden="true">Copied</span></span></button>
+          </div>
+        </div>
+      </details>
     </section>
 
     <section class="examples" aria-labelledby="examples-title">
-      <div class="section-heading"><div><p class="meta section-kicker">03 / Make something</p><h2 class="title-l" id="examples-title">Try a prompt</h2></div><p class="meta">Paste into an agent after connecting.</p></div>
-      <div class="prompt-grid">
-        {prompts.map((prompt) => <article class="prompt"><h3 class="title">{prompt.label}</h3><p>{prompt.text}</p><button type="button" class="btn secondary" data-copy={prompt.text}><Icon name="copy" size={16}/><span class="flip-word"><span>Copy prompt</span><span aria-hidden="true">Copied</span></span></button></article>)}
+      <h2 id="examples-title">Try a prompt</h2>
+      <p class="section-note meta">Paste one into your agent after connecting.</p>
+      <ul class="prompt-list">
+        {prompts.map((prompt) => <li><div><h3>{prompt.label}</h3><p>{prompt.text}</p></div><button type="button" class="prompt-copy" data-copy={prompt.text} data-copied="Prompt copied" aria-label={`Copy prompt: ${prompt.label}`}><Icon name="copy" size={17}/></button></li>)}
+      </ul>
+    </section>
+
+    <section class="tools" aria-labelledby="tools-title">
+      <h2 id="tools-title">Available tools <span class="count">4</span></h2>
+      <p class="section-note meta">Expand a tool to view example arguments.</p>
+      <div class="tool-list">
+        {tools.map((tool) => <details class="tool">
+          <summary><div><code>{tool.name}</code><span class="meta">{tool.description}</span></div><Icon name="chevron-down" size={18}/></summary>
+          <div class="tool-args">
+            <div class="code-block">
+              <code tabindex="0">{tool.example}</code>
+              <button type="button" class="copy-btn" data-copy={tool.example} data-copied="Example arguments copied" aria-label={`Copy ${tool.name} example`}><Icon name="copy" size={16}/><span class="flip-word"><span>Copy</span><span aria-hidden="true">Copied</span></span></button>
+            </div>
+          </div>
+        </details>)}
       </div>
     </section>
-    <div class="licence meta"><Icon name="check" size={16}/><p>The MCP exposes only existing public information. It does not run an AI model, install code, access your editor or modify your files. The code is <a href={`https://github.com/${site.components}/blob/main/LICENSE`}>MIT licensed</a>; replace demo images with your own. Codex and Claude Code marks belong to OpenAI and Anthropic; Pages &amp; Parts is independent of both.</p></div>
+    <p class="licence meta">Client marks belong to their respective owners. Pages &amp; Parts is independent; replace any demo imagery with your own.</p>
   </div>
 </Base>
 
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>("[data-client-tab]")];
+  const panels = [...document.querySelectorAll<HTMLElement>("[data-client-panel]")];
+
+  function selectClient(tab: HTMLButtonElement, focus = false) {
+    if (!tab.dataset.clientTab) return;
+    tabs.forEach((candidate) => {
+      const selected = candidate === tab;
+      candidate.setAttribute("aria-selected", String(selected));
+      candidate.tabIndex = selected ? 0 : -1;
+    });
+    panels.forEach((panel) => { panel.hidden = panel.dataset.clientPanel !== tab.dataset.clientTab; });
+    if (focus) tab.focus({ preventScroll: true });
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener("click", () => selectClient(tab));
+    tab.addEventListener("keydown", (event) => {
+      let next: number;
+      switch (event.key) {
+        case "ArrowRight": next = (index + 1) % tabs.length; break;
+        case "ArrowLeft": next = (index + tabs.length - 1) % tabs.length; break;
+        case "Home": next = 0; break;
+        case "End": next = tabs.length - 1; break;
+        default: return;
+      }
+      event.preventDefault();
+      selectClient(tabs[next]!, true);
+    });
+  });
+</script>
+
 <style>
-  .mcp-guide { max-width: 1176px; margin-inline: auto; padding: 20px var(--gutter) 12px; }
-  .back { display: inline-flex; align-items: center; gap: 7px; margin-bottom: 28px; }
-  .back:hover { color: var(--text); }
-  .intro { display: grid; grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr); align-items: center; gap: clamp(25px, 5vw, 72px); padding: 16px 0 44px; }
-  .eyebrow { display: flex; gap: 9px; align-items: center; color: var(--muted); font-size: 13px; }
-  .plug { display: grid; place-items: center; width: 30px; height: 30px; color: var(--focus); border-radius: 9px; background: var(--sunken); }
-  .intro h1 { font-size: clamp(34px, 4.1vw, 56px); letter-spacing: -.045em; line-height: 1.08; font-weight: 650; margin: 16px 0 15px; }
-  .intro-copy > p { max-width: 480px; font-size: 16px; line-height: 1.65; color: var(--muted); font-weight: 400; }
-  .facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 20px; font-size: 13px; color: var(--muted); font-weight: 400; }
-  .facts strong { color: var(--text); font-weight: 650; }
-  .facts span + span::before { display: inline-block; margin-right: 12px; content: "·"; color: var(--muted); }
-  .connect { min-width: 0; border: 1px solid var(--hairline); border-radius: 20px; padding: 25px; background: var(--page); box-shadow: 0 6px 26px light-dark(#17182408, #00000016); }
-  .connection-head { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
-  .connection-symbol { display: grid; flex: none; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #d3c9ff; color: #2933c9; }
-  .connection-head h2 { margin-bottom: 3px; }
-  .endpoint-label { display: block; color: var(--muted); font-size: 12px; margin-bottom: 8px; }
-  .endpoint { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 12px; min-width: 0; border-radius: 12px; background: var(--sunken); }
-  .endpoint code { min-width: 0; color: var(--text); font: 400 12px/1.5 var(--mono); overflow-wrap: anywhere; }
-  .endpoint button { justify-self: end; height: 38px; display: flex; align-items: center; gap: 6px; background: var(--page); padding: 0 10px; border-radius: 9px; font-size: 13px; transition: background-color .18s; }
-  .endpoint button:hover { background: var(--action); color: var(--action-text); }
-  .connection-note { display: flex; align-items: center; gap: 6px; margin: 13px 0 20px; font-size: 12px; color: var(--muted); line-height: 1.45; font-weight: 400; }
-  .connection-note svg { flex: none; color: light-dark(#167449, #7fd6aa); }
-  .connect .btn { width: 100%; justify-content: space-between; }
-  .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px 20px; margin-bottom: 18px; }
-  .section-kicker { margin-bottom: 5px; }
-  .section-heading > p { text-align: right; max-width: 300px; }
-  .setup, .tools, .examples { border-top: 1px solid var(--hairline); padding: 30px 0 34px; scroll-margin-top: 12px; }
-  .clients, .prompt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
-  .client { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; padding: 19px; border: 1px solid var(--hairline); border-radius: 16px; }
-  .client-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
-  .client-icon { --frame-radius: 12px; --icon-inset: 5px; display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: var(--frame-radius); background: var(--sunken); border: 1px solid var(--hairline); }
-  .client-icon img { display: block; width: 34px; height: 34px; object-fit: contain; border-radius: calc(var(--frame-radius) - var(--icon-inset)); }
-  .client :global(.command) { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr auto; align-items: start; gap: 10px; padding: 12px; }
-  .client :global(.command code) { min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible; }
-  .client :global(.command button) { justify-self: end; }
-  .client-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px 12px; margin-top: 14px; }
-  .client-footer p { flex: 1 1 175px; line-height: 1.6; }
-  .client-footer code { color: var(--text); font-size: 11px; }
-  .docs-link { display: inline-flex; align-items: center; flex: none; gap: 6px; min-height: 36px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--hairline); color: var(--text); font-size: 12px; font-weight: 500; white-space: nowrap; transition: background-color .18s, border-color .18s; }
-  .docs-link:hover { background: var(--sunken); border-color: var(--focus); }
+  .mcp-guide { max-width: 808px; margin-inline: auto; padding: 34px var(--gutter) 10px; }
+  .intro { margin-bottom: 31px; }
+  .intro h1 { display: flex; align-items: center; gap: 10px; font-size: 32px; line-height: 1.2; font-weight: 650; letter-spacing: -.035em; margin-bottom: 9px; }
+  .intro h1 :global(svg) { color: var(--focus); }
+  .intro > p { max-width: 620px; font-size: 15px; line-height: 1.6; color: var(--muted); font-weight: 400; }
+  .server-info { display: inline-flex; gap: 6px; align-items: center; margin-top: 12px; font-size: 12px; color: var(--muted); font-weight: 400; line-height: 1.4; }
+  .server-info :global(svg) { color: light-dark(#167449, #7fd6aa); flex: none; }
+  section h2 { font-size: 21px; font-weight: 650; letter-spacing: -.023em; line-height: 1.35; margin: 0 0 12px; }
+  .setup-panel { border: 1px solid var(--hairline); border-radius: 16px; background: var(--page); }
+  .client-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 5px; gap: 4px; border-bottom: 1px solid var(--hairline); border-radius: 15px 15px 0 0; background: var(--sunken); }
+  .client-tab { display: flex; min-width: 0; align-items: center; justify-content: center; gap: 8px; padding: 7px 8px; min-height: 44px; border-radius: 10px; color: var(--muted); white-space: nowrap; font-size: 13px; font-weight: 550; border: 1px solid transparent; transition: background-color .15s ease, color .15s ease; -webkit-tap-highlight-color: transparent; }
+  .client-tab[aria-selected="true"] { color: var(--text); background: var(--page); border-color: var(--hairline); box-shadow: 0 1px 2px light-dark(#17182408, #00000012); }
+  .client-tab:hover:not([aria-selected="true"]) { color: var(--text); }
+  .client-tab:focus-visible { position: relative; z-index: 1; }
+  .client-icon { --frame-radius: 9px; --icon-inset: 3px; display: grid; place-items: center; flex: none; width: 30px; height: 30px; background: var(--sunken); border: 1px solid var(--hairline); border-radius: var(--frame-radius); }
+  .client-icon img { display: block; width: 24px; height: 24px; object-fit: contain; border-radius: calc(var(--frame-radius) - var(--icon-inset)); }
+  .client-panel { padding: 20px; min-height: 0; }
+  .step { display: flex; align-items: flex-start; gap: 10px; }
+  .step-number { display: inline-grid; place-items: center; flex: none; width: 23px; height: 23px; border-radius: 7px; background: var(--sunken); color: var(--muted); font-size: 12px; font-weight: 600; }
+  .step-main { min-width: 0; }
+  .step h3 { font-size: 14px; font-weight: 600; line-height: 1.5; margin-bottom: 3px; }
+  .step .meta { margin: 0; line-height: 1.55; }
+  .code-block { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; min-width: 0; border-radius: 11px; background: var(--sunken); padding: 12px; margin: 12px 0 0; }
+  .code-block code { min-width: 0; max-width: 100%; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; font: 400 12px/1.65 var(--mono); }
+  .copy-btn { justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 11px; border-radius: 9px; background: var(--page); color: var(--text); font-size: 12px; font-weight: 550; transition: background-color .18s, color .18s; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  .copy-btn:hover { background: var(--action); color: var(--action-text); }
+  .verify { margin-top: 20px; }
+  .verify code { color: var(--text); background: var(--sunken); border-radius: 4px; padding: 2px 4px; font-size: 11px; white-space: nowrap; }
+  .client-footer { display: flex; margin-top: 13px; padding-left: 33px; }
+  .docs-link { min-height: 35px; display: inline-flex; align-items: center; gap: 6px; border-radius: 9px; border: 1px solid var(--hairline); padding: 0 10px; color: var(--text); font-size: 12px; font-weight: 500; transition: background-color .18s; }
+  .docs-link:hover { background: var(--sunken); }
   .docs-link :global([data-icon="arrow-up-right"]) { color: var(--muted); }
-  @media (prefers-reduced-motion: reduce) { .docs-link { transition: none; } }
-  .other-client { margin-top: 15px; }
-  .tool-list { border: 1px solid var(--hairline); border-radius: 16px; overflow: clip; }
-  .tool-row { display: grid; grid-template-columns: 26px minmax(135px, .95fr) minmax(0, 1.3fr) minmax(0, 1.28fr); gap: 12px; align-items: center; padding: 15px 17px; }
-  .tool-row + .tool-row { border-top: 1px solid var(--hairline); }
-  .tool-row h3 { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
-  .tool-row .tool-name code { font-size: 12px; color: var(--focus); }
-  .tool-row > p { font-size: 13px; line-height: 1.45; color: var(--muted); font-weight: 400; }
-  .tool-example { min-width: 0; display: flex; align-items: center; gap: 6px; padding: 5px 5px 5px 10px; border-radius: 10px; background: var(--sunken); }
-  .tool-example code { min-width: 0; flex: 1; overflow-wrap: anywhere; white-space: pre-wrap; font-size: 11px; }
-  .tool-example button { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 8px; background: var(--page); }
-  .tool-example button:hover { color: var(--focus); }
-  .prompt { min-width: 0; padding: 19px; border-radius: 16px; background: var(--sunken); }
-  .prompt p { font-size: 14px; font-weight: 400; color: var(--muted); line-height: 1.65; margin: 10px 0 16px; }
-  .prompt .btn { height: 36px; font-size: 13px; }
-  .licence { display: flex; gap: 8px; align-items: start; max-width: 800px; }
-  .licence svg { flex: none; margin-top: 2px; }
-  .licence a { text-decoration: underline; text-underline-offset: 2px; }
-  @media(max-width: 800px) {
-    .intro { grid-template-columns: 1fr; gap: 23px; padding-top: 0; padding-bottom: 30px; }
-    .back { margin-bottom: 20px; }
-    .intro h1 { font-size: clamp(33px, 7.4vw, 46px); }
-    .intro-copy > p { font-size: 15px; }
-    .connection-head { margin-bottom: 16px; }
-    .connect { padding: 18px; }
-    .facts { margin-top: 15px; }
-    .section-heading { align-items: start; flex-direction: column; gap: 7px; }
-    .section-heading > p { text-align: left; max-width: none; }
-    .tool-row { grid-template-columns: 24px minmax(0,1fr); align-items: start; padding: 14px; gap: 8px 10px; }
-    .tool-row > p, .tool-example { grid-column: 2; }
-    .tool-row .tool-index { padding-top: 3px; }
+  .manual { border-bottom: 1px solid var(--hairline); margin-top: 5px; }
+  details summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 12px; -webkit-tap-highlight-color: transparent; }
+  summary::-webkit-details-marker { display: none; }
+  summary :global([data-icon="chevron-down"]) { flex: none; color: var(--muted); transition: transform .18s; }
+  details[open] > summary :global([data-icon="chevron-down"]) { transform: rotate(180deg); }
+  .manual summary { min-height: 54px; padding: 12px 0; }
+  .manual summary > div { display: flex; flex-direction: column; align-items: start; gap: 3px; }
+  .summary-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .manual-content { padding-bottom: 14px; }
+  .manual-content > p { margin: 0; }
+  .examples, .tools { margin-top: 34px; }
+  .section-note { margin: -5px 0 10px; }
+  .prompt-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--hairline); }
+  .prompt-list li { display: flex; align-items: flex-start; gap: 14px; justify-content: space-between; border-bottom: 1px solid var(--hairline); padding: 14px 0; }
+  .prompt-list li > div { min-width: 0; }
+  .prompt-list h3 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .prompt-list p { font-size: 13px; color: var(--muted); line-height: 1.5; font-weight: 400; margin: 0; }
+  .prompt-copy { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--hairline); color: var(--text); background: var(--page); }
+  .prompt-copy:hover { background: var(--sunken); }
+  .count { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--sunken); vertical-align: 2px; margin-left: 4px; }
+  .tool-list { border-top: 1px solid var(--hairline); }
+  .tool { border-bottom: 1px solid var(--hairline); }
+  .tool summary { min-height: 60px; padding: 12px 0; }
+  .tool summary > div { display: grid; min-width: 0; gap: 4px; }
+  .tool summary code { color: var(--text); font-size: 13px; overflow-wrap: anywhere; }
+  .tool summary .meta { font-size: 12px; }
+  .tool-args { padding: 0 0 12px; }
+  .tool-args .code-block { margin-top: 0; }
+  .licence { font-size: 11px; margin-top: 24px; line-height: 1.55; }
+  @media (max-width: 600px) {
+    .mcp-guide { padding-top: 24px; }
+    .intro { margin-bottom: 24px; }
+    .intro h1 { font-size: 29px; margin-bottom: 7px; }
+    .intro > p { font-size: 14px; line-height: 1.55; }
+    .intro .server-info { margin-top: 10px; }
+    section h2 { font-size: 19px; margin-bottom: 10px; }
+    .client-panel { padding: 14px; }
+    .client-tab { min-height: 45px; font-size: 12px; gap: 6px; }
+    .client-icon { width: 28px; height: 28px; --frame-radius: 8px; }
+    .client-icon img { width: 22px; height: 22px; }
+    .step-main .meta { font-size: 12px; }
+    .code-block { padding: 10px; margin-top: 9px; gap: 8px; }
+    .code-block code { font-size: 11.5px; }
+    .verify { margin-top: 15px; }
+    .client-footer { margin-top: 11px; }
+    .examples, .tools { margin-top: 27px; }
   }
-  @media(max-width: 580px) {
-    .clients, .prompt-grid { grid-template-columns: 1fr; }
-    .client, .prompt { padding: 15px; }
-    .mcp-guide { padding-top: 12px; }
-    .setup, .tools, .examples { padding-block: 24px; }
-    .facts { gap: 6px 11px; font-size: 12px; }
-    .facts span + span::before { margin-right: 8px; }
-    .endpoint code { font-size: 11px; }
-    .endpoint button { height: 36px; font-size: 12px; }
-  }
-  @media(prefers-reduced-motion: reduce) { .endpoint button { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .client-tab, .copy-btn, .docs-link, summary :global([data-icon="chevron-down"]) { transition: none; } }
 </style>
