@@ -107,8 +107,8 @@ export function HoopUpload({ file = { name: "Courtside.png", size: "2.4 MB" }, d
   const track = (e: PointerEvent<HTMLButtonElement>) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
-    d.x = clamp((e.clientX - d.startX) / d.em, -1.7, 12);
-    d.y = clamp((e.clientY - d.startY) / d.em, -8.2, 1.8);
+    d.x = clamp((e.clientX - d.startX) / d.em, -7.6, 7.6);
+    d.y = clamp((e.clientY - d.startY) / d.em, -8.8, .9);
     setOffset({ x: d.x, y: d.y });
   };
   const down = (e: PointerEvent<HTMLButtonElement>) => {
@@ -142,7 +142,7 @@ export function HoopUpload({ file = { name: "Courtside.png", size: "2.4 MB" }, d
         <span className="hoop-file-name"><b>{file.name}</b>{file.size && <small>{file.size}</small>}</span>
         <span className="hoop-percent" aria-hidden="true">{percent}%</span>
       </div>
-      <div className="hoop-court" ref={court}>
+      <div className="hoop-court" ref={court} style={{ "--dx": `${offset.x}em`, "--dy": `${offset.y}em`, "--shadow-scale": clamp(1 + offset.y * .055, .45, 1), "--shadow-opacity": clamp(1 + offset.y * .045, .5, 1) } as CSSProperties}>
         <svg className="hoop-court-lines" viewBox="0 0 336 176" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 126H336M70 176a98 98 0 0 1 196 0M128 176v-39h80v39M128 137a40 25 0 0 1 80 0" />
           <path d="M46 176v-14m8-4h4M290 176v-14m-8-4h-4" />
@@ -160,11 +160,10 @@ export function HoopUpload({ file = { name: "Courtside.png", size: "2.4 MB" }, d
             <ellipse cx="74" cy="70" rx="26" ry="6.5" fill="none" stroke="#f38a49" strokeWidth="4.5"/>
           </svg>
         </div>
-        <svg className="hoop-aim" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L20 4M11 4h9v9" /></svg>
+        <svg className="hoop-aim" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M5 10l7-7 7 7" /></svg>
         <div className="hoop-ball-shadow" aria-hidden="true"/>
         <button type="button" className="hoop-shot" aria-label={phase === "missed" ? `Retry upload of ${file.name}` : `Shoot to upload ${file.name}`}
           aria-disabled={busy || phase === "scored"} tabIndex={busy || phase === "scored" ? -1 : 0}
-          style={{ "--dx": `${offset.x}em`, "--dy": `${offset.y}em` } as CSSProperties}
           onPointerDown={down} onPointerMove={track} onPointerUp={e => release(e)} onPointerCancel={e => release(e, true)}
           onLostPointerCapture={e => release(e, true)}
           onClick={() => {
