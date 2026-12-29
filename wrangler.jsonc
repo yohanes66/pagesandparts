@@ -1,0 +1,11 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "pagesandparts",
+  "compatibility_date": "2026-12-01",
+  // Only files, no server code. With this file present, Wrangler does not add an adapter by itself.
+  "assets": {
+    "directory": "./dist",
+    "html_handling": "drop-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
