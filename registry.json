@@ -22,60 +22,6 @@
       ]
     },
     {
-      "name": "vinyl-scrubber",
-      "type": "registry:item",
-      "title": "Vinyl scrubber",
-      "description": "A turntable that doubles as a media timeline. Rotate the record to scrub through a track.",
-      "files": [
-        {
-          "path": "src/parts/vinyl-scrubber.tsx",
-          "type": "registry:file",
-          "target": "~/components/vinyl-scrubber.tsx"
-        },
-        {
-          "path": "src/parts/vinyl-scrubber.css",
-          "type": "registry:file",
-          "target": "~/components/vinyl-scrubber.css"
-        }
-      ]
-    },
-    {
-      "name": "paper-shredder",
-      "type": "registry:item",
-      "title": "Paper shredder",
-      "description": "Feed a document into a paper shredder. Watch it fall into strips, and undo the removal if you change your mind.",
-      "files": [
-        {
-          "path": "src/parts/paper-shredder.tsx",
-          "type": "registry:file",
-          "target": "~/components/paper-shredder.tsx"
-        },
-        {
-          "path": "src/parts/paper-shredder.css",
-          "type": "registry:file",
-          "target": "~/components/paper-shredder.css"
-        }
-      ]
-    },
-    {
-      "name": "patch-bay",
-      "type": "registry:item",
-      "title": "Patch bay",
-      "description": "Connect integrations with patch cables. Pull a cable between ports and see the connection light up.",
-      "files": [
-        {
-          "path": "src/parts/patch-bay.tsx",
-          "type": "registry:file",
-          "target": "~/components/patch-bay.tsx"
-        },
-        {
-          "path": "src/parts/patch-bay.css",
-          "type": "registry:file",
-          "target": "~/components/patch-bay.css"
-        }
-      ]
-    },
-    {
       "name": "bot-companion",
       "type": "registry:item",
       "title": "Bot companion",
@@ -126,6 +72,24 @@
           "path": "src/parts/thinking-steps.css",
           "type": "registry:file",
           "target": "~/components/thinking-steps.css"
+        }
+      ]
+    },
+    {
+      "name": "vinyl-scrubber",
+      "type": "registry:item",
+      "title": "Vinyl scrubber",
+      "description": "A turntable that doubles as a media timeline. Rotate the record to scrub through a track.",
+      "files": [
+        {
+          "path": "src/parts/vinyl-scrubber.tsx",
+          "type": "registry:file",
+          "target": "~/components/vinyl-scrubber.tsx"
+        },
+        {
+          "path": "src/parts/vinyl-scrubber.css",
+          "type": "registry:file",
+          "target": "~/components/vinyl-scrubber.css"
         }
       ]
     },
@@ -220,6 +184,24 @@
       ]
     },
     {
+      "name": "paper-shredder",
+      "type": "registry:item",
+      "title": "Paper shredder",
+      "description": "Feed a document into a paper shredder. Watch it fall into strips, and undo the removal if you change your mind.",
+      "files": [
+        {
+          "path": "src/parts/paper-shredder.tsx",
+          "type": "registry:file",
+          "target": "~/components/paper-shredder.tsx"
+        },
+        {
+          "path": "src/parts/paper-shredder.css",
+          "type": "registry:file",
+          "target": "~/components/paper-shredder.css"
+        }
+      ]
+    },
+    {
       "name": "activity-heatmap",
       "type": "registry:item",
       "title": "Activity heatmap",
@@ -306,6 +288,24 @@
           "path": "src/parts/edit-review.css",
           "type": "registry:file",
           "target": "~/components/edit-review.css"
+        }
+      ]
+    },
+    {
+      "name": "patch-bay",
+      "type": "registry:item",
+      "title": "Patch bay",
+      "description": "Connect integrations with patch cables. Pull a cable between ports and see the connection light up.",
+      "files": [
+        {
+          "path": "src/parts/patch-bay.tsx",
+          "type": "registry:file",
+          "target": "~/components/patch-bay.tsx"
+        },
+        {
+          "path": "src/parts/patch-bay.css",
+          "type": "registry:file",
+          "target": "~/components/patch-bay.css"
         }
       ]
     },

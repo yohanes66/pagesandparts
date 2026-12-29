@@ -60,32 +60,11 @@ const component = (c: Omit<Component, "kind" | "added">): Component => ({ kind: 
 /** Feed order, newest first. */
 export const items: Item[] = [
   component({
-    slug: "hoop-upload", name: "Hoop upload", type: "Experimental", topic: "SaaS", backdrop: "sky-clouds", height: 350, file: "hoop-upload",
+    slug: "hoop-upload", name: "Hoop upload", type: "Experimental", topic: "SaaS", backdrop: "sky-clouds", height: 360, file: "hoop-upload",
     description: "Turn a file into a basketball. Throw it through the hoop to upload, then watch the score confirm your result.",
     motion: "The shot arcs through the net; progress and the final score follow the upload result.",
     input: "Drag and release the ball, or activate the shot button.",
-    prompt: "Build a tactile React file upload using plain CSS and inline SVG. Make a 23em-wide white panel with rounded 1.55em corners and a soft shadow. Its top row shows an orange file icon, filename, size and right-aligned progress percentage. Below it is a warm cream wood court with subtle white court markings, a silver-white backboard and orange rim with white net on the right, and a realistically shaded, textured orange basketball on the lower left. Drag up and release to shoot, or activate the ball button. The ball follows an arc, holds above the rim while progress increases, then falls through the net on success with a green check; failure bounces it back with a retry action. Show status and a thin progress bar beneath the court. Accept an async upload callback and progress reports; do not send files by default. Use touch pointer capture, keyboard controls, abort cleanup and reduced motion.",
-  }),
-  component({
-    slug: "vinyl-scrubber", name: "Vinyl scrubber", type: "Experimental", topic: "Mobile app", backdrop: "lilac-ribbon", height: 350, file: "vinyl-scrubber",
-    description: "A turntable that doubles as a media timeline. Rotate the record to scrub through a track.",
-    motion: "Record grooves rotate as you seek, playback turns the platter and the needle reflects its position.",
-    input: "Rotate the record by dragging, use the timeline, or use keyboard controls.",
-    prompt: "Build a 23em-wide tactile turntable in React and CSS, with a rounded ivory mechanical chassis, recessed face, beveled edges and soft depth. Put a large black vinyl record on the left, with concentric grooves, warm burnt-orange label, silver spindle and a silver tonearm pivoting from the upper right toward the record. Below the face, align a dark square play/pause button, track title and small subtitle, elapsed/duration text and a slim orange progress slider. Rotate around the disc with pointer gestures to seek continuously by unwrapped angle; dragging from its center also scrubs. Animate the record during playback and let the tonearm track position. Accept duration, controlled position/playback and callbacks, include keyboard seeking and the range input, and respect pointer cancel and reduced motion. Demonstrate a silent timeline, without a music recording.",
-  }),
-  component({
-    slug: "paper-shredder", name: "Paper shredder", type: "Experimental", topic: "SaaS", backdrop: "sun-weave", height: 350, file: "paper-shredder",
-    description: "Feed a document into a paper shredder. Watch it fall into strips, and undo the removal if you change your mind.",
-    motion: "The paper feeds into the slot and individual strips tumble out with staggered movement.",
-    input: "Drag the document into the slot or use the shred button; Undo restores it.",
-    prompt: "Build a 23em by 18em paper-shredding interaction in React and CSS. Center a silver-gray machine with a black recessed cutter slot, tiny green status LED, slim vents and a dark transparent waste bin. Float a white document above it with a folded corner, file icon, filename, gray text lines and a small PRIVATE marking. Drag the document downward into the slot or use the explicit Shred button. Feed the sheet down behind the cutter, then release a dozen uneven white paper strips into the bin with staggered falls and rotations. Beneath, show what happened beside an Undo button; Undo recreates the document and clears the bin. Use callbacks for reversible state, no filesystem operation, keyboard/touch support, timer cleanup, and a reduced-motion result.",
-  }),
-  component({
-    slug: "patch-bay", name: "Patch bay", type: "Experimental", topic: "SaaS", backdrop: "mint-topo", height: 350, file: "patch-bay",
-    description: "Connect integrations with patch cables. Pull a cable between ports and see the connection light up.",
-    motion: "A curved cable follows the pointer, then snaps into a socket; status lights reflect its connections.",
-    input: "Drag from source to destination, or select each port with a click or keyboard.",
-    prompt: "Build a 23em-wide tactile patch bay in React, plain CSS and inline SVG. Use a rounded charcoal rack with subtle bevel, inset darker socket grid and a linked-count indicator with green LED. Label OUTPUT on the left and INPUT on the right, with three source rows (Files, Forms, Events) and three destinations (Storage, Sheets, Inbox); each socket has a recessed circular jack and muted amber, mint or sky accent. Drag a cable from a source port to a destination: layered SVG Bézier strokes make a curved cable with shadow, edge and highlight, a plug follows the pointer and snaps to the socket. Keep one-to-one mapping and linked status lights; click or keyboard select two ports, unplug linked destinations, or Clear all connections. Expose connection change callback, handle pointer cancellation and reduced motion, and never make external connections automatically.",
+    prompt: "Build a tactile React file upload using plain CSS and inline SVG. Make a 23em-wide white panel with rounded 1.55em corners and a soft shadow. Its top row shows an orange file icon, filename, size and right-aligned progress percentage. Below it is a warm cream wood court with subtle white court markings, a silver-white backboard and orange rim with a white net centered on the court, a 13.4em-tall court with clear vertical space for the shot, and a realistically shaded textured orange basketball resting at the lower left, comfortably separated from the hoop. Drag up and release to shoot, or activate the ball button. The ball follows an arc, holds above the rim while progress increases, then falls through the net on success with a green check; failure bounces it back with a retry action. Show status and a thin progress bar beneath the court. Accept an async upload callback and progress reports; do not send files by default. Use touch pointer capture, keyboard controls, abort cleanup and reduced motion.",
   }),
   template({
     slug: "scalar", name: "Scalar", topic: "SaaS", backdrop: "lilac-ribbon", height: 290,
@@ -114,6 +93,13 @@ export const items: Item[] = [
     motion: "A light runs over the step it is on. The line to the next one is drawn only when this one is finished.",
     input: "Click, or Tab and Enter, to open it again",
     prompt: "Build a React component for the reasoning steps of a model. The header shows the current step with a light sweeping through the text, new titles roll in from below. Steps open one by one under it on a line that is drawn from dot to dot. When it is finished it folds to one line with the time it took, and opens again on click. The fold uses grid-template-rows and is inert when closed.",
+  }),
+  component({
+    slug: "vinyl-scrubber", name: "Vinyl scrubber", type: "Experimental", topic: "Mobile app", backdrop: "lilac-ribbon", height: 330, file: "vinyl-scrubber",
+    description: "A turntable that doubles as a media timeline. Rotate the record to scrub through a track.",
+    motion: "Record grooves rotate as you seek, playback turns the platter and the needle reflects its position.",
+    input: "Rotate the record by dragging, use the timeline, or use keyboard controls.",
+    prompt: "Build a 23em-wide tactile turntable in React and CSS, with a rounded ivory mechanical chassis, recessed face, beveled edges and soft depth. Put a large black vinyl record on the left, with concentric grooves, warm burnt-orange label, silver spindle and a silver tonearm pivoting from the upper right toward the record. Below the face, align a dark square play/pause button, track title and small subtitle, elapsed/duration text and a slim orange progress slider. Rotate around the disc with pointer gestures to seek continuously by unwrapped angle; dragging from its center also scrubs. Animate the record during playback and let the tonearm track position. Accept duration, controlled position/playback and callbacks, include keyboard seeking and the range input, and respect pointer cancel and reduced motion. Demonstrate a silent timeline, without a music recording.",
   }),
   component({
     slug: "loot-chest", name: "Loot chest", type: "Feedback", topic: "Game", backdrop: "ink-orbits", height: 360, file: "loot-chest",
@@ -151,6 +137,13 @@ export const items: Item[] = [
     prompt: "Build a React timeline of the tool calls of an agent. Each call has a start, an optional end and a result. All bars share one time scale from zero to now, so calls that run in parallel lie under each other. Running bars have moving stripes. Bars glide linearly between two updates. The line below follows the newest call until one is picked.",
   }),
   component({
+    slug: "paper-shredder", name: "Paper shredder", type: "Experimental", topic: "SaaS", backdrop: "sun-weave", height: 370, file: "paper-shredder",
+    description: "Feed a document into a paper shredder. Watch it fall into strips, and undo the removal if you change your mind.",
+    motion: "The paper feeds into the slot and individual strips tumble out with staggered movement.",
+    input: "Drag the document into the slot or use the shred button; Undo restores it.",
+    prompt: "Build a 23em by 18em paper-shredding interaction in React and CSS. Center a silver-gray machine with a black recessed cutter slot, tiny green status LED, slim vents and a dark transparent waste bin. Float a white document above it with a folded corner, file icon, filename, gray text lines and a small PRIVATE marking. Drag the document downward into the slot or use the explicit Shred button. Feed the sheet down behind the cutter, then release a dozen uneven white paper strips into the bin with staggered falls and rotations. Beneath, show what happened beside an Undo button; Undo recreates the document and clears the bin. Use callbacks for reversible state, no filesystem operation, keyboard/touch support, timer cleanup, and a reduced-motion result.",
+  }),
+  component({
     slug: "activity-heatmap", name: "Activity heatmap", type: "Charts & numbers", topic: "Dashboard", backdrop: "sky-clouds", height: 280, file: "heat-map",
     description: "A square for every day. The ones around your pointer grow, and the total turns into that day.",
     motion: "New numbers roll in week by week instead of all at once.",
@@ -184,6 +177,13 @@ export const items: Item[] = [
     motion: "Old and new words are columns that go from full width to none, so the rest of the line moves along.",
     input: "Two buttons, or click a change to jump to it",
     prompt: "Build a React component to review edits in a text. Removed words are struck through in red, added words are green, both inline. The current edit has a frame. Keep and Undo close the losing side with an inline grid going from 1fr to 0fr while the winning side loses its colour, then the frame moves to the next open edit. At the end the main button offers to review again and keeps the focus.",
+  }),
+  component({
+    slug: "patch-bay", name: "Patch bay", type: "Experimental", topic: "SaaS", backdrop: "mint-topo", height: 340, file: "patch-bay",
+    description: "Connect integrations with patch cables. Pull a cable between ports and see the connection light up.",
+    motion: "A curved cable follows the pointer, then snaps into a socket; status lights reflect its connections.",
+    input: "Drag from source to destination, or select each port with a click or keyboard.",
+    prompt: "Build a 23em-wide tactile patch bay in React, plain CSS and inline SVG. Use a rounded charcoal rack with subtle bevel, inset darker socket grid and a linked-count indicator with green LED. Label OUTPUT on the left and INPUT on the right, with three source rows (Files, Forms, Events) and three destinations (Storage, Sheets, Inbox); each socket has a recessed circular jack and muted amber, mint or sky accent. Drag a cable from a source port to a destination: layered SVG Bézier strokes make a curved cable with shadow, edge and highlight, a plug follows the pointer and snaps to the socket. Keep one-to-one mapping and linked status lights; click or keyboard select two ports, unplug linked destinations, or Clear all connections. Expose connection change callback, handle pointer cancellation and reduced motion, and never make external connections automatically.",
   }),
   component({
     slug: "plan-picker", name: "Plan picker", type: "Cards", topic: "SaaS", backdrop: "lilac-ribbon", height: 350, file: "plan-picker",
