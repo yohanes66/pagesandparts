@@ -88,9 +88,12 @@ const tally = (of: typeof topicOf) => {
 
   /** Runs a change to the feed. Tiles that stay glide to their new place, new ones fade in, the rest fade out on the spot. */
   function glide(change: () => void) {
-    if (calm.matches) return change();
     for (const done of [...leaving.values()]) done();
     const cells = [...tiles, coffee];
+    if (calm.matches) {
+      for (const c of cells) for (const a of c.getAnimations()) if (a.id === "glide") a.cancel();
+      return change();
+    }
     const near = (r: DOMRect) => r.height > 0 && r.bottom > -200 && r.top < innerHeight + 200;
     const before = new Map(cells.map((c) => [c, c.getBoundingClientRect()]));
     // Measured above with any running glide, so a quick second click continues from where things are.
@@ -116,8 +119,9 @@ const tally = (of: typeof topicOf) => {
       if (!near(to)) continue;
       const frames = near(from)
         ? [{ transform: `translate(${from.x - to.x}px, ${from.y - to.y}px) scale(${from.width / to.width}, ${from.height / to.height})`, transformOrigin: "0 0" }, { transform: "none", transformOrigin: "0 0" }]
-        : [{ opacity: 0, transform: "translateY(14px) scale(0.97)" }, { opacity: 1, transform: "none" }];
-      c.animate(frames, { id: "glide", duration: near(from) ? 440 : 320, easing: "cubic-bezier(0.25, 0.8, 0.25, 1)", fill: "backwards", delay: near(from) ? 0 : 90 });
+        : [{ opacity: 0.85, transform: "translateY(6px) scale(0.99)" }, { opacity: 1, transform: "none" }];
+      // New matches must be visible immediately, even when successive categories share no cards.
+      c.animate(frames, { id: "glide", duration: near(from) ? 440 : 260, easing: "cubic-bezier(0.25, 0.8, 0.25, 1)", fill: "backwards" });
     }
   }
 
@@ -266,7 +270,7 @@ const tally = (of: typeof topicOf) => {
   [data-before] > .step[data-step="-1"], [data-after] > .step[data-step="1"] { display: grid; }
   .chips button { flex: none; height: 38px; padding: 0 16px; border-radius: 10px; background: var(--sunken); white-space: nowrap; }
   .chips span { margin-left: 3px; font-weight: 400; opacity: 0.7; font-variant-numeric: tabular-nums; }
-  .chips button:hover { background: var(--hairline); }
+  @media (hover: hover) { .chips button:hover { background: var(--hairline); } }
   .chips button[aria-pressed="true"] { background: var(--action); color: var(--action-text); }
   .total { margin-right: auto; color: var(--muted); }
   /* Next to the chips the number is already in the chosen chip. */
