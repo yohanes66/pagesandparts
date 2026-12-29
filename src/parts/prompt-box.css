@@ -1,0 +1,27 @@
+.talk { width: 27em; color: #0c0d1c; }
+.talk, .talk * { box-sizing: border-box; }
+.talk-box { position: relative; display: flex; align-items: flex-end; padding: 0.6em; border-radius: 1.8em; background: #fff; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); transition: box-shadow 0.25s; }
+.talk-box:has(textarea:focus-visible) { box-shadow: 0 0 0 0.15em #2b3bff, 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.talk textarea { flex: 1; min-width: 0; height: 2.8em; max-height: calc(var(--talk-rows) * 1.5em + 1.3em); padding: 0.65em 0.9em; border: 0; outline: 0; background: none; color: inherit; font: inherit; line-height: 1.5; resize: none; scrollbar-width: none; transition: height var(--talk-ms) cubic-bezier(0.3, 1.2, 0.4, 1); }
+.talk textarea::placeholder { color: #696a7e; opacity: 1; }
+.talk-send { position: relative; display: grid; place-items: center; flex: none; width: 2.8em; height: 2.8em; padding: 0; border: 0; border-radius: 50%; background: #2b3bff; color: #fff; font: inherit; cursor: pointer; transition: scale var(--talk-ms) cubic-bezier(0.3, 1.8, 0.4, 1), background-color 0.2s, color 0.2s; }
+.talk-send:disabled { background: #e9eaf1; color: #7d7e92; cursor: default; scale: 0.92; }
+.talk-send:not(:disabled):hover { scale: 1.08; }
+.talk-send:not(:disabled):active { scale: 0.88; }
+.talk-send:focus-visible, .talk-ideas button:focus-visible { outline: 0.16em solid #2b3bff; outline-offset: 0.14em; }
+.talk-send > * { grid-area: 1 / 1; }
+.talk-send svg { width: 1.5em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: translate var(--talk-ms) cubic-bezier(0.4, 0, 0.2, 1), opacity 0.15s; }
+.talk-send i { width: 0.9em; height: 0.9em; border-radius: 0.22em; background: currentColor; scale: 0; transition: scale var(--talk-ms) cubic-bezier(0.3, 1.8, 0.4, 1); }
+/* The arrow leaves in the direction it points, and the stop sign grows in its place. */
+.talk[data-busy] .talk-send { background: #0c0d1c; }
+.talk[data-busy] .talk-send svg { translate: 0 -1.6em; opacity: 0; }
+.talk[data-busy] .talk-send i { scale: 1; }
+.talk[data-busy] .talk-send::after { content: ""; position: absolute; inset: -0.22em; border: 0.15em solid #2b3bff; border-right-color: transparent; border-radius: 50%; animation: talk-turn 0.9s linear infinite; }
+.talk-ghost { position: absolute; right: 4em; bottom: 1.25em; left: 1.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0; pointer-events: none; animation: talk-ghost calc(var(--talk-ms) * 1.8) cubic-bezier(0.3, 0.7, 0.2, 1); }
+.talk-ideas { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5em; margin-top: 0.9em; }
+.talk-ideas button { height: 2.5em; padding: 0 1em; border: 0; border-radius: 9em; background: #fff; color: inherit; font: inherit; cursor: pointer; box-shadow: 0 0.3em 0.9em rgb(12 13 28 / 0.1); transition: translate var(--talk-ms) calc(var(--i) * 45ms) cubic-bezier(0.3, 1.5, 0.4, 1), opacity 0.2s calc(var(--i) * 45ms), background-color 0.2s; }
+.talk-ideas button:hover { background: #dfe2ff; }
+.talk-ideas[inert] button { translate: 0 -0.8em; opacity: 0; }
+@keyframes talk-turn { to { rotate: 360deg; } }
+@keyframes talk-ghost { from { opacity: 1; } to { opacity: 0; translate: 0 -4em; scale: 0.94; } }
+@media (prefers-reduced-motion: reduce) { .talk *, .talk *::after { animation: none !important; transition: none !important; } }

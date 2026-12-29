@@ -1,0 +1,45 @@
+.buddy { --x: 0; --y: 0; --body: #2b3bff; position: relative; display: block; width: 11em; height: 12em; padding: 0; border: 0; border-radius: 5em; background: none; color: #0c0d1c; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.buddy, .buddy * { box-sizing: border-box; }
+.buddy:focus-visible { outline: 0.2em solid #0c0d1c; outline-offset: 0.3em; }
+.buddy[data-mood="listening"] { --body: #13a06a; }
+.buddy[data-mood="thinking"] { --body: #ffc53d; }
+.buddy[data-mood="happy"] { --body: #ff7a59; }
+.buddy[data-mood="sleeping"] { --body: #a797f5; }
+/* The shadow stays on the ground, so you can see that it jumps. */
+.buddy::before { content: ""; position: absolute; bottom: 0.2em; left: 50%; width: 7em; height: 1em; margin-left: -3.5em; border-radius: 50%; background: rgb(12 13 28 / 0.16); }
+.buddy-body { position: absolute; bottom: 0.8em; left: 50%; display: grid; place-items: center; width: 9.6em; height: 9.6em; margin-left: -4.8em; border-radius: 50%; background: radial-gradient(circle at 34% 26%, rgb(255 255 255 / 0.42), transparent 42%), var(--body); box-shadow: inset 0 -0.7em 1.4em rgb(12 13 28 / 0.14); transform-origin: 50% 100%; transition: background-color 0.5s, scale 0.5s cubic-bezier(0.3, 2.4, 0.4, 1); animation: buddy-breathe 3.4s ease-in-out infinite; }
+.buddy:active .buddy-body { scale: calc(1 + var(--squish) * 0.6) calc(1 - var(--squish)); transition: background-color 0.5s, scale 0.1s; }
+/* Eyes are two pills. Every mood is only another shape for them. */
+.buddy-face { display: flex; gap: 1.5em; translate: calc(var(--x) * var(--look) * 2) calc(var(--y) * var(--look) * 1.6); transition: translate 0.18s cubic-bezier(0.2, 0.8, 0.3, 1); }
+.buddy-face i { width: 1.15em; height: 2.3em; border: 0 solid #fff; border-radius: 9em; background: #fff; transition: width 0.35s cubic-bezier(0.3, 1.6, 0.4, 1), height 0.35s cubic-bezier(0.3, 1.6, 0.4, 1), border-radius 0.35s, background-color 0.25s; animation: buddy-blink 4.6s infinite; }
+.buddy[data-mood="listening"] .buddy-body { animation: buddy-lean 1.6s ease-in-out infinite; }
+.buddy[data-mood="listening"] i { width: 1.6em; height: 2.6em; }
+.buddy[data-mood="listening"]::after { content: ""; position: absolute; bottom: 0.8em; left: 50%; width: 9.6em; height: 9.6em; margin-left: -4.8em; border: 0.25em solid var(--body); border-radius: 50%; animation: buddy-hear 1.6s cubic-bezier(0.1, 0.6, 0.4, 1) infinite; }
+.buddy[data-mood="thinking"] i { width: 1.3em; height: 1.3em; background: #0c0d1c; animation: none; }
+.buddy[data-mood="thinking"] .buddy-face { animation: buddy-wonder 2.4s ease-in-out infinite; }
+.buddy[data-mood="thinking"] .buddy-body { animation: buddy-sway 2.4s ease-in-out infinite; }
+/* Two arcs: the upper half of a ring. */
+.buddy[data-mood="happy"] i { width: 2em; height: 1.1em; border-width: 0.5em 0.5em 0; border-radius: 2em 2em 0 0; background: transparent; animation: none; }
+.buddy[data-mood="happy"] .buddy-face { gap: 1.1em; }
+.buddy[data-mood="happy"] .buddy-body { animation: buddy-jump 0.75s cubic-bezier(0.3, 0, 0.5, 1) infinite; }
+.buddy[data-mood="happy"]::before { animation: buddy-shade 0.75s cubic-bezier(0.3, 0, 0.5, 1) infinite; }
+.buddy[data-mood="sleeping"] i { width: 1.9em; height: 0.42em; animation: none; }
+.buddy[data-mood="sleeping"] .buddy-face { translate: 0 0.9em; transition-duration: 0.6s; }
+.buddy[data-mood="sleeping"] .buddy-body { animation: buddy-sleep 3.6s ease-in-out infinite; }
+.buddy-snore b { position: absolute; top: 1.6em; right: 0.9em; font-size: 1.4em; font-weight: 700; opacity: 0; animation: buddy-snore 3.6s linear infinite; }
+.buddy-snore b:nth-child(2) { animation-delay: 1.2s; } .buddy-snore b:nth-child(3) { animation-delay: 2.4s; }
+@keyframes buddy-breathe { 50% { transform: scale(1.02, 0.97); } }
+@keyframes buddy-blink { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1.15 0.08; } }
+@keyframes buddy-lean { 50% { transform: scale(1.05); } }
+@keyframes buddy-hear { from { opacity: 0.8; } to { opacity: 0; scale: 1.35; } }
+@keyframes buddy-wonder { 0%, 100% { transform: translate(-0.9em, -1.1em); } 50% { transform: translate(0.9em, -1.1em); } }
+@keyframes buddy-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes buddy-jump { 0%, 100% { transform: scale(1.1, 0.88); } 25% { transform: translateY(-1em) scale(0.95, 1.06); } 50% { transform: translateY(-1.6em); } 80% { transform: scale(0.97, 1.04); } }
+@keyframes buddy-shade { 50% { scale: 0.7; opacity: 0.6; } }
+@keyframes buddy-sleep { 0%, 100% { transform: scale(1.06, 0.88); } 50% { transform: scale(1.01, 0.96); } }
+@keyframes buddy-snore { 0% { opacity: 0; translate: 0 0.6em; scale: 0.5; } 20% { opacity: 1; } 60%, 100% { opacity: 0; translate: 1.1em -1.6em; scale: 1.2; } }
+@media (prefers-reduced-motion: reduce) {
+  .buddy *, .buddy::before, .buddy::after { animation: none !important; transition: none !important; }
+  .buddy[data-mood="thinking"] .buddy-face { transform: translate(0.7em, -1em); }
+  .buddy-snore b:first-child { opacity: 1; }
+}

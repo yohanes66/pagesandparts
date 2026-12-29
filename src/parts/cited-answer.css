@@ -1,0 +1,22 @@
+.cite { width: 27em; padding: 0.8em; border-radius: 1.8em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.cite, .cite * { box-sizing: border-box; }
+.cite p { margin: 0.7em 0.8em 1.3em; font-size: 1.07em; font-weight: 400; line-height: 1.75; }
+/* A marker pen: it runs through the words from left to right, over all lines. */
+.cite mark { border-radius: 0.2em; background: linear-gradient(var(--cite) 0 0) 0 50% / 0 100% no-repeat; color: inherit; transition: background-size 0.2s; }
+.cite mark[data-on] { background-size: 100% 100%; transition: background-size var(--cite-sweep) cubic-bezier(0.4, 0, 0.2, 1); }
+.cite button { position: relative; display: inline-grid; place-items: center; width: 1.55em; height: 1.55em; margin: 0 0.1em 0 0.3em; padding: 0; border: 0; border-radius: 0.5em; background: #e9eaf1; color: inherit; font: inherit; font-size: 0.8em; font-weight: 600; line-height: 1; vertical-align: 0.18em; cursor: pointer; transition: scale 0.35s cubic-bezier(0.3, 1.8, 0.4, 1), background-color 0.2s, color 0.2s; }
+/* Small to look at, big enough for a finger. */
+.cite button::after { content: ""; position: absolute; inset: -0.5em; }
+.cite button[data-on] { background: #0c0d1c; color: #fff; scale: 1.15; }
+.cite button:focus-visible { outline: 0.18em solid #2b3bff; outline-offset: 0.12em; }
+.cite blockquote { position: relative; margin: 0; padding: 1em; border-radius: 1.2em; background: #f1f1f6; }
+.cite blockquote::before { content: ""; position: absolute; top: -0.45em; left: -0.8em; width: 1em; height: 1em; margin-left: -0.5em; border-radius: 0.2em; background: #f1f1f6; transform: translateX(var(--arrow)) rotate(45deg); transition: transform var(--cite-ms) cubic-bezier(0.3, 1.3, 0.4, 1); }
+.cite blockquote > div { position: relative; display: grid; grid-template-columns: 2.6em 1fr; align-items: center; gap: 0.6em 0.8em; animation: cite-in var(--cite-ms) cubic-bezier(0.2, 0.9, 0.3, 1); }
+.cite blockquote i { display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 0.8em; background: var(--cite); font-style: normal; font-weight: 700; }
+.cite blockquote b, .cite blockquote small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cite blockquote span { min-width: 0; }
+.cite blockquote b { font-weight: 600; }
+.cite blockquote small { color: #5a5b6e; font-size: 0.93em; }
+.cite q { grid-column: 1 / -1; min-height: 2.8em; color: #3c3d4f; font-weight: 400; quotes: "“" "”"; }
+@keyframes cite-in { from { opacity: 0; translate: 0 0.5em; } }
+@media (prefers-reduced-motion: reduce) { .cite *, .cite *::before { animation: none !important; transition: none !important; } }

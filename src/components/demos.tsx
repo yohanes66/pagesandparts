@@ -1,21 +1,29 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { AbilityBar } from "../parts/ability-bar";
 import { Accordion } from "../parts/accordion";
+import { AgentTimeline } from "../parts/agent-timeline";
 import { AllocationRing } from "../parts/allocation-ring";
 import { AmountKeypad } from "../parts/amount-keypad";
 import { ApiKey } from "../parts/api-key";
+import { ApprovalCard } from "../parts/approval-card";
 import { BeforeAfter } from "../parts/before-after";
+import { BotCompanion } from "../parts/bot-companion";
 import { CandleChart, type Candle } from "../parts/candle-chart";
 import { CardCarousel } from "../parts/card-carousel";
 import { CardFreeze } from "../parts/card-freeze";
 import { CardHand } from "../parts/card-hand";
+import { ChatLauncher } from "../parts/chat-launcher";
+import { CitedAnswer } from "../parts/cited-answer";
 import { ComboCounter } from "../parts/combo-counter";
 import { CommandMenu } from "../parts/command-menu";
 import { CompareBars } from "../parts/compare-bars";
+import { ContextMeter } from "../parts/context-meter";
 import { CopyButton } from "../parts/copy-button";
 import { DataTable } from "../parts/data-table";
 import { DateRange } from "../parts/date-range";
 import { Dock } from "../parts/dock";
+import { DotBuddy } from "../parts/dot-buddy";
+import { EditReview } from "../parts/edit-review";
 import { ElasticSlider } from "../parts/elastic-slider";
 import { ElasticTabs } from "../parts/elastic-tabs";
 import { ExpandGallery } from "../parts/expand-gallery";
@@ -27,6 +35,7 @@ import { HealthBar } from "../parts/health-bar";
 import { HeatMap } from "../parts/heat-map";
 import { HeroSelect } from "../parts/hero-select";
 import { HoldButton } from "../parts/hold-button";
+import { ImageReveal } from "../parts/image-reveal";
 import { InventoryGrid } from "../parts/inventory-grid";
 import { InviteField } from "../parts/invite-field";
 import { Joystick } from "../parts/joystick";
@@ -40,6 +49,7 @@ import { PinInput } from "../parts/pin-input";
 import { PlanPicker } from "../parts/plan-picker";
 import { PriceAlert } from "../parts/price-alert";
 import { PrizeWheel } from "../parts/prize-wheel";
+import { PromptBox } from "../parts/prompt-box";
 import { Ranking } from "../parts/ranking";
 import { ReceiptList } from "../parts/receipt-list";
 import { ReorderList } from "../parts/reorder-list";
@@ -57,10 +67,13 @@ import { StreamText } from "../parts/stream-text";
 import { SwapCard } from "../parts/swap-card";
 import { SwipeDeck } from "../parts/swipe-deck";
 import { ThemeSwitch } from "../parts/theme-switch";
+import { ThinkingSteps } from "../parts/thinking-steps";
 import { TiltCard } from "../parts/tilt-card";
 import { ToastStack } from "../parts/toast-stack";
 import { UploadList } from "../parts/upload-list";
 import { UsageMeter } from "../parts/usage-meter";
+import { VoiceOrb } from "../parts/voice-orb";
+import { WordOdds } from "../parts/word-odds";
 import { WorkspaceSwitcher } from "../parts/workspace-switcher";
 import type { Hands } from "./Demo";
 import lobbyAfter from "../assets/lobby-after.webp";
@@ -347,6 +360,116 @@ function Practice(props: { time: number; kick: number }) {
     <div className="demo-col">
       <ComboCounter hits={hits} {...props} />
       <button type="button" className="demo-target" aria-label="Hit the shield" onClick={() => setHits(hits + 1)}><img key={hits} src={art("shield")} alt="" /></button>
+    </div>
+  );
+}
+
+/* AI. No model is called anywhere, every answer below is written by hand. */
+/** Counts up from 0 to `end` in steps, and starts over when `run` changes. */
+const useTicks = (end: number, every: number, run: unknown) => {
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    setTick(0);
+    const timer = setInterval(() => setTick((n) => { if (n >= end) clearInterval(timer); return Math.min(end, n + 1); }), every);
+    return () => clearInterval(timer);
+  }, [end, every, run]);
+  return tick;
+};
+const ideas = ["Plan a weekend in Ubud", "Explain this error", "Name my café"];
+function Asking(props: { duration: number; rows: number }) {
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { if (!busy) return; const timer = setTimeout(() => setBusy(false), 2600); return () => clearTimeout(timer); }, [busy]);
+  return <PromptBox ideas={ideas} busy={busy} onSend={() => setBusy(true)} onStop={() => setBusy(false)} {...props} />;
+}
+const thoughts = [
+  { title: "Reading the question", text: "Two people, one weekend, no car" },
+  { title: "Checking the opening hours", text: "The temple closes at five on Sundays" },
+  { title: "Comparing three routes", text: "The ridge walk is shorter and has shade" },
+  { title: "Writing the plan" },
+];
+function Thinking(props: { duration: number; sweep: number }) {
+  const [run, setRun] = useState(0);
+  const at = useTicks(thoughts.length, 1500, run);
+  return <div className="demo-thinking"><ThinkingSteps key={run} steps={thoughts} at={at} seconds={6} {...props} /><button type="button" className="demo-btn" onClick={() => setRun(run + 1)}>Think again</button></div>;
+}
+function Voice(props: { bars: number; reach: number }) {
+  const [state, setState] = useState<Parameters<typeof VoiceOrb>[0]["state"]>("idle");
+  const [beat, setBeat] = useState(0);
+  useEffect(() => {
+    if (state === "idle") return;
+    const [next, ms] = ({ listening: ["thinking", 3200], thinking: ["speaking", 1700], speaking: ["idle", 3400] } as const)[state];
+    const end = setTimeout(() => setState(next), ms), talk = setInterval(() => setBeat((n) => n + 1), 100);
+    return () => { clearTimeout(end); clearInterval(talk); };
+  }, [state]);
+  // Words with gaps between them, instead of a microphone.
+  const level = Math.max(0.06, Math.abs(Math.sin(beat * 0.9) * Math.cos(beat * 0.23)) * (beat % 11 > 8 ? 0.2 : 1));
+  return <VoiceOrb state={state} level={level} onPress={() => setState(state === "idle" ? "listening" : state === "listening" ? "thinking" : "idle")} {...props} />;
+}
+const calls = [
+  { name: "Read the brief", from: 0, to: 1.1, color: "#a9d4ff", text: "Two pages, one deadline, no budget" },
+  { name: "Search flights", from: 0.8, to: 4.6, color: "#ffc53d", text: "14 found, 3 of them direct" },
+  { name: "Search hotels", from: 0.8, to: 3.4, color: "#ff9b7d", text: "Kaia has a room for both nights" },
+  { name: "Check calendar", from: 1.3, to: 2.2, color: "#c9bcff", text: "Friday is free after three" },
+  { name: "Write the plan", from: 4.7, to: 6.4, color: "#9be8c4", text: "Leaves Friday 16:20, back on Sunday" },
+];
+function Agent(props: { glide: number; gap: number }) {
+  const [run, setRun] = useState(0);
+  const now = useTicks(Math.ceil(6400 / props.glide), props.glide, run) * props.glide / 1000;
+  return <div className="demo-col"><AgentTimeline label="Weekend trip" calls={calls} now={Math.min(6.4, now)} {...props} /><button type="button" className="demo-btn" onClick={() => setRun(run + 1)}>Run again</button></div>;
+}
+const draft = ["We are ", { from: "very excited to be launching", to: "launching" }, " a new way to book a table. ", { from: "Utilise", to: "Use" }, " it on your phone, pick a time", { from: "", to: " and a chair" }, ", and we keep it for you", { from: " in a seamless manner", to: "" }, "."];
+const windows = [[8, 12, 9], [8, 34, 26], [8, 58, 71], [8, 58, 11]].map((row) => [["Instructions", "#ffc53d"], ["Files", "#a9d4ff"], ["Chat", "#2b3bff"]].map(([name, color], i) => ({ name, color, value: row[i] })));
+function Painting(props: { columns: number; blur: number }) {
+  const [run, setRun] = useState(0);
+  const tick = useTicks(40, 110, run);
+  const [name, alt] = ([["rooftop", "A rooftop bar at dusk"], ["lounge", "A hotel lounge with deep chairs"], ["bathroom", "A stone bath with morning light"]] as const)[run % 3];
+  return <div className="demo-col"><ImageReveal key={run} src={photo(name)} alt={alt} progress={tick / 40} {...props} /><button type="button" className="demo-btn" onClick={() => setRun(run + 1)}>Another one</button></div>;
+}
+const cited = ["The ridge walk is best early, ", { text: "before eight the path is still in the shade", source: 0 }, ". ", { text: "It takes about ninety minutes there and back", source: 1 }, ", and there is a café at the far end that ", { text: "opens at seven", source: 2 }, "."];
+const pagesRead = [
+  { site: "Island walks", title: "Ridge walk, a short guide", quote: "Start by seven. After eight there is no shade until the village.", color: "#b9edd5" },
+  { site: "Trail notes", title: "Times and distances", quote: "4.2 km return. Most people need an hour and a half.", color: "#ffdc8a" },
+  { site: "Kopi Senja", title: "Opening hours", quote: "Every day from 07:00. The kitchen follows at eight.", color: "#d3c9ff" },
+];
+const guesses: [string, number][][] = [
+  [["The", 97], ["Our", 2]], [["soup", 91], ["broth", 6]], [["tastes", 84], ["is", 11]], [["of", 96], ["like", 3]], [["ginger", 48], ["lime", 27], ["lemongrass", 19]], [["and", 93], ["with", 5]],
+  [["smoke,", 31], ["rain,", 24], ["coconut,", 22], ["home,", 9]], [["and", 72], ["so", 14]], [["it", 88], ["that", 7]], [["keeps", 54], ["makes", 29], ["leaves", 12]], [["you", 95], ["us", 3]], [["warm.", 66], ["awake.", 21], ["full.", 8]],
+];
+
+/* A small robot with seven poses. The demos call it Pip. */
+const pip = (pose: string) => art(`bot-${pose}`);
+const poses = { idle: pip("idle"), blink: pip("blink"), think: pip("think"), talk: pip("talk"), happy: pip("happy"), oops: pip("oops"), sleep: pip("sleep") };
+function Buddy(props: { look: number; squish: number }) {
+  const moods = [["idle", "Wait"], ["listening", "Listen"], ["thinking", "Think"], ["happy", "Cheer"], ["sleeping", "Sleep"]] as const;
+  const [mood, setMood] = useState<(typeof moods)[number][0]>("idle");
+  return (
+    <div className="demo-col">
+      <DotBuddy mood={mood} onPoke={() => setMood(mood === "happy" ? "idle" : "happy")} {...props} />
+      <div className="demo-moods">{moods.map(([m, label]) => <button key={m} type="button" aria-pressed={m === mood} onClick={() => setMood(m)}>{label}</button>)}</div>
+    </div>
+  );
+}
+const lineOf = {
+  hello: ["idle", "Hi, I am Pip. Ask me something, or poke me."],
+  think: ["think", ""],
+  answer: ["idle", "Three trains go today. The 16:20 is the quiet one, so I kept two seats for you."],
+  thanks: ["happy", "Any time!"],
+  oops: ["oops", "That did not work. Shall I try it again?"],
+  sleep: ["sleep", ""],
+} as const;
+function Pal(props: { pace: number; bounce: number }) {
+  const [now, setNow] = useState<keyof typeof lineOf>("hello");
+  useEffect(() => {
+    if (now === "sleep") return;
+    // Left alone for a while, it falls asleep.
+    const timer = setTimeout(() => setNow(now === "think" ? "answer" : "sleep"), now === "think" ? 1700 : 14000);
+    return () => clearTimeout(timer);
+  }, [now]);
+  const [mood, says] = lineOf[now];
+  return (
+    <div className="demo-col">
+      <BotCompanion name="Pip" poses={poses} mood={mood} says={says} onPoke={() => setNow(now === "sleep" ? "hello" : "thanks")} {...props} />
+      <div className="demo-moods"><button type="button" onClick={() => setNow("think")}>Ask it</button><button type="button" onClick={() => setNow("thanks")}>Say thanks</button><button type="button" onClick={() => setNow("oops")}>Break it</button><button type="button" onClick={() => setNow("sleep")}>Good night</button></div>
     </div>
   );
 }
@@ -740,5 +863,83 @@ export const demos: Record<string, Demo> = {
     controls: { time: control("Time to hit", 500, 4000, 100, 1400, "ms"), kick: control("Kick", 1, 2.5, 0.1, 1.5, "x") },
     auto: async (h) => { for (let i = 0; i < 10; i++) await h.click(".demo-target"); await h.wait(2800); },
     render: (v) => <Practice time={v.time} kick={v.kick} />,
+  },
+  "prompt-box": {
+    tag: "PromptBox", fixed: ["ideas={ideas}", "busy={isWriting}", "onSend={ask}", "onStop={stop}"], size: [29, 16], easing: [0.3, 1.2, 0.4, 1],
+    controls: { duration: control("Duration", 100, 1200, 20, 280, "ms"), rows: control("Lines", 1, 6, 1, 5, "") },
+    auto: async (h) => { await h.click(".talk-ideas button:nth-child(3)"); await h.wait(900); await h.click(".talk-send"); await h.wait(3200); await h.type(".talk textarea", "What is a good name"); await h.type(".talk textarea", "What is a good name for a café that only opens when it rains?", true); await h.wait(1100); await h.click(".talk-send"); await h.wait(1200); await h.click(".talk-send"); await h.wait(1000); },
+    render: (v) => <div style={{ height: "14em", display: "grid", alignContent: "center" }}><Asking duration={v.duration} rows={v.rows} /></div>,
+  },
+  "thinking-steps": {
+    tag: "ThinkingSteps", fixed: ["steps={steps}", "at={current}", "seconds={6}"], size: [27, 24], easing: [0.3, 1.05, 0.35, 1],
+    controls: { duration: control("Duration", 100, 1500, 20, 420, "ms"), sweep: control("Light", 600, 4000, 100, 1700, "ms") },
+    auto: async (h) => { await h.wait(7200); await h.click(".think > button"); await h.wait(1800); await h.click(".demo-btn"); },
+    render: (v) => <Thinking duration={v.duration} sweep={v.sweep} />,
+  },
+  "voice-orb": {
+    tag: "VoiceOrb", fixed: ["state={state}", "level={volume}", "onPress={next}"], size: [20, 21.5],
+    controls: { bars: control("Bars", 12, 96, 4, 48, ""), reach: control("Reach", 1, 4, 0.1, 3, "em") },
+    auto: async (h) => { await h.click(".orb button"); await h.wait(9600); },
+    render: (v) => <Voice bars={v.bars} reach={v.reach} />,
+  },
+  "agent-timeline": {
+    tag: "AgentTimeline", fixed: ['label="Weekend trip"', "calls={calls}", "now={seconds}"], size: [31, 28],
+    controls: { glide: control("Update", 50, 1000, 50, 100, "ms"), gap: control("Gap", 0, 1.2, 0.1, 0.5, "em") },
+    auto: async (h) => { await h.wait(6600); for (const i of [2, 3]) { await h.click(`.lanes li:nth-child(${i}) button`); await h.wait(1100); } await h.click(".demo-btn"); },
+    render: (v) => <Agent glide={v.glide} gap={v.gap} />,
+  },
+  "edit-review": {
+    tag: "EditReview", fixed: ["parts={draft}", "onDone={save}"], size: [29, 19], easing: [0.3, 1, 0.35, 1],
+    controls: { duration: control("Close up", 100, 1500, 20, 380, "ms"), pause: control("Pause", 0, 1500, 50, 300, "ms") },
+    auto: async (h) => { await h.wait(500); for (const i of [3, 3, 2, 3]) { await h.click(`.edits-bar > :nth-child(${i})`); await h.wait(1100); } await h.wait(900); await h.click(".edits-bar > :last-child"); await h.wait(900); },
+    render: (v) => <EditReview parts={draft} {...v} />,
+  },
+  "context-meter": {
+    tag: "ContextMeter", fixed: ['label="Context"', "parts={parts}", "limit={200}", "format={tokens}"], size: [29, 23], easing: [0.3, 2, 0.4, 1],
+    controls: { cells: control("Squares", 40, 160, 20, 120, ""), stagger: control("Stagger", 0, 40, 1, 6, "ms") },
+    auto: async (h) => { await h.click(".demo-btn"); await h.wait(1500); await h.click(".demo-btn"); await h.wait(1500); for (const i of [2, 3]) await h.hover(`.ctx li:nth-child(${i}) button`, [[0.5, 0.5], [0.6, 0.5]], 700, true); h.leave(".ctx ul"); await h.click(".demo-btn"); await h.wait(2000); await h.click(".demo-btn"); await h.wait(1200); },
+    render: (v) => <Next list={windows} label="Keep talking">{(parts) => <ContextMeter label="Context" parts={parts} limit={160} format={(n) => `${n}k`} {...v} />}</Next>,
+  },
+  "image-reveal": {
+    tag: "ImageReveal", fixed: ["src={partial}", 'alt="A rooftop bar at dusk"', "progress={progress}"], size: [26, 24], easing: [0.3, 1.1, 0.4, 1],
+    controls: { columns: control("Squares", 4, 20, 4, 12, ""), blur: control("Blur", 0, 40, 1, 18, "px") },
+    auto: async (h) => { await h.wait(6000); await h.click(".demo-btn"); },
+    render: (v) => <Painting columns={v.columns} blur={v.blur} />,
+  },
+  "approval-card": {
+    tag: "ApprovalCard", fixed: ['question="Can I run this command?"', 'detail="git push origin main"', "onAnswer={reply}"], size: [28, 18.5], easing: [0.3, 1.6, 0.4, 1],
+    controls: { wait: control("Refuse after", 3, 60, 1, 20, "s"), duration: control("Duration", 100, 1500, 20, 460, "ms") },
+    auto: async (h) => { await h.wait(900); await h.click(".permit-actions button:last-child"); await h.wait(2300); h.restart(); await h.wait(900); await h.click(".permit-actions button:first-child"); await h.wait(2300); h.restart(); await h.wait(500); },
+    render: (v) => <div style={{ display: "grid", alignContent: "center", height: "16.5em" }}><ApprovalCard question="Can I run this command?" detail="git push origin main" note="Everyone on the team will see the result." {...v} /></div>,
+  },
+  "cited-answer": {
+    tag: "CitedAnswer", fixed: ["parts={answer}", "sources={sources}"], size: [29, 22.5], easing: [0.4, 0, 0.2, 1],
+    controls: { sweep: control("Marker", 0, 2000, 50, 600, "ms"), duration: control("Arrow", 100, 1500, 20, 420, "ms") },
+    auto: async (h) => { for (const i of [4, 6, 2]) { await h.click(`.cite p > span:nth-child(${i}) button`); await h.wait(2000); } },
+    render: (v) => <CitedAnswer parts={cited} sources={pagesRead} {...v} />,
+  },
+  "word-odds": {
+    tag: "WordOdds", fixed: ["words={words}", "onPick={rewriteFrom}"], size: [29, 21], easing: [0.3, 1.35, 0.4, 1],
+    controls: { below: control("Mark below", 0, 100, 5, 60, "%"), duration: control("Duration", 100, 1200, 20, 380, "ms") },
+    auto: async (h) => { await h.click(".odds p > span:nth-child(7) button"); await h.wait(1200); await h.click(".odds li:nth-child(2) button"); await h.wait(1200); await h.click(".odds p > span:nth-child(5) button"); await h.wait(1200); await h.click(".odds li:nth-child(3) button"); await h.wait(1500); h.restart(); await h.wait(500); },
+    render: (v) => <div style={{ height: "19em" }}><WordOdds words={guesses} {...v} /></div>,
+  },
+  "bot-companion": {
+    tag: "BotCompanion", fixed: ['name="Pip"', "poses={poses}", "mood={mood}", "says={answer}", "onPoke={cheer}"], size: [31, 21], easing: [0.3, 1.3, 0.4, 1],
+    controls: { pace: control("Words", 40, 400, 10, 130, "ms"), bounce: control("Bounce", 0, 0.4, 0.02, 0.14, "") },
+    auto: async (h) => { await h.wait(1800); await h.click(".demo-moods button:nth-child(1)"); await h.wait(5200); await h.click(".pal > button"); await h.wait(2300); await h.click(".demo-moods button:nth-child(3)"); await h.wait(2800); await h.click(".demo-moods button:nth-child(4)"); await h.wait(3000); await h.click(".pal > button"); },
+    render: (v) => <Pal pace={v.pace} bounce={v.bounce} />,
+  },
+  "dot-buddy": {
+    tag: "DotBuddy", fixed: ["mood={mood}", "onPoke={cheer}"], size: [25, 19], easing: [0.3, 2.4, 0.4, 1],
+    controls: { look: control("Look", 0, 1.6, 0.1, 0.9, "em"), squish: control("Squish", 0, 0.5, 0.05, 0.25, "") },
+    auto: async (h) => { await h.hover(".buddy", [[-0.5, 0.2], [0.5, -0.3], [1.5, 0.2], [1.2, 1.1], [0.5, 0.6]], 2600); await h.click(".buddy"); await h.wait(1700); for (const i of [2, 3, 5, 1]) { await h.click(`.demo-moods button:nth-child(${i})`); await h.wait(1900); } },
+    render: (v) => <Buddy look={v.look} squish={v.squish} />,
+  },
+  "chat-launcher": {
+    tag: "ChatLauncher", fixed: ['name="Pip"', "poses={poses}", 'greeting="Hi, I am Pip."', "replies={replies}", "onAsk={ask}"], size: [24, 33], easing: [0.25, 1.25, 0.4, 1],
+    controls: { peek: control("Peek", 4, 9, 0.1, 8, "em"), delay: control("Thinks for", 200, 4000, 100, 1300, "ms") },
+    auto: async (h) => { await h.hover(".helper-corner button", [[0.4, 0.4], [0.6, 0.5]], 700, true); await h.click(".helper-corner button"); await h.wait(1500); await h.click(".helper-asks button:nth-child(1)"); await h.wait(3000); await h.click(".helper-asks button:nth-child(2)"); await h.wait(3000); await h.click(".helper-corner button"); await h.wait(700); h.restart(); await h.wait(200); },
+    render: (v) => <ChatLauncher name="Pip" poses={poses} greeting="Hi, I am Pip. What can I do for you?" replies={[{ ask: "Where is my order?", answer: "On a bike, eight minutes away." }, { ask: "Can I change it?", answer: "Until it leaves the kitchen, yes." }]} {...v} />,
   },
 };
