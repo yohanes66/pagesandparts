@@ -60,3 +60,9 @@
 @keyframes demo-walk { from { transform: rotate(-4deg); } to { transform: translateY(-0.35em) rotate(4deg); } }
 @keyframes demo-hit { from { transform: scale(0.8) rotate(-9deg); } }
 @media (prefers-reduced-motion: reduce) { .demo-field > img, .demo-target img { animation: none !important; } }
+.demo-thinking { display: grid; grid-template-rows: 1fr auto; justify-items: center; align-items: start; gap: 1.2em; height: 22.5em; }
+.demo-moods { display: flex; gap: 0.3em; padding: 0.35em; border-radius: 9em; background: #fff; box-shadow: 0 0.5em 1.4em rgb(12 13 28 / 0.12); }
+.demo-moods button { height: 2.2em; padding: 0 0.95em; border-radius: 9em; font-weight: 600; white-space: nowrap; transition: background-color 0.2s, scale 0.3s cubic-bezier(0.3, 1.8, 0.4, 1); }
+.demo-moods button:hover { background: #f1f1f6; }
+.demo-moods button:active { scale: 0.93; }
+.demo-moods button[aria-pressed="true"] { background: #0c0d1c; color: #fff; }

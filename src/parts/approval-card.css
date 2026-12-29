@@ -1,0 +1,37 @@
+.permit { width: 26em; padding: 1.1em; border-radius: 1.7em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.permit, .permit * { box-sizing: border-box; }
+.permit-head { display: flex; align-items: center; gap: 0.7em; margin-bottom: 0.9em; }
+.permit-head svg { flex: none; width: 2.6em; fill: none; stroke: #0c0d1c; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.permit-shield { fill: #ffdc8a; stroke: none; transition: fill var(--permit-ms); }
+.permit-yes, .permit-no { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--permit-ms) calc(var(--permit-ms) * 0.3) cubic-bezier(0.3, 0.9, 0.4, 1), opacity 0.05s calc(var(--permit-ms) * 0.3); }
+.permit-ask { transition: opacity 0.15s; }
+.permit[data-answer] .permit-ask { opacity: 0; }
+.permit[data-answer] .permit-shield { fill: #9be8c4; }
+.permit[data-answer="no"] .permit-shield { fill: #ffb39c; }
+.permit:is([data-answer="once"], [data-answer="always"]) .permit-yes, .permit[data-answer="no"] .permit-no { stroke-dashoffset: 0; opacity: 1; }
+.permit[data-answer] .permit-head svg { animation: permit-stamp var(--permit-ms) cubic-bezier(0.3, 1.6, 0.4, 1); }
+.permit-head span { overflow: hidden; }
+.permit-head b { display: block; font-size: 1.1em; font-weight: 600; line-height: 1.35; animation: permit-say var(--permit-ms) cubic-bezier(0.2, 0.9, 0.3, 1); }
+.permit code { display: block; overflow: hidden; padding: 0.7em 0.9em; border-radius: 0.9em; background: #14162b; color: #d5f6e6; font: 500 0.93em/1.5 "Geist Mono Variable", ui-monospace, monospace; text-overflow: ellipsis; white-space: nowrap; transition: background-color var(--permit-ms), color var(--permit-ms); }
+.permit[data-answer] code { background: #f1f1f6; color: #5a5b6e; }
+/* What is left after the answer is one quiet line in the conversation. */
+.permit-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows var(--permit-ms) cubic-bezier(0.3, 1, 0.35, 1), opacity calc(var(--permit-ms) * 0.6); }
+.permit[data-answer] .permit-fold { grid-template-rows: 0fr; opacity: 0; }
+.permit-fold > div { overflow: hidden; min-height: 0; margin: 0 -0.3em; padding: 0 0.3em; }
+.permit[data-answer] { padding-bottom: 1.1em; }
+.permit p { margin: 0.8em 0.2em 0; color: #5a5b6e; font-weight: 400; }
+.permit-actions { display: flex; gap: 0.5em; padding: 1em 0 0.3em; }
+.permit button { display: flex; align-items: center; justify-content: center; gap: 0.5em; height: 2.7em; padding: 0 1em; border: 0; border-radius: 0.9em; background: #f1f1f6; color: inherit; font: inherit; font-weight: 600; cursor: pointer; transition: scale 0.3s cubic-bezier(0.3, 1.8, 0.4, 1), background-color 0.2s; }
+.permit button:hover { background: #e4e5ee; }
+.permit button:first-child { margin-right: auto; }
+.permit button:last-child { background: #0c0d1c; color: #fff; }
+.permit button:active { scale: 0.93; }
+.permit button:focus-visible { outline: 0.16em solid #2b3bff; outline-offset: 0.08em; }
+.permit button svg { width: 1.2em; fill: none; stroke: #ff7a59; stroke-width: 4; rotate: -90deg; }
+.permit circle { stroke-dasharray: 1; animation: permit-clock var(--wait) linear forwards; }
+.permit:is(:hover, :focus-within) circle, .permit[data-answer] circle { animation-play-state: paused; }
+@keyframes permit-clock { to { stroke-dashoffset: 1; } }
+@keyframes permit-stamp { from { scale: 1.7; rotate: -14deg; } }
+@keyframes permit-say { from { translate: 0 100%; } }
+/* The clock decides something, so it keeps running. */
+@media (prefers-reduced-motion: reduce) { .permit *:not(circle) { animation: none !important; transition: none !important; } }

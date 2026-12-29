@@ -1,0 +1,18 @@
+.ctx { width: 27em; padding: 1.3em 1.3em 0.8em; border-radius: 1.7em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.ctx, .ctx * { box-sizing: border-box; }
+.ctx-head { display: flex; justify-content: space-between; align-items: center; height: 1.8em; margin-bottom: 0.9em; }
+.ctx-head b { font-size: 1.1em; font-weight: 600; }
+.ctx-head span { padding: 0.15em 0.75em; border-radius: 9em; background: #f1f1f6; font-variant-numeric: tabular-nums; animation: ctx-say 0.4s cubic-bezier(0.3, 1.6, 0.4, 1); }
+.ctx-head span[data-freed] { background: #b9edd5; }
+.ctx-grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 0.28em; }
+.ctx-grid i { aspect-ratio: 1; border-radius: 0.28em; background: #e9eaf1; scale: 0.72; transition: background-color 0.3s calc(var(--i) * var(--late)), scale 0.45s calc(var(--i) * var(--late)) cubic-bezier(0.3, 2, 0.4, 1), opacity 0.2s; }
+.ctx-grid i[data-on] { scale: 1; }
+.ctx-grid i[data-dim] { opacity: 0.22; }
+.ctx ul { display: flex; justify-content: space-between; margin: 0.8em -0.5em 0; padding: 0; list-style: none; }
+.ctx button { display: flex; align-items: center; gap: 0.45em; height: 2.3em; padding: 0 0.6em; border: 0; border-radius: 0.7em; background: none; color: inherit; font: inherit; cursor: default; transition: background-color 0.2s; }
+.ctx button:hover { background: #f1f1f6; }
+.ctx button:focus-visible { outline: 0.15em solid #2b3bff; outline-offset: -0.1em; }
+.ctx button i { width: 0.75em; height: 0.75em; border-radius: 0.25em; }
+.ctx button span { color: #5a5b6e; font-weight: 400; font-variant-numeric: tabular-nums; }
+@keyframes ctx-say { from { scale: 0.7; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ctx * { animation: none !important; transition: none !important; } }

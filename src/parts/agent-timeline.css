@@ -1,0 +1,24 @@
+.lanes { position: relative; width: 29em; padding: 1.2em 1em 1.1em; border-radius: 1.7em; background: #0c0d1c; color: #fff; box-shadow: 0 1.4em 2.8em rgb(12 13 28 / 0.28); }
+.lanes, .lanes * { box-sizing: border-box; }
+.lanes-head { display: flex; justify-content: space-between; padding: 0 0.6em 0.8em; }
+.lanes-head b { font-size: 1.1em; font-weight: 600; }
+.lanes-head span { color: #b3b5cc; font-variant-numeric: tabular-nums; }
+.lanes ul { display: grid; gap: var(--gap); margin: 0; padding: 0; list-style: none; }
+.lanes li { opacity: 0; translate: 0 0.7em; transition: opacity 0.3s, translate 0.45s cubic-bezier(0.3, 1.4, 0.4, 1); }
+.lanes li[data-on] { opacity: 1; translate: 0 0; }
+.lanes button { display: grid; grid-template-columns: 7.6em 1fr 3em; align-items: center; gap: 0.6em; width: 100%; height: 2.3em; padding: 0 0.6em; border: 0; border-radius: 0.8em; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background-color 0.2s; }
+.lanes button:disabled { cursor: default; }
+.lanes button:not(:disabled):hover, .lanes button[aria-pressed="true"] { background: #1d1f36; }
+.lanes button:focus-visible { outline: 0.15em solid #a9d4ff; outline-offset: -0.05em; }
+.lanes button > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lanes small { color: #b3b5cc; font-size: 0.93em; text-align: right; font-variant-numeric: tabular-nums; }
+.lanes-track { position: relative; height: 0.95em; }
+.lanes-track i { position: absolute; top: 0; bottom: 0; left: calc(var(--from) * 100%); width: max(0.5em, var(--size) * 100%); overflow: hidden; border-radius: 0.35em; background: var(--lane); transition: left var(--glide) linear, width var(--glide) linear; }
+/* Stripes move while it runs. When they are gone, it is finished. */
+.lanes-track i::after { content: ""; position: absolute; inset: 0 -1.2em 0 0; background: repeating-linear-gradient(115deg, rgb(12 13 28 / 0.28) 0 0.35em, transparent 0.35em 0.8em); opacity: 0; transition: opacity 0.3s; }
+.lanes-track i[data-busy]::after { opacity: 1; animation: lanes-run 0.7s linear infinite; }
+.lanes p { overflow: hidden; height: 3em; margin: 0.9em 0.6em 0; padding-top: 0.75em; border-top: 0.08em solid #2b2e4d; color: #b3b5cc; font-weight: 400; text-overflow: ellipsis; white-space: nowrap; animation: lanes-text 0.3s; }
+.lanes-sr { position: absolute; overflow: hidden; width: 1px; height: 1px; clip-path: inset(50%); }
+@keyframes lanes-run { to { transform: translateX(0.883em); } }
+@keyframes lanes-text { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lanes *, .lanes *::after { animation: none !important; transition: none !important; } }

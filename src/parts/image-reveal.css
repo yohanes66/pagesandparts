@@ -1,0 +1,18 @@
+.reveal { position: relative; overflow: hidden; width: 24em; height: 18em; margin: 0; border-radius: 1.7em; background: #14162b; color: #0c0d1c; box-shadow: 0 1.4em 2.8em rgb(12 13 28 / 0.24); }
+.reveal, .reveal * { box-sizing: border-box; }
+.reveal > :not(figcaption) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+/* An empty sheet with a light going over it, for as long as there is nothing to see. */
+.reveal-dots { background: radial-gradient(circle, #fff 0.1em, transparent 0.13em) 0 0 / 1.2em 1.2em; mask: linear-gradient(110deg, rgb(0 0 0 / 0.14) 35%, #000 50%, rgb(0 0 0 / 0.14) 65%) 100% 0 / 300% 100%; animation: reveal-light 1.6s linear infinite; }
+.reveal-sketch { object-fit: cover; opacity: var(--sketch); filter: blur(var(--reveal-blur)); scale: 1.12; transition: opacity 0.4s, filter 0.3s; }
+.reveal rect { transform: scale(0); transition: transform 0.4s cubic-bezier(0.3, 1.1, 0.4, 1); }
+.reveal rect[data-on] { transform: none; }
+/* The last step: everything is sharp and settles into its frame. */
+.reveal[data-done] .reveal-sketch { filter: none; scale: 1; transition: scale 0.8s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.reveal[data-done] .reveal-dots { animation: none; }
+.reveal figcaption { position: absolute; bottom: 0.9em; left: 0.9em; display: flex; align-items: center; gap: 0.5em; height: 2.3em; padding: 0 0.95em 0 0.75em; border-radius: 9em; background: #fff; font-weight: 600; transition: translate 0.45s 0.25s cubic-bezier(0.5, -0.4, 0.7, 0.6), opacity 0.2s 0.5s; }
+.reveal figcaption b { color: #5a5b6e; font-weight: 500; font-variant-numeric: tabular-nums; }
+.reveal figcaption i { width: 0.65em; height: 0.65em; border-radius: 0.18em; background: #2b3bff; animation: reveal-tumble 1.1s cubic-bezier(0.5, 0, 0.3, 1) infinite; }
+.reveal[data-done] figcaption { translate: 0 3.6em; opacity: 0; }
+@keyframes reveal-light { from { mask-position: 100% 0; } to { mask-position: 0 0; } }
+@keyframes reveal-tumble { to { rotate: 180deg; } }
+@media (prefers-reduced-motion: reduce) { .reveal * { animation: none !important; transition: none !important; } }

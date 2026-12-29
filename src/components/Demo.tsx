@@ -154,7 +154,8 @@ export function Demo({ slug, values, auto }: Props) {
         type: async (s, text, whole) => {
           cursor.current!.style.opacity = "0";
           const input = find(s) as HTMLInputElement;
-          const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
+          // The prototype of the element itself, because a textarea has its own setter.
+          const set = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(input), "value")!.set!;
           for (let i = whole ? text.length : 1; i <= text.length; i++) {
             set.call(input, text.slice(0, i));
             input.dispatchEvent(new Event("input", { bubbles: true }));

@@ -8,8 +8,7 @@ export const site = {
   // Repo that will hold this site. The component install commands read registry.json from it.
   components: "yohanes66/pagesandparts",
   portfolio: "https://yohanesnick.site/",
-  // TODO: add your own page name after the slash.
-  coffee: "https://saweria.co/",
+  coffee: "https://saweria.co/yohanesnico",
 };
 
 /** Files in src/assets/backdrops. The part before the dash is the colour shown while the picture loads. */
@@ -20,7 +19,7 @@ export type Backdrop =
 type Base = {
   slug: string;
   name: string;
-  /** What it is for: Finance, SaaS, Game. A part of a template is also found under the topic of that template. */
+  /** What it is for: Finance, SaaS, AI. A part of a template is also found under the topic of that template. */
   topic?: string;
   description: string;
   backdrop: Backdrop;
@@ -64,11 +63,46 @@ export const items: Item[] = [
     parts: [["stream-text", "The answer in the hero"], ["source-trace", "Which source said it"], ["ranking", "Share of voice"], ["rolling-number", "Visibility score"]],
   }),
   component({
+    slug: "bot-companion", name: "Bot companion", type: "Feedback", topic: "AI", backdrop: "mint-leaf", height: 290, file: "bot-companion",
+    description: "A little robot that blinks, thinks, talks and sulks when something breaks. Leave it alone and it falls asleep.",
+    motion: "Seven pictures and one squash between them. Its mouth moves word by word with the text.",
+    input: "Poke it",
+    prompt: "Build a React mascot for an AI assistant from seven transparent pictures with the feet in the same place: idle, blink, think, talk, happy, oops and sleep. Stack them and show one. Every change of mood squashes and stretches it from the feet. It blinks at random moments. When it gets a text, a speech bubble pops up at its final size, words appear one by one and the mouth opens and closes with them. Put the full text in a status region at once.",
+  }),
+  component({
+    slug: "voice-orb", name: "Voice button", type: "Buttons", topic: "AI", backdrop: "sky-clouds", height: 330, file: "voice-orb",
+    description: "A ring of bars that hears you, thinks, and talks back. You can see whose turn it is without reading.",
+    motion: "One number moves all the bars. Each of them has its own share of the volume, so it looks like a voice.",
+    input: "One button for every state",
+    prompt: "Build a React voice button with four states: idle, listening, thinking and speaking. Bars stand in a ring around it and scale with a volume from 0 to 1, each with its own fixed share. While thinking there is no volume, so a wave runs around the ring instead. The microphone turns into three dots that bounce and then follow the voice. Name the state in a status region and keep the bars with reduced motion.",
+  }),
+  component({
+    slug: "thinking-steps", name: "Thinking steps", type: "Feedback", topic: "AI", backdrop: "lilac-arches", height: 330, file: "thinking-steps",
+    description: "Shows what the model is doing while you wait, then folds into one line that says how long it took.",
+    motion: "A light runs over the step it is on. The line to the next one is drawn only when this one is finished.",
+    input: "Click, or Tab and Enter, to open it again",
+    prompt: "Build a React component for the reasoning steps of a model. The header shows the current step with a light sweeping through the text, new titles roll in from below. Steps open one by one under it on a line that is drawn from dot to dot. When it is finished it folds to one line with the time it took, and opens again on click. The fold uses grid-template-rows and is inert when closed.",
+  }),
+  component({
     slug: "loot-chest", name: "Loot chest", type: "Feedback", topic: "Game", backdrop: "ink-orbits", height: 360, file: "loot-chest",
     description: "Press it and it starts to shake. Then the lid flies up and your reward comes out.",
     motion: "Seven jolts, each one wilder than the last. The wait is what makes the reward feel good.",
     input: "Click, or Enter",
     prompt: "Build a React loot chest from two pictures, one shut and one open. A click makes it shake harder and harder for a set time, squash, and swap to the open picture. The reward rises out of it on a spring in front of slowly turning rays, with sparks in the colour of its rarity. Announce the name and the rarity in a status region. The next click brings a new chest.",
+  }),
+  component({
+    slug: "dot-buddy", name: "Dot", type: "Buttons", topic: "AI", backdrop: "pink-petals", height: 290, file: "dot-buddy",
+    description: "Just a dot with two eyes. They follow you around, and the dot listens, thinks, cheers and sleeps.",
+    motion: "No pictures at all. Every mood is another shape for the same two eyes.",
+    input: "It looks at your pointer, and you can squeeze it",
+    prompt: "Build a React character out of CSS only: a round button with two pill shaped eyes. The eyes follow the pointer anywhere on the page through CSS variables, less when it is close. Moods change the colour of the body and the shape of the eyes: tall when listening, small and circling when thinking, arcs when happy, flat lines when sleeping. It breathes, blinks, jumps with a shadow that stays on the ground, and squashes when pressed.",
+  }),
+  component({
+    slug: "prompt-box", name: "Prompt box", type: "Inputs", topic: "AI", backdrop: "sun-weave", height: 270, file: "prompt-box",
+    description: "Grows with what you type. Send it and the arrow flies off, and the same button now stops the answer.",
+    motion: "Your message leaves upwards, to where the conversation is.",
+    input: "Enter sends, Shift and Enter makes a new line",
+    prompt: "Build a React prompt box. The textarea grows with its content by animating its height up to a number of lines, then scrolls. Enter sends, Shift+Enter adds a line, and Enter does nothing while an input method is composing. Sending lets the text float up and fade. The send button turns into a stop button with a spinning ring while busy. Suggestions below fill the box and step aside once there is text.",
   }),
   component({
     slug: "card-hand", name: "Hand of cards", type: "Cards", topic: "Game", backdrop: "pink-petals", height: 330, file: "card-hand",
@@ -78,11 +112,32 @@ export const items: Item[] = [
     prompt: "Build a React hand of cards. The cards share a transform-origin far below them and rotate around it to form a fan. The hovered or focused card rises, stands upright and grows, and its neighbours move aside, the closest ones the most. Dragging a card up past a line, clicking it or pressing Enter plays it onto a pile, and the rest of the fan closes up.",
   }),
   component({
+    slug: "agent-timeline", name: "Agent timeline", type: "Charts & numbers", topic: "AI", backdrop: "coral-terrazzo", height: 340, file: "agent-timeline",
+    description: "Every tool an agent uses, on one clock. You see what runs at the same time and what everyone is waiting for.",
+    motion: "The scale stretches with the time, so the bars get shorter as the run gets longer.",
+    input: "Click a row to read its result",
+    prompt: "Build a React timeline of the tool calls of an agent. Each call has a start, an optional end and a result. All bars share one time scale from zero to now, so calls that run in parallel lie under each other. Running bars have moving stripes. Bars glide linearly between two updates. The line below follows the newest call until one is picked.",
+  }),
+  component({
     slug: "activity-heatmap", name: "Activity heatmap", type: "Charts & numbers", topic: "Dashboard", backdrop: "sky-clouds", height: 280, file: "heat-map",
     description: "A square for every day. The ones around your pointer grow, and the total turns into that day.",
     motion: "New numbers roll in week by week instead of all at once.",
     input: "Move over it, or use the arrow keys",
     prompt: "Build a React activity heatmap. Weeks are columns of seven squares, coloured in five steps relative to the busiest day. Squares near the pointer scale up by distance, and the header switches from the total to the day under the pointer. Make the grid one keyboard stop where arrow keys move by day and by week. When the data changes, colours fade in one column after the other.",
+  }),
+  component({
+    slug: "chat-launcher", name: "Chat launcher", type: "Buttons", topic: "AI", backdrop: "sun-weave", height: 380, file: "chat-launcher",
+    description: "Someone lives behind the chat button. It peeks out now and then, and climbs on top of the chat when you open it.",
+    motion: "The panel grows out of the button, and the robot comes up behind it only when it has arrived.",
+    input: "Click, Tab and Enter, Escape closes it",
+    prompt: "Build a React chat launcher with a mascot. The mascot peeks out from behind a round button every few seconds and comes up all the way on hover or focus. Opening scales a panel out of the button, then the mascot climbs up behind its top edge. Quick replies add your message, show three bouncing dots while the mascot thinks, and then an answer. The closed panel is inert, Escape closes it and gives the focus back to the button.",
+  }),
+  component({
+    slug: "approval-card", name: "Approval card", type: "Cards", topic: "AI", backdrop: "mint-leaf", height: 280, file: "approval-card",
+    description: "The agent wants to do something that matters. Allow it, or do nothing and it is refused.",
+    motion: "The ring runs out and then says no. It holds still while you point at the card, so you have time to read.",
+    input: "Three buttons, and the clock waits while you are in it",
+    prompt: "Build a React card where an agent asks for permission. It shows a question, the exact command, and the buttons Don't allow, Always and Allow once. A ring on Don't allow counts down as a CSS animation and refuses when it ends, but pauses while the card is hovered or has the focus. The answer stamps a shield with a tick or a cross and folds the card to one quiet line.",
   }),
   component({
     slug: "hero-select", name: "Hero select", type: "Cards", topic: "Game", backdrop: "lilac-ribbon", height: 300, file: "hero-select",
@@ -92,11 +147,25 @@ export const items: Item[] = [
     prompt: "Build a React character picker as a radio group. All character pictures stay mounted in one row, those that are not chosen sit outside the frame on their own side and lean over. Changing the selection slides them with a small overshoot, changes the background colour and moves the stat bars one after the other.",
   }),
   component({
+    slug: "edit-review", name: "Edit review", type: "Text", topic: "AI", backdrop: "pink-petals", height: 300, file: "edit-review",
+    description: "Go through the changes a model made to your text, one by one. Keep it or undo it, and the sentence closes up.",
+    motion: "Old and new words are columns that go from full width to none, so the rest of the line moves along.",
+    input: "Two buttons, or click a change to jump to it",
+    prompt: "Build a React component to review edits in a text. Removed words are struck through in red, added words are green, both inline. The current edit has a frame. Keep and Undo close the losing side with an inline grid going from 1fr to 0fr while the winning side loses its colour, then the frame moves to the next open edit. At the end the main button offers to review again and keeps the focus.",
+  }),
+  component({
     slug: "plan-picker", name: "Plan picker", type: "Cards", topic: "SaaS", backdrop: "lilac-ribbon", height: 350, file: "plan-picker",
     description: "Three plans, monthly or yearly. One frame travels to the plan you choose and the prices roll over.",
     motion: "Prices leave upwards or downwards, depending on whether they went down or up.",
     input: "Real radio buttons, so the arrow keys work",
     prompt: "Build a React plan picker with a monthly and yearly switch and a list of plans as radio buttons. A single highlighted frame slides to the chosen plan. When the billing term changes, each price rolls to its new value, up for yearly and down for monthly. Show the best saving next to Yearly, worked out from the prices.",
+  }),
+  component({
+    slug: "image-reveal", name: "Image reveal", type: "Media", topic: "AI", backdrop: "ink-orbits", height: 350, file: "image-reveal",
+    description: "A picture while it is being made. First a soft sketch, then sharp squares appear all over it.",
+    motion: "The squares follow a fixed shuffle, so the detail grows everywhere at once instead of from top to bottom.",
+    input: "Nothing to touch, it only needs the progress",
+    prompt: "Build a React component for an image that is being generated. It takes the picture and a progress from 0 to 1. A blurred version fades in first, then squares of the sharp version grow in through an SVG clip path in a fixed shuffled order. A small label tells the stage and the percentage and drops out at the end, when the picture settles into its frame.",
   }),
   component({
     slug: "health-bar", name: "Health bar", type: "Feedback", topic: "Game", backdrop: "coral-waves", height: 240, file: "health-bar",
@@ -106,6 +175,13 @@ export const items: Item[] = [
     prompt: "Build a React health bar as a meter. On damage the main bar drops at once while a paler bar behind it waits and then drains to the same value. When healing, the pale bar jumps ahead and the main bar catches up. Shake the whole bar in proportion to the damage, float the amount above it, change the colour by share and let it beat when it is low.",
   }),
   component({
+    slug: "cited-answer", name: "Cited answer", type: "Text", topic: "AI", backdrop: "mint-topo", height: 310, file: "cited-answer",
+    description: "Touch a number and a marker runs through the words it proves, with the source right below.",
+    motion: "The card stays where it is. Only its arrow travels, so your eyes do not have to search.",
+    input: "Hover, tap, or Tab through the numbers",
+    prompt: "Build a React answer with numbered sources. Pointing at a number, or focusing it, runs a highlighter through the words it belongs to with a background-size transition that works across lines. One card below shows the title, site and quote of that source, and its little arrow slides to the number. Give the numbers a larger touch area than they look.",
+  }),
+  component({
     slug: "live-pulse", name: "Live visitors", type: "Charts & numbers", topic: "Dashboard", backdrop: "ink-orbits", height: 260, file: "live-pulse",
     description: "A bar for every second, moving past in one steady stream with the newest in green.",
     motion: "A bar takes exactly as long to move one place as the time between two numbers, so it never stops and starts.",
@@ -113,11 +189,25 @@ export const items: Item[] = [
     prompt: "Build a React live chart that takes a list of values with ids. The newest bar grows in on the right while all bars slide one place to the left with linear timing equal to the update interval, so the movement looks continuous. Mark the newest bar, draw a dashed line at the peak and scale the bars to it.",
   }),
   component({
+    slug: "context-meter", name: "Context window", type: "Charts & numbers", topic: "AI", backdrop: "sun-rays", height: 320, file: "context-meter",
+    description: "What fills up the memory of the model, in squares. When it gets full it is compacted, and you see what came free.",
+    motion: "Filling runs forwards and clearing runs backwards, like taking things out again.",
+    input: "Hover a name, or Tab, to see only that part",
+    prompt: "Build a React meter for the context window of a model as a grid of squares, coloured by instructions, files and chat. Every part gets at least one square. New squares pop in one after the other, and when the total drops they clear from the back while a chip says how much was freed. Pointing at a name in the legend dims all the others.",
+  }),
+  component({
     slug: "inventory-grid", name: "Inventory", type: "Inputs", topic: "Game", backdrop: "sun-weave", height: 330, file: "inventory-grid",
     description: "Drag things to another slot. If something is there already, the two trade places.",
     motion: "In your hand only the item is left, without its tile, so it feels like you picked it up.",
     input: "Drag, or move an item with the arrow keys",
     prompt: "Build a React inventory grid with items on slots. Items are absolutely positioned buttons that are dragged with pointer events, the slot under the pointer lights up, and dropping on a taken slot swaps the two with a spring. Outside the grid the item flies back. Arrow keys move the focused item by one slot and a status region says where it went. Tint each tile by rarity.",
+  }),
+  component({
+    slug: "word-odds", name: "Word odds", type: "Text", topic: "AI", backdrop: "lilac-ribbon", height: 300, file: "word-odds",
+    description: "See where the model was guessing. Open a marked word and pick what it could have said instead.",
+    motion: "The less sure it was, the stronger the colour. The bars in the menu show how close it was.",
+    input: "Click a word, Escape closes the menu",
+    prompt: "Build a React text where every word knows the alternatives a language model had and their chances. Words below a threshold are marked, stronger the less likely they were. Clicking a word opens a menu under it that never leaves the card, with a bar for each option. Choosing one swaps the word with a small jump and gives the focus back. Escape closes the menu.",
   }),
   component({
     slug: "setup-list", name: "Setup checklist", type: "Lists", topic: "SaaS", backdrop: "mint-topo", height: 340, file: "setup-list",

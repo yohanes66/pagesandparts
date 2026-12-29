@@ -1,0 +1,27 @@
+.edits { width: 27em; padding: 1.5em 0.7em 0.7em; border-radius: 1.7em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.edits, .edits * { box-sizing: border-box; }
+.edits p { min-height: 8.8em; margin: 0 0.9em 1.2em; font-size: 1.1em; font-weight: 400; line-height: 1.75; }
+.edits-one { border-radius: 0.4em; cursor: pointer; transition: box-shadow 0.25s, background-color 0.25s; }
+.edits-one[data-answer] { cursor: auto; }
+.edits-one[data-now] { background: #fff; box-shadow: 0 0 0 0.18em #fff, 0 0 0 0.32em #2b3bff; }
+/* Each side is a grid of one column. Going from 1fr to 0fr makes the words close up, so the line moves along. */
+.edits del, .edits ins { display: inline-grid; grid-template-columns: 1fr; border-radius: 0.35em; text-decoration: none; vertical-align: bottom; transition: grid-template-columns var(--edits-ms) cubic-bezier(0.3, 1, 0.35, 1), background-color var(--edits-ms), color var(--edits-ms), opacity var(--edits-ms), margin var(--edits-ms); }
+.edits del > span, .edits ins > span { overflow: clip; min-width: 0; white-space: pre; }
+.edits del:not(:last-child) { margin-right: 0.22em; }
+.edits del { background: #ffe0d8; color: #9c2a10; }
+.edits del > span { background: linear-gradient(currentColor 0 0) 0 55% / 100% 0.09em no-repeat; transition: background-size var(--edits-ms); }
+.edits ins { background: #cdf3e0; color: #0b5c3b; }
+.edits [data-answer="kept"] del, .edits [data-answer="undone"] ins { grid-template-columns: 0fr; opacity: 0; }
+.edits [data-answer] del:not(:last-child) { margin-right: 0; }
+.edits [data-answer="kept"] ins, .edits [data-answer="undone"] del { background: transparent; color: inherit; }
+.edits [data-answer="undone"] del > span { background-size: 0 0.09em; }
+.edits [data-answer="kept"] ins { animation: edits-kept calc(var(--edits-ms) * 2); }
+.edits-bar { display: flex; align-items: center; gap: 0.5em; padding: 0.5em 0.5em 0.5em 1.1em; border-radius: 1.2em; background: #f1f1f6; }
+.edits-bar span { margin-right: auto; color: #5a5b6e; font-variant-numeric: tabular-nums; }
+.edits-bar button { height: 2.5em; padding: 0 1.1em; border: 0; border-radius: 0.8em; background: #fff; color: #0c0d1c; font: inherit; font-weight: 600; cursor: pointer; transition: scale 0.3s cubic-bezier(0.3, 1.8, 0.4, 1), opacity 0.2s; }
+.edits-bar button:last-child { background: #0c0d1c; color: #fff; }
+.edits-bar button:active { scale: 0.93; }
+.edits-bar button:disabled { opacity: 0; }
+.edits-bar button:focus-visible { outline: 0.16em solid #2b3bff; outline-offset: 0.12em; }
+@keyframes edits-kept { 0%, 40% { background: #9be8c4; } }
+@media (prefers-reduced-motion: reduce) { .edits * { animation: none !important; transition: none !important; } }

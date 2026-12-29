@@ -4,6 +4,60 @@
   "homepage": "https://github.com/yohanes66/pagesandparts",
   "items": [
     {
+      "name": "bot-companion",
+      "type": "registry:item",
+      "title": "Bot companion",
+      "description": "A little robot that blinks, thinks, talks and sulks when something breaks. Leave it alone and it falls asleep.",
+      "files": [
+        {
+          "path": "src/parts/bot-companion.tsx",
+          "type": "registry:file",
+          "target": "~/components/bot-companion.tsx"
+        },
+        {
+          "path": "src/parts/bot-companion.css",
+          "type": "registry:file",
+          "target": "~/components/bot-companion.css"
+        }
+      ]
+    },
+    {
+      "name": "voice-orb",
+      "type": "registry:item",
+      "title": "Voice button",
+      "description": "A ring of bars that hears you, thinks, and talks back. You can see whose turn it is without reading.",
+      "files": [
+        {
+          "path": "src/parts/voice-orb.tsx",
+          "type": "registry:file",
+          "target": "~/components/voice-orb.tsx"
+        },
+        {
+          "path": "src/parts/voice-orb.css",
+          "type": "registry:file",
+          "target": "~/components/voice-orb.css"
+        }
+      ]
+    },
+    {
+      "name": "thinking-steps",
+      "type": "registry:item",
+      "title": "Thinking steps",
+      "description": "Shows what the model is doing while you wait, then folds into one line that says how long it took.",
+      "files": [
+        {
+          "path": "src/parts/thinking-steps.tsx",
+          "type": "registry:file",
+          "target": "~/components/thinking-steps.tsx"
+        },
+        {
+          "path": "src/parts/thinking-steps.css",
+          "type": "registry:file",
+          "target": "~/components/thinking-steps.css"
+        }
+      ]
+    },
+    {
       "name": "loot-chest",
       "type": "registry:item",
       "title": "Loot chest",
@@ -18,6 +72,42 @@
           "path": "src/parts/loot-chest.css",
           "type": "registry:file",
           "target": "~/components/loot-chest.css"
+        }
+      ]
+    },
+    {
+      "name": "dot-buddy",
+      "type": "registry:item",
+      "title": "Dot",
+      "description": "Just a dot with two eyes. They follow you around, and the dot listens, thinks, cheers and sleeps.",
+      "files": [
+        {
+          "path": "src/parts/dot-buddy.tsx",
+          "type": "registry:file",
+          "target": "~/components/dot-buddy.tsx"
+        },
+        {
+          "path": "src/parts/dot-buddy.css",
+          "type": "registry:file",
+          "target": "~/components/dot-buddy.css"
+        }
+      ]
+    },
+    {
+      "name": "prompt-box",
+      "type": "registry:item",
+      "title": "Prompt box",
+      "description": "Grows with what you type. Send it and the arrow flies off, and the same button now stops the answer.",
+      "files": [
+        {
+          "path": "src/parts/prompt-box.tsx",
+          "type": "registry:file",
+          "target": "~/components/prompt-box.tsx"
+        },
+        {
+          "path": "src/parts/prompt-box.css",
+          "type": "registry:file",
+          "target": "~/components/prompt-box.css"
         }
       ]
     },
@@ -40,6 +130,24 @@
       ]
     },
     {
+      "name": "agent-timeline",
+      "type": "registry:item",
+      "title": "Agent timeline",
+      "description": "Every tool an agent uses, on one clock. You see what runs at the same time and what everyone is waiting for.",
+      "files": [
+        {
+          "path": "src/parts/agent-timeline.tsx",
+          "type": "registry:file",
+          "target": "~/components/agent-timeline.tsx"
+        },
+        {
+          "path": "src/parts/agent-timeline.css",
+          "type": "registry:file",
+          "target": "~/components/agent-timeline.css"
+        }
+      ]
+    },
+    {
       "name": "activity-heatmap",
       "type": "registry:item",
       "title": "Activity heatmap",
@@ -54,6 +162,42 @@
           "path": "src/parts/heat-map.css",
           "type": "registry:file",
           "target": "~/components/heat-map.css"
+        }
+      ]
+    },
+    {
+      "name": "chat-launcher",
+      "type": "registry:item",
+      "title": "Chat launcher",
+      "description": "Someone lives behind the chat button. It peeks out now and then, and climbs on top of the chat when you open it.",
+      "files": [
+        {
+          "path": "src/parts/chat-launcher.tsx",
+          "type": "registry:file",
+          "target": "~/components/chat-launcher.tsx"
+        },
+        {
+          "path": "src/parts/chat-launcher.css",
+          "type": "registry:file",
+          "target": "~/components/chat-launcher.css"
+        }
+      ]
+    },
+    {
+      "name": "approval-card",
+      "type": "registry:item",
+      "title": "Approval card",
+      "description": "The agent wants to do something that matters. Allow it, or do nothing and it is refused.",
+      "files": [
+        {
+          "path": "src/parts/approval-card.tsx",
+          "type": "registry:file",
+          "target": "~/components/approval-card.tsx"
+        },
+        {
+          "path": "src/parts/approval-card.css",
+          "type": "registry:file",
+          "target": "~/components/approval-card.css"
         }
       ]
     },
@@ -76,6 +220,24 @@
       ]
     },
     {
+      "name": "edit-review",
+      "type": "registry:item",
+      "title": "Edit review",
+      "description": "Go through the changes a model made to your text, one by one. Keep it or undo it, and the sentence closes up.",
+      "files": [
+        {
+          "path": "src/parts/edit-review.tsx",
+          "type": "registry:file",
+          "target": "~/components/edit-review.tsx"
+        },
+        {
+          "path": "src/parts/edit-review.css",
+          "type": "registry:file",
+          "target": "~/components/edit-review.css"
+        }
+      ]
+    },
+    {
       "name": "plan-picker",
       "type": "registry:item",
       "title": "Plan picker",
@@ -90,6 +252,24 @@
           "path": "src/parts/plan-picker.css",
           "type": "registry:file",
           "target": "~/components/plan-picker.css"
+        }
+      ]
+    },
+    {
+      "name": "image-reveal",
+      "type": "registry:item",
+      "title": "Image reveal",
+      "description": "A picture while it is being made. First a soft sketch, then sharp squares appear all over it.",
+      "files": [
+        {
+          "path": "src/parts/image-reveal.tsx",
+          "type": "registry:file",
+          "target": "~/components/image-reveal.tsx"
+        },
+        {
+          "path": "src/parts/image-reveal.css",
+          "type": "registry:file",
+          "target": "~/components/image-reveal.css"
         }
       ]
     },
@@ -112,6 +292,24 @@
       ]
     },
     {
+      "name": "cited-answer",
+      "type": "registry:item",
+      "title": "Cited answer",
+      "description": "Touch a number and a marker runs through the words it proves, with the source right below.",
+      "files": [
+        {
+          "path": "src/parts/cited-answer.tsx",
+          "type": "registry:file",
+          "target": "~/components/cited-answer.tsx"
+        },
+        {
+          "path": "src/parts/cited-answer.css",
+          "type": "registry:file",
+          "target": "~/components/cited-answer.css"
+        }
+      ]
+    },
+    {
       "name": "live-pulse",
       "type": "registry:item",
       "title": "Live visitors",
@@ -130,6 +328,24 @@
       ]
     },
     {
+      "name": "context-meter",
+      "type": "registry:item",
+      "title": "Context window",
+      "description": "What fills up the memory of the model, in squares. When it gets full it is compacted, and you see what came free.",
+      "files": [
+        {
+          "path": "src/parts/context-meter.tsx",
+          "type": "registry:file",
+          "target": "~/components/context-meter.tsx"
+        },
+        {
+          "path": "src/parts/context-meter.css",
+          "type": "registry:file",
+          "target": "~/components/context-meter.css"
+        }
+      ]
+    },
+    {
       "name": "inventory-grid",
       "type": "registry:item",
       "title": "Inventory",
@@ -144,6 +360,24 @@
           "path": "src/parts/inventory-grid.css",
           "type": "registry:file",
           "target": "~/components/inventory-grid.css"
+        }
+      ]
+    },
+    {
+      "name": "word-odds",
+      "type": "registry:item",
+      "title": "Word odds",
+      "description": "See where the model was guessing. Open a marked word and pick what it could have said instead.",
+      "files": [
+        {
+          "path": "src/parts/word-odds.tsx",
+          "type": "registry:file",
+          "target": "~/components/word-odds.tsx"
+        },
+        {
+          "path": "src/parts/word-odds.css",
+          "type": "registry:file",
+          "target": "~/components/word-odds.css"
         }
       ]
     },

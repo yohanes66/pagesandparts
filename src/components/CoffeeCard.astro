@@ -4,7 +4,7 @@ import Icon from "./Icon.astro";
 import cup from "../assets/coffee.webp";
 import { site } from "../content";
 ---
-<a class="coffee" href={site.coffee}>
+<a class="coffee" href={site.coffee} target="_blank" rel="noopener" aria-label="Buy me a coffee on Saweria, opens in a new tab">
   <Image src={cup} alt="" width={48} height={48} densities={[1, 2, 3]} />
   <span>Buy me a coffee<span class="meta">Everything here is free</span></span>
   <Icon name="arrow-up-right" size={16} />
