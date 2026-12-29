@@ -80,7 +80,7 @@ const prompts = [
     </section>
 
     <section class="tools" aria-labelledby="tools-title">
-      <h2 id="tools-title">Available tools <span class="count">4</span></h2>
+      <h2 id="tools-title">Available tools</h2>
       <p class="section-note meta">Expand a tool to view example arguments.</p>
       <div class="tool-list">
         {tools.map((tool) => <details class="tool">
@@ -183,7 +183,6 @@ const prompts = [
   .prompt-list p { font-size: 13px; color: var(--muted); line-height: 1.5; font-weight: 400; margin: 0; }
   .prompt-copy { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px; color: var(--text); background: var(--page); }
   .prompt-copy:hover { background: var(--sunken); }
-  .count { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 8px; font-size: 12px; font-weight: 600; color: var(--muted); background: var(--sunken); vertical-align: 2px; margin-left: 4px; }
   .tool-list { display: grid; gap: 8px; }
   .tool { border-radius: 12px; }
   .tool summary { min-height: 60px; padding: 9px 0; }
