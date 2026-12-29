@@ -122,3 +122,14 @@ for (const slug of ["tunas", "grove-hris"]) {
 }
 assert.equal((await worker.fetch(new Request(origin + "/films/scalar.mp4"), env)).headers.get("Cache-Control"), "public, max-age=0, must-revalidate");
 console.log("Content-addressed dashboard tours, posters and standalone previews verified.");
+
+// The footer is shared by all gallery, detail and MCP pages: links stay useful
+// and the return-to-top target never disappears on a route-specific layout.
+for (const page of pages.filter((page) => !page.startsWith("previews/"))) {
+  const html = await readFile(new URL(page, dist), "utf8");
+  assert(/<footer\b[^>]*class="site-footer[^"]*"[^>]*id="end"/.test(html), `${page} missing global footer or render anchor`);
+  const footer = html.slice(html.indexOf("<footer"), html.indexOf("</footer>"));
+  for (const path of ["/templates", "/components", "/mcp-guide", "#top"]) assert(footer.includes(`href="${path}"`), `${page} missing footer link ${path}`);
+  assert(/<header\b[^>]*id="top"/.test(html), `${page} missing back-to-top target`);
+}
+console.log("Global footer navigation and anchors verified.");

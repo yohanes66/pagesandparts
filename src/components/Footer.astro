@@ -1,0 +1,91 @@
+---
+import Logo from "../assets/logo.svg";
+import Nico from "../assets/nico.svg";
+import Icon from "./Icon.astro";
+import { requests, site } from "../content";
+const repo = `https://github.com/${site.components}`;
+---
+<footer class="site-footer" id="end">
+  <div class="footer-panel">
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="footer-lockup" href="/" aria-label="Pages & Parts home">
+          <Logo width="31" height="31" aria-hidden="true" />
+          <span>{site.name}</span>
+        </a>
+        <p>Free, open-source templates and components for what you build next.</p>
+        <a class="footer-request" href={requests.ask}>Request a template or part <Icon name="plus" size={15} /></a>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <div class="footer-group">
+          <h2>Explore</h2>
+          <a href="/templates">Templates</a>
+          <a href="/components">Components</a>
+          <a href="/mcp-guide">MCP setup</a>
+        </div>
+        <div class="footer-group">
+          <h2>Project</h2>
+          <a href={repo}>GitHub <Icon name="arrow-up-right" size={14} /></a>
+          <a href={`${repo}/commits/main`}>Changelog <Icon name="arrow-up-right" size={14} /></a>
+          <a href={`${repo}/blob/main/LICENSE`}>MIT licence <Icon name="arrow-up-right" size={14} /></a>
+        </div>
+      </nav>
+    </div>
+    <div class="footer-bottom">
+      <a href={site.portfolio} class="by">Made by <Nico width="51" height="16" role="img" aria-label="Nico" /></a>
+      <a href="#top" class="back-top">Back to top <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a>
+    </div>
+  </div>
+</footer>
+<style>
+  .site-footer { margin-top: 52px; padding: 0 var(--gutter) var(--gutter); }
+  .footer-panel {
+    background: var(--sunken);
+    border: 1px solid var(--hairline);
+    border-radius: 20px;
+    padding: 28px 30px 0;
+    color: var(--text);
+  }
+  .footer-main { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(300px, 1.1fr); gap: 36px; align-items: start; padding-bottom: 24px; }
+  .footer-brand { display: grid; justify-items: start; align-content: start; gap: 10px; min-width: 0; padding-top: 2px; }
+  .footer-lockup { display: inline-flex; align-items: center; gap: 10px; font-size: 24px; font-weight: 650; line-height: 1.2; letter-spacing: -.035em; min-height: 40px; }
+  .footer-lockup :global(svg) { flex: none; }
+  .footer-brand p { max-width: 36ch; font-size: 15px; font-weight: 450; line-height: 1.5; color: var(--muted); }
+  .footer-request { display: inline-flex; align-items: center; gap: 9px; padding: 0 12px; min-height: 39px; margin-top: 3px; background: var(--page); border: 1px solid var(--hairline); color: var(--text); border-radius: 10px; font-size: 13px; font-weight: 550; }
+  .footer-request:hover { border-color: var(--focus); color: var(--focus); }
+  .footer-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; }
+  .footer-group { display: grid; grid-auto-rows: min-content; align-content: start; justify-items: start; min-width: 0; }
+  .footer-group h2 { font-size: 13px; font-weight: 650; line-height: 1.4; margin: 0 0 6px; }
+  .footer-group a { display: inline-flex; align-items: center; gap: 6px; width: max-content; max-width: 100%; min-height: 35px; color: var(--muted); font-size: 14px; line-height: 1.35; font-weight: 450; }
+  .footer-group a :global(svg) { color: var(--muted); flex: none; opacity: .72; }
+  .footer-group a:hover, .footer-group a:hover :global(svg) { color: var(--text); opacity: 1; }
+  .footer-group a:hover { text-decoration: underline; text-underline-offset: 3px; }
+  .footer-bottom { border-top: 1px solid var(--hairline); min-height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+  .by, .back-top { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 13px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+  .by :global(svg) { display: block; color: var(--text); flex: none; }
+  .by:hover, .back-top:hover { color: var(--text); }
+  .back-top svg { transition: transform .2s; }
+  @media (hover:hover) { .back-top:hover svg { transform: translateY(-2px); } }
+  @media (max-width: 760px) {
+    .site-footer { margin-top: 38px; padding-bottom: var(--gutter); }
+    .footer-panel { border-radius: 18px; padding: 20px 18px 0; }
+    .footer-main { grid-template-columns: 1fr; gap: 24px; padding-bottom: 14px; }
+    .footer-brand { gap: 5px; padding: 0; }
+    .footer-lockup { font-size: 20px; gap: 9px; min-height: 38px; }
+    .footer-lockup :global(svg) { width: 28px; height: 28px; }
+    .footer-brand p { font-size: 14px; max-width: 34ch; }
+    .footer-request { min-height: 44px; margin-top: 6px; }
+    .footer-nav { gap: 18px; }
+    .footer-group h2 { margin-bottom: 4px; }
+    .footer-group a { min-height: 44px; }
+    .footer-bottom { min-height: 60px; gap: 10px; }
+    .by, .back-top { font-size: 12px; gap: 6px; }
+  }
+  @media (max-width: 345px) {
+    .footer-panel { padding-inline: 14px; }
+    .footer-nav { gap: 12px; }
+    .footer-group a { font-size: 13px; }
+    .by :global(svg) { width: 44px; }
+  }
+  @media (prefers-reduced-motion: reduce) { .back-top svg { transition: none; } }
+</style>
