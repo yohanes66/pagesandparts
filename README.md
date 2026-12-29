@@ -81,6 +81,8 @@ The site is built with [Astro](https://astro.build), with React only where somet
 
 ## Licence
 
-[MIT](LICENSE). Use it at work, in client projects and in paid products.
+[MIT](LICENSE) for the code. Use it at work, in client projects and in paid products. Your site does not need to credit anyone, just keep the licence text with the code.
+
+The photos are AI-generated and only here to show the layout. Replace them with your own.
 
 The Ethereum and USDC logos belong to their owners and are only here to name the tokens. The files come from [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0).

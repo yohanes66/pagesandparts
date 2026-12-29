@@ -75,7 +75,7 @@ const tabs = [["Rooms", "bathroom", "The garden suite", "2 guests, 48 m²"], ["D
 }));
 const questions = [
   { title: "Can I use it at work?", text: "Yes. Everything here is MIT, so client work and paid products are fine." },
-  { title: "Do I need to credit you?", text: "No, but a link is always nice to see." },
+  { title: "Do I need to credit you?", text: "Not on your site. Just keep the licence with the code." },
   { title: "Does it need Tailwind?", text: "No. Each part is one React file and one plain CSS file." },
 ];
 const icon = (d: string) => <svg viewBox="0 0 24 24"><path d={d} /></svg>;
