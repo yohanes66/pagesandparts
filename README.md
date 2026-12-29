@@ -30,14 +30,14 @@ import { SwapCard } from "./components/swap-card";
 
 You can also copy the two files by hand. Sizes are in `em`, so a component grows and shrinks with the font size around it.
 
-| Category | Components |
+| Type | Components |
 | --- | --- |
-| Finance | [Swap card](src/parts/swap-card.tsx), [Candle chart](src/parts/candle-chart.tsx), [Allocation ring](src/parts/allocation-ring.tsx), [Slide to send](src/parts/slide-to-send.tsx), [Receipt list](src/parts/receipt-list.tsx), [Card freeze](src/parts/card-freeze.tsx), [Price alert](src/parts/price-alert.tsx), [Amount keypad](src/parts/amount-keypad.tsx), [Order book](src/parts/order-book.tsx), [Growth planner](src/parts/growth-planner.tsx) |
-| Numbers | [Rolling number](src/parts/rolling-number.tsx), [Source trace](src/parts/source-trace.tsx), [Spark line](src/parts/spark-line.tsx), [Live ranking](src/parts/ranking.tsx) |
-| Inputs | [Theme switch](src/parts/theme-switch.tsx), [Elastic slider](src/parts/elastic-slider.tsx), [PIN input](src/parts/pin-input.tsx), [Reorder list](src/parts/reorder-list.tsx) |
-| Cards | [Swipe deck](src/parts/swipe-deck.tsx), [Card carousel](src/parts/card-carousel.tsx), [Tilt card](src/parts/tilt-card.tsx) |
-| Buttons | [Hold to confirm](src/parts/hold-button.tsx), [Like button](src/parts/like-button.tsx), [Copy button](src/parts/copy-button.tsx) |
-| Navigation | [Dock](src/parts/dock.tsx), [Elastic tabs](src/parts/elastic-tabs.tsx), [Accordion](src/parts/accordion.tsx) |
+| Charts & numbers | [Candle chart](src/parts/candle-chart.tsx), [Allocation ring](src/parts/allocation-ring.tsx), [Growth planner](src/parts/growth-planner.tsx), [Order book](src/parts/order-book.tsx), [Rolling number](src/parts/rolling-number.tsx), [Source trace](src/parts/source-trace.tsx), [Spark line](src/parts/spark-line.tsx), [Live ranking](src/parts/ranking.tsx) |
+| Inputs | [Swap card](src/parts/swap-card.tsx), [Price alert](src/parts/price-alert.tsx), [Amount keypad](src/parts/amount-keypad.tsx), [PIN input](src/parts/pin-input.tsx), [Theme switch](src/parts/theme-switch.tsx), [Elastic slider](src/parts/elastic-slider.tsx) |
+| Cards | [Swipe deck](src/parts/swipe-deck.tsx), [Card carousel](src/parts/card-carousel.tsx), [Tilt card](src/parts/tilt-card.tsx), [Card freeze](src/parts/card-freeze.tsx) |
+| Buttons | [Slide to send](src/parts/slide-to-send.tsx), [Hold to confirm](src/parts/hold-button.tsx), [Like button](src/parts/like-button.tsx), [Copy button](src/parts/copy-button.tsx) |
+| Lists | [Receipt list](src/parts/receipt-list.tsx), [Reorder list](src/parts/reorder-list.tsx), [Accordion](src/parts/accordion.tsx) |
+| Navigation | [Dock](src/parts/dock.tsx), [Elastic tabs](src/parts/elastic-tabs.tsx) |
 | Media | [Before and after](src/parts/before-after.tsx), [Expanding gallery](src/parts/expand-gallery.tsx) |
 | Feedback | [Toast stack](src/parts/toast-stack.tsx), [Status pill](src/parts/status-pill.tsx) |
 | Text | [Streaming text](src/parts/stream-text.tsx), [Scramble text](src/parts/scramble-text.tsx) |
@@ -67,11 +67,15 @@ The site is built with [Astro](https://astro.build), with React only where somet
 
 | Where | What |
 | --- | --- |
-| `src/content.ts` | Every template and component: name, text, category, background |
+| `src/content.ts` | Every template and component: name, text, type, topic, background |
 | `src/parts` | The components people install |
 | `src/components/demos.tsx` | How each component plays itself, and its sliders |
 | `src/assets/backdrops` | The patterned backgrounds |
 | `public/films` | Recordings of the templates scrolling |
+
+## Ask for something
+
+[Send a request](https://github.com/yohanes66/pagesandparts/issues/new?template=request.yml), or give a 👍 to [one that is already there](https://github.com/yohanes66/pagesandparts/issues?q=is%3Aissue%20is%3Aopen%20label%3Arequest%20sort%3Areactions-%2B1-desc). The most requested gets built next.
 
 ## Add something
 

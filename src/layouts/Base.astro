@@ -4,7 +4,7 @@ import Icon from "../components/Icon.astro";
 import Logo from "../assets/logo.svg";
 import Nico from "../assets/nico.svg";
 import { tabs, type Tab } from "../components/grid";
-import { site } from "../content";
+import { requests, site } from "../content";
 
 interface Props { title?: string; description?: string; active?: Tab }
 const { title, description = site.description, active } = Astro.props;
@@ -78,7 +78,7 @@ const repo = `https://github.com/${site.components}`;
       <a href={`${repo}/blob/main/LICENSE`}>MIT licence</a>
       <a href={`${repo}/commits/main`}>Changelog</a>
       <a href={repo}>GitHub</a>
-      <a href={`${repo}/issues/new`}>Request one</a>
+      <a href={requests.ask}>Request one</a>
       <a href={site.portfolio} class="by">Made by <Nico width="50" height="16" role="img" aria-label="Nico" /></a>
     </footer>
     <p id="toast" role="status"></p>
@@ -106,7 +106,7 @@ const repo = `https://github.com/${site.components}`;
         if (!button) return;
         let ok = true;
         try { await navigator.clipboard.writeText(button.dataset.copy!); } catch { ok = false; }
-        toast.textContent = ok ? "Copied to clipboard" : "Could not copy. Select the text and copy it by hand.";
+        toast.textContent = ok ? (button.dataset.copied ?? "Copied to clipboard") : "Could not copy. Select the text and copy it by hand.";
         toast.dataset.on = "";
         clearTimeout(timer);
         timer = window.setTimeout(() => { delete toast.dataset.on; }, 1800);
