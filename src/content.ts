@@ -7,6 +7,10 @@ export const site = {
   templates: "yohanes66/templatevibecode",
   // Repo that will hold this site. The component install commands read registry.json from it.
   components: "yohanes66/pagesandparts",
+  // Canonical public URL. If the site moves to a custom domain, change this URL.
+  url: "https://pagesandparts.yohanesnico50.workers.dev",
+  // Preserve previously shared MCP endpoints when adding a custom domain.
+  mcpLegacyUrls: ["https://pagesandparts.yohanesnico50.workers.dev"],
   portfolio: "https://yohanesnick.site/",
   coffee: "https://saweria.co/yohanesnico",
 };

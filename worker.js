@@ -1,7 +1,12 @@
+import { handleMcp } from "./mcp/server.ts";
+
 // Cloudflare's file hosting always sends a whole file. Videos need parts of it: Safari refuses to play without,
-// and no browser can jump to a section. This runs for /films/* only, everything else is served as a plain file.
+// and no browser can jump to a section. This runs for /films/*, with /mcp dispatched separately. Everything else is served as a plain file.
 export default {
   async fetch(request, env) {
+    const path = new URL(request.url).pathname;
+    if (path === "/mcp" || path === "/mcp/") return handleMcp(request, env);
+    if (!path.startsWith("/films/")) return env.ASSETS.fetch(request);
     const file = await env.ASSETS.fetch(new Request(request.url, { method: request.method }));
     if (!file.ok) return file;
     const headers = new Headers(file.headers);

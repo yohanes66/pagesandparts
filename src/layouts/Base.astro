@@ -6,7 +6,7 @@ import Nico from "../assets/nico.svg";
 import { tabs, type Tab } from "../components/grid";
 import { requests, site } from "../content";
 
-interface Props { title?: string; description?: string; active?: Tab }
+interface Props { title?: string; description?: string; active?: Tab | "mcp" }
 const { title, description = site.description, active } = Astro.props;
 const repo = `https://github.com/${site.components}`;
 ---
@@ -70,6 +70,7 @@ const repo = `https://github.com/${site.components}`;
         <input name="q" type="search" placeholder="Search" aria-label="Search templates and components" autocomplete="off" />
         <kbd class="meta">/</kbd>
       </form>
+      <a class="mcp-link" href="/mcp-guide" aria-current={active === "mcp" ? "page" : undefined} aria-label="MCP setup" title="Connect to MCP"><Icon name="plug" size={17} /><span>MCP</span></a>
       <a class="icon github" href={repo} aria-label="GitHub"><Icon name="github" /></a>
       <button class="icon" id="theme" type="button" aria-label="Switch between light and dark"><Icon name="sun" /><Icon name="moon" /></button>
     </header>
@@ -78,6 +79,7 @@ const repo = `https://github.com/${site.components}`;
       <a href={`${repo}/blob/main/LICENSE`}>MIT licence</a>
       <a href={`${repo}/commits/main`}>Changelog</a>
       <a href={repo}>GitHub</a>
+      <a href="/mcp-guide">MCP</a>
       <a href={requests.ask}>Request one</a>
       <a href={site.portfolio} class="by">Made by <Nico width="50" height="16" role="img" aria-label="Nico" /></a>
     </footer>
@@ -141,6 +143,10 @@ const repo = `https://github.com/${site.components}`;
   kbd { transition: opacity 0.2s; padding: 4px 8px; border-radius: 7px; background: var(--page); font-family: inherit; }
   .icon { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--hairline); border-radius: 12px; }
   .icon:hover { background: var(--sunken); }
+  .mcp-link { display: inline-flex; align-items: center; justify-content: center; flex: none; gap: 6px; height: 40px; padding: 0 11px; border: 1px solid var(--hairline); border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--text); white-space: nowrap; }
+  .mcp-link:hover, .mcp-link[aria-current] { background: var(--sunken); border-color: var(--focus); }
+  .mcp-link[aria-current] { color: var(--focus); }
+  .nav > .icon { flex: none; }
   :global(:root[data-theme="dark"]) #theme :global(svg:first-child),
   :global(:root:not([data-theme="dark"])) #theme :global(svg:last-child) { display: none; }
 
@@ -154,10 +160,11 @@ const repo = `https://github.com/${site.components}`;
   #toast[data-on] { translate: -50% 0; scale: 1; opacity: 1; }
 
   @media (prefers-reduced-motion: reduce) { nav, nav a { transition: none; } }
-  @media (max-width: 760px) {
+  @media (max-width: 940px) {
     .nav { flex-wrap: wrap; }
     .logo { margin-right: auto; }
     .github { display: none; }
+    .mcp-link { padding-inline: 10px; }
     form { order: 1; flex: 1 0 100%; }
     /* The desktop focus expansion must not override the full-width mobile row. */
     form:focus-within { flex-basis: 100%; }

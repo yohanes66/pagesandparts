@@ -2,12 +2,12 @@
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "pagesandparts",
   "compatibility_date": "2026-12-01",
-  // Plain files. The worker only handles the films. With this file present, Wrangler does not add an adapter by itself.
+  // Static site, with the Worker handling video ranges and the MCP endpoint.
   "main": "worker.js",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/films/*"],
+    "run_worker_first": ["/films/*", "/mcp", "/mcp/"],
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page"
   }
