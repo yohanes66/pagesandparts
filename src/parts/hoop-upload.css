@@ -23,11 +23,11 @@
 .hoop-upload[data-dragging] .hoop-shot { transition: none; cursor: grabbing !important; scale: 1.04; }
 .hoop-upload:not([data-phase="ready"]) .hoop-aim, .hoop-upload[data-dragging] .hoop-aim { opacity: 0; }
 .hoop-upload:not([data-phase="ready"]) .hoop-ball-shadow { opacity: .1; transform: scale(.6); }
-.hoop-upload[data-phase="flying"] .hoop-shot { animation: hoop-flight .54s cubic-bezier(.3,.1,.5,.9) forwards; pointer-events: none; }
+.hoop-upload[data-phase="flying"] .hoop-shot { animation: hoop-flight var(--flight-ms, 540ms) cubic-bezier(.3,.1,.5,.9) forwards; pointer-events: none; }
 .hoop-upload[data-phase="waiting"] .hoop-shot { translate: var(--shot-x) var(--shot-y); rotate: 280deg; scale: .77; animation: hoop-float .9s ease-in-out infinite alternate; pointer-events: none; }
-.hoop-upload[data-phase="scored"] .hoop-shot { animation: hoop-swish .75s cubic-bezier(.32,.05,.66,.86) both; pointer-events: none; }
-.hoop-upload[data-phase="scored"] .hoop-net-front { animation: hoop-net .6s .1s ease-out; }
-.hoop-upload[data-phase="missed"] .hoop-shot { animation: hoop-miss .6s ease both; }
+.hoop-upload[data-phase="scored"] .hoop-shot { animation: hoop-swish var(--swish-ms, 750ms) cubic-bezier(.32,.05,.66,.86) both; pointer-events: none; }
+.hoop-upload[data-phase="scored"] .hoop-net-front { animation: hoop-net var(--net-ms, 600ms) var(--net-delay, 100ms) ease-out; }
+.hoop-upload[data-phase="missed"] .hoop-shot { animation: hoop-miss var(--net-ms, 600ms) ease both; }
 .hoop-badge, .hoop-error { position: absolute; top: .65em; right: .65em; width: 1.65em; height: 1.65em; border-radius: 50%; display: grid; place-items: center; background: #d4f4df; color: #147b46; box-shadow: 0 .16em .3em #483f302d; animation: hoop-badge .35s .35s cubic-bezier(.3,1.8,.4,1) both; font-weight: 700; }
 .hoop-badge svg { width: 1.26em; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
 .hoop-error { color: #a8432b; background: #ffe4dd; animation-delay: 0s; }

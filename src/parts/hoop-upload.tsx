@@ -7,6 +7,8 @@ type Props = {
   file?: UploadFile;
   /** Duration of the local demonstration, in milliseconds. */
   duration?: number;
+  /** Time for the initial arc in milliseconds; the swish and miss scale with it. */
+  flightDuration?: number;
   /** Demonstrate a retryable failure without sending a file. */
   fail?: boolean;
   /** Connect your own uploader to this callback. The signal cancels an interrupted upload. */
@@ -26,7 +28,9 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-export function HoopUpload({ file = { name: "Courtside.png", size: "2.4 MB" }, duration = 1400, fail = false, onUpload, onComplete }: Props) {
+export function HoopUpload({ file = { name: "Courtside.png", size: "2.4 MB" }, duration = 1400, flightDuration = 540, fail = false, onUpload, onComplete }: Props) {
+  const flightMs = clamp(Number.isFinite(flightDuration) ? flightDuration : 540, 100, 6000);
+  const [shotMs, setShotMs] = useState(flightMs);
   const [phase, setPhase] = useState<Phase>("ready");
   const [progress, setProgress] = useState(0);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -62,7 +66,9 @@ export function HoopUpload({ file = { name: "Courtside.png", size: "2.4 MB" }, d
     active.current = controller;
     const { signal } = controller;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const launch = calm ? 0 : 540;
+    const launch = calm ? 0 : flightMs;
+    // Capture the duration at release so tuning mid-flight cannot desynchronise the result.
+    setShotMs(flightMs);
     const reportProgress = (fraction: number) => {
       if (!signal.aborted) setProgress(p => Math.max(p, clamp(Number.isFinite(fraction) ? fraction : 0, 0, 1)));
     };
@@ -127,7 +133,8 @@ export function HoopUpload({ file = { name: "Courtside.png", size: "2.4 MB" }, d
   const percent = phase === "scored" ? 100 : Math.round(progress * 100);
 
   return (
-    <section className="hoop-upload" aria-label="Basketball file upload" data-phase={phase} data-dragging={dragging || undefined}>
+    <section className="hoop-upload" aria-label="Basketball file upload" data-phase={phase} data-dragging={dragging || undefined}
+      style={{ "--flight-ms": `${shotMs}ms`, "--swish-ms": `${shotMs * 750 / 540}ms`, "--net-ms": `${shotMs * 600 / 540}ms`, "--net-delay": `${shotMs * 100 / 540}ms` } as CSSProperties}>
       <div className="hoop-file">
         <span className="hoop-file-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 16l3-4 3 4z" /></svg>
