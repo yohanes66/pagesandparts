@@ -54,5 +54,13 @@
     "payroll": [6.4, 8.0],
     "documents": [8.0, 9.6],
     "settings": [9.6, 11.2]
+  },
+  "tunas": {
+    "overview": [0.0, 2.5],
+    "learn": [2.5, 5.0],
+    "lesson": [5.0, 11.417],
+    "missions": [11.417, 13.917],
+    "collection": [13.917, 16.417],
+    "profile": [16.417, 18.917]
   }
 }
