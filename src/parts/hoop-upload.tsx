@@ -137,12 +137,12 @@ export function HoopUpload({ file = { name: "Courtside.png", size: "2.4 MB" }, d
       </div>
       <div className="hoop-court" ref={court}>
         <svg className="hoop-court-lines" viewBox="0 0 336 176" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 126H336M130 176a98 98 0 0 1 196 0M190 176v-39h80v39M190 137a40 25 0 0 1 80 0" />
-          <path d="M46 176v-14m8-4h4m218 18v-14m8-4h4" />
+          <path d="M0 126H336M70 176a98 98 0 0 1 196 0M128 176v-39h80v39M128 137a40 25 0 0 1 80 0" />
+          <path d="M46 176v-14m8-4h4M290 176v-14m-8-4h-4" />
         </svg>
         <div className="hoop-backboard" aria-hidden="true">
           <svg viewBox="0 0 160 118">
-            <path d="M99 22l15 3v87H99z" fill="#bbbcc4" stroke="#979aa6" strokeWidth="1.1"/>
+            <path d="M69 22h13v87H69z" fill="#bbbcc4" stroke="#979aa6" strokeWidth="1.1"/>
             <rect x="15" y="8" width="116" height="62" rx="7" fill="#c6ccd7" transform="translate(4 4)"/>
             <rect x="15" y="8" width="116" height="62" rx="7" fill="#f9fbff" stroke="#9da6b8" strokeWidth="2"/>
             <path d="M21 16H123V62H21Z" fill="none" stroke="#e4e8f0" strokeWidth="1.2"/>
