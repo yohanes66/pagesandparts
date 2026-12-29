@@ -136,7 +136,7 @@ const repo = `https://github.com/${site.components}`;
   .nav { display: flex; align-items: center; gap: 8px; padding: 14px var(--gutter); }
   .logo { display: flex; align-items: center; gap: 8px; margin-right: 20px; white-space: nowrap; }
   nav { display: flex; gap: 2px; margin-right: auto; }
-  nav a { padding: 9px 14px; border-radius: 10px; color: var(--muted); }
+  nav a { padding: 9px 14px; border-radius: 10px; color: var(--muted); transition: color 0.2s; -webkit-tap-highlight-color: transparent; }
   nav a:hover { color: var(--text); }
   nav { --pill: var(--sunken); }
   nav a[aria-current] { background: var(--pill); color: var(--text); }
@@ -170,8 +170,25 @@ const repo = `https://github.com/${site.components}`;
     form:focus-within { flex-basis: 100%; }
     kbd { display: none; }
     nav { order: 2; width: 100%; margin: 0; padding: 4px; border-radius: 14px; background: var(--sunken); }
-    nav a { flex: 1; text-align: center; }
+    nav a { flex: 1; min-width: 0; padding-inline: 4px; text-align: center; }
     nav { --pill: var(--page); }
+    /* A fixed three-column track avoids re-anchoring the pill on each touch. */
+    @supports selector(nav:has(a[aria-current])) {
+      nav.seg:has(a[aria-current])::before {
+        content: ""; position: absolute; z-index: -1; position-anchor: auto;
+        inset: 4px auto 4px 4px; width: calc((100% - 12px) / 3);
+        border-radius: 10px; background: var(--pill); pointer-events: none;
+        transform: translateX(var(--tab-offset, 0px));
+        transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      nav.seg:has(a:nth-child(2)[aria-current]) { --tab-offset: calc(100% + 2px); }
+      nav.seg:has(a:nth-child(3)[aria-current]) { --tab-offset: calc(200% + 4px); }
+      nav.seg:not(:has(a[aria-current]))::before { content: none; }
+      nav.seg a[aria-current] { background: transparent; }
+      @media (prefers-reduced-motion: reduce) {
+        nav.seg:has(a[aria-current])::before { transition: none; }
+      }
+    }
     input { font-size: 16px; }
   }
 </style>
