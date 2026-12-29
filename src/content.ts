@@ -61,7 +61,7 @@ export type Item = Template | Component;
 
 const template = (t: Omit<Template, "kind" | "added">): Template => ({ kind: "template", added: "2026-12-29", ...t });
 const component = (c: Omit<Component, "kind" | "added">): Component => ({ kind: "component", added: "2026-12-29", ...c });
-/** Feed order, newest first. */
+/** Curated mixed feed: keep new templates near the top but separate them with components. Template-only order remains newest first. */
 export const items: Item[] = [
   template({
     slug: "tunas", name: "Tunas", topic: "Education", backdrop: "sun-weave", height: 360,
@@ -70,26 +70,12 @@ export const items: Item[] = [
     appGuidance: "Adapt the sample curriculum and fictional profile to your learning context. For real children, implement curriculum validation, permission and privacy controls, secure storage and authentication before collecting any student information. Preserve the original mascot artwork, accessible feedback and motion preferences.",
     sections: [["overview", "Home"], ["learn", "Adventure map"], ["lesson", "Interactive lesson"], ["missions", "Daily missions"], ["collection", "Collection"], ["profile", "Profile"]],
   }),
-  template({
-    slug: "grove-hris", name: "Grove HR", topic: "Dashboard", backdrop: "mint-topo", height: 350,
-    description: "A clean, fully interactive HRIS dashboard. Manage people, time off, attendance, payroll, documents and settings with a local demo workspace.",
-    demo: `${site.url}/previews/grove-hris`, folder: "grove-hris", stack: "React 19, TypeScript, Vite, TanStack Router", app: true,
-    appGuidance: "Replace the fictional workspace and demo records, and connect a secure backend before processing real employee data.",
-    sections: [["overview", "Overview"], ["people", "People"], ["time-off", "Time off"], ["attendance", "Attendance"], ["payroll", "Payroll"], ["documents", "Documents"], ["settings", "Settings"]],
-  }),
   component({
     slug: "hoop-upload", name: "Hoop upload", type: "Experimental", topic: "SaaS", backdrop: "sky-clouds", height: 380, file: "hoop-upload",
     description: "Throw files through a basketball hoop. Choose multiple files, see their names and progress, then send each one through the net.",
     motion: "The file follows an arc or snaps toward the ring on a direct drop. Its shadow moves below it, and the swish only completes when upload succeeds.",
     input: "Choose multiple files, then drag a file up and release at the hoop, or use Upload.",
     prompt: "Build a tactile multi-file upload in React using plain CSS and inline SVG. Use a rounded 25em-wide white panel and light shadow. At the top show Upload files, uploaded/total count, a Choose files button opening a multiple file picker, and a compact scrollable queue of full filenames, file sizes, individual progress and completed/queued states. Below, show a warm cream court with centered subtle court markings, silver-white centered backboard, orange rim and white net. The draggable object is a folded-corner white document icon with its file extension, centered directly beneath the hoop, not a basketball. Show a floor shadow aligned beneath it that tracks the pointer and shrinks as the file rises. Highlight the ring and shrink the file when directly aimed; release at the target or flick upwards to begin upload. A normal Upload button and keyboard activation offer the same action. Animate a direct drop or flight, hold above the rim until async upload resolves, then let the file pass through the net and mark that row done. Failure bounces it back and offers Retry. The Next file action makes the next named file active; when all finish show the completed count. Keep independent flightDuration and duration props, support reduced motion, abort on reset/unmount, accept initial files or local File objects and an opt-in async callback. The demo must not actually send files over the network.",
-  }),
-  template({
-    slug: "scalar", name: "Scalar", topic: "SaaS", backdrop: "lilac-ribbon", height: 290,
-    description: "A landing page for an AI visibility tool. The hero is a simulator you can use, and there is a full dashboard behind it.",
-    demo: "https://yohanesnickscalar.vercel.app", folder: "scalar-ai", stack: "TanStack Start, React 19",
-    sections: [["hero", "Hero"], ["problem", "Problem"], ["features", "Features"], ["case-study", "Case study"], ["pricing", "Pricing"], ["reviews", "Reviews"], ["cta", "Call to action"], ["footer", "Footer"]],
-    parts: [["stream-text", "The answer in the hero"], ["source-trace", "Which source said it"], ["ranking", "Share of voice"], ["rolling-number", "Visibility score"]],
   }),
   component({
     slug: "bot-companion", name: "Bot companion", type: "Feedback", topic: "AI", backdrop: "mint-leaf", height: 290, file: "bot-companion",
@@ -153,6 +139,13 @@ export const items: Item[] = [
     motion: "The scale stretches with the time, so the bars get shorter as the run gets longer.",
     input: "Click a row to read its result",
     prompt: "Build a React timeline of the tool calls of an agent. Each call has a start, an optional end and a result. All bars share one time scale from zero to now, so calls that run in parallel lie under each other. Running bars have moving stripes. Bars glide linearly between two updates. The line below follows the newest call until one is picked.",
+  }),
+  template({
+    slug: "grove-hris", name: "Grove HR", topic: "Dashboard", backdrop: "mint-topo", height: 350,
+    description: "A clean, fully interactive HRIS dashboard. Manage people, time off, attendance, payroll, documents and settings with a local demo workspace.",
+    demo: `${site.url}/previews/grove-hris`, folder: "grove-hris", stack: "React 19, TypeScript, Vite, TanStack Router", app: true,
+    appGuidance: "Replace the fictional workspace and demo records, and connect a secure backend before processing real employee data.",
+    sections: [["overview", "Overview"], ["people", "People"], ["time-off", "Time off"], ["attendance", "Attendance"], ["payroll", "Payroll"], ["documents", "Documents"], ["settings", "Settings"]],
   }),
   component({
     slug: "paper-shredder", name: "Paper shredder", type: "Experimental", topic: "SaaS", backdrop: "sun-weave", height: 370, file: "paper-shredder",
@@ -237,6 +230,13 @@ export const items: Item[] = [
     motion: "A bar takes exactly as long to move one place as the time between two numbers, so it never stops and starts.",
     input: "Nothing to touch, it only needs numbers",
     prompt: "Build a React live chart that takes a list of values with ids. The newest bar grows in on the right while all bars slide one place to the left with linear timing equal to the update interval, so the movement looks continuous. Mark the newest bar, draw a dashed line at the peak and scale the bars to it.",
+  }),
+  template({
+    slug: "scalar", name: "Scalar", topic: "SaaS", backdrop: "lilac-ribbon", height: 290,
+    description: "A landing page for an AI visibility tool. The hero is a simulator you can use, and there is a full dashboard behind it.",
+    demo: "https://yohanesnickscalar.vercel.app", folder: "scalar-ai", stack: "TanStack Start, React 19",
+    sections: [["hero", "Hero"], ["problem", "Problem"], ["features", "Features"], ["case-study", "Case study"], ["pricing", "Pricing"], ["reviews", "Reviews"], ["cta", "Call to action"], ["footer", "Footer"]],
+    parts: [["stream-text", "The answer in the hero"], ["source-trace", "Which source said it"], ["ranking", "Share of voice"], ["rolling-number", "Visibility score"]],
   }),
   component({
     slug: "context-meter", name: "Context window", type: "Charts & numbers", topic: "AI", backdrop: "sun-rays", height: 320, file: "context-meter",

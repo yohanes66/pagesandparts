@@ -99,3 +99,11 @@ for (const page of pages) {
   } else assert(/<style[^>]*>[\s\S]*?--page:/.test(html), `${page} is missing inline layout styles`);
 }
 console.log(`${pages.length} HTML pages have self-contained layout CSS.`);
+
+// The mixed gallery should not clump website/app templates in neighboring cards.
+const galleryHtml = await readFile(new URL("index.html", dist), "utf8");
+const galleryKinds = [...galleryHtml.matchAll(/<li\b[^>]*data-kind="(template|component)"/g)].map(match => match[1]);
+const templatePositions = galleryKinds.flatMap((kind, index) => kind === "template" ? [index] : []);
+assert.equal(templatePositions.length, templates.total);
+assert(templatePositions.every((position, index) => !index || position - templatePositions[index - 1] >= 7), "Mixed feed templates must stay spaced apart");
+console.log("Mixed feed: template spacing verified.", templatePositions);
