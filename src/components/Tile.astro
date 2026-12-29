@@ -3,13 +3,15 @@ import Art from "./Art.astro";
 import Icon from "./Icon.astro";
 import { command, href, type Item } from "../content";
 
-interface Props { item: Item }
-const { item } = Astro.props;
+interface Props { item: Item; hidden?: boolean }
+const { item, hidden } = Astro.props;
 const copy = command(item);
 const template = item.kind === "template";
 ---
 <li
   class="tile"
+  hidden={hidden}
+  data-kind={item.kind}
   style={`--h: ${item.height}`}
   data-name={item.name}
   data-category={item.category}
