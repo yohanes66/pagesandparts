@@ -121,22 +121,23 @@ const tally = (of: typeof topicOf) => {
     }
   }
 
-  /** Another tab is another list, so nothing glides across: the old one fades out, the new one comes up. */
+  let tabMotion: Animation | undefined;
+
+  /** Update the whole tab in one frame, then give the new list a brief entrance. */
   function turn(back = false) {
-    if (calm.matches) return show();
-    const opacity = Number(getComputedStyle(feed).opacity);
-    for (const a of feed.getAnimations()) a.cancel();
-    const up = () => {
-      for (const done of [...leaving.values()]) done();
-      show();
-      if (!back) scrollTo({ top: 0, behavior: "instant" });
-      for (const a of feed.getAnimations()) a.cancel();
-      feed.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 1, transform: "none" }], { duration: 280, easing: "cubic-bezier(0.25, 0.8, 0.25, 1)" });
-    };
-    // Going back changes at once, so the browser can put the scroll position back.
-    if (back) return up();
-    head();
-    feed.animate({ opacity: [opacity, 0] }, { duration: 90, easing: "ease-out", fill: "forwards" }).onfinish = up;
+    // Continue from the current opacity if another tab is clicked mid-animation.
+    const opacity = tabMotion?.playState === "running" ? Number(getComputedStyle(feed).opacity) : 0.8;
+    tabMotion?.cancel();
+    for (const done of [...leaving.values()]) done();
+    for (const c of [...tiles, coffee]) for (const a of c.getAnimations()) if (a.id === "glide") a.cancel();
+    // The active tab, filters, count and tiles must always describe the same list.
+    // Never wait for an animation to finish before applying navigation state.
+    show();
+    if (!back) scrollTo({ top: 0, behavior: "instant" });
+    if (back || calm.matches || feed.hidden) return;
+    tabMotion = feed.animate([{ opacity, transform: "translateY(6px)" }, { opacity: 1, transform: "none" }], {
+      duration: 240, easing: "cubic-bezier(0.25, 0.8, 0.25, 1)",
+    });
   }
 
   /** The tab itself and the filters under it. Each filter counts what the other one leaves, so no choice ends in an empty list. */
