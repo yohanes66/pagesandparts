@@ -24,7 +24,7 @@ const tally = (of: typeof topicOf) => {
     <div class="filter" hidden={tab === "template"}>
       <div class="chips" role="group" aria-label="Type">
         <button type="button" aria-pressed="true" data-type="">All <span>{here.length}</span></button>
-        {tally(typeOf).map(([type, n]) => <button type="button" aria-pressed="false" data-type={type} hidden={!n}>{type} <span>{n}</span></button>)}
+        {tally(typeOf).sort(([a], [b]) => Number(b === "Experimental") - Number(a === "Experimental")).map(([type, n]) => <button type="button" aria-pressed="false" data-type={type} hidden={!n}>{type} <span>{n}</span></button>)}
       </div>
       <!-- For a mouse. Touch swipes the row and the keyboard scrolls it by moving focus. -->
       <button class="step" type="button" tabindex="-1" aria-hidden="true" data-step="-1"><Icon name="chevron-down" size={18} /></button>

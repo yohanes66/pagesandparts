@@ -46,6 +46,15 @@ assert.equal(component.files.length, 2);
 assert(component.files[0].content.includes("SwapCard"));
 assert(component.license_text.includes("MIT License"));
 console.log("Source:", component.files.map((f) => f.path).join(", "));
+const experimental = await tool("search_components", { type: "Experimental" });
+assert.equal(experimental.total, 4);
+assert.deepEqual(experimental.results.map((part) => part.slug).sort(), ["hoop-upload", "paper-shredder", "patch-bay", "vinyl-scrubber"]);
+for (const part of experimental.results) {
+  const source = await tool("get_component", { slug: part.slug });
+  assert.equal(source.files.length, 2);
+  assert(source.files.every((file) => file.content.length > 0));
+}
+console.log("Experimental: all four components discoverable with complete source.");
 const templates = await tool("list_templates", {});
 assert(templates.total > 0);
 const t = await tool("get_template", { slug: "scalar" });
