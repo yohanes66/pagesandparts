@@ -1,0 +1,27 @@
+.plans { width: 23em; padding: 1em; border-radius: 1.7em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.plans, .plans * { box-sizing: border-box; }
+.plans button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.plans button:focus-visible { outline: 0.15em solid #2b3bff; outline-offset: 0.12em; }
+.plans-term { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 0.3em; border-radius: 1.1em; background: #f1f1f6; }
+.plans-term::before { content: ""; position: absolute; inset: 0.3em 50% 0.3em 0.3em; border-radius: 0.85em; background: #fff; box-shadow: 0 0.15em 0.5em rgb(12 13 28 / 0.12); transition: translate var(--plans-ms) var(--plans-ease); }
+.plans-term[data-yearly]::before { translate: 100% 0; }
+.plans-term button { position: relative; height: 2.4em; border-radius: 0.85em; }
+.plans-term small { margin-left: 0.2em; padding: 0.15em 0.5em; border-radius: 9em; background: #9be8c4; font-size: 0.86em; font-weight: 600; }
+.plans-list { position: relative; margin: 0.7em 0; }
+.plans-list::before { content: ""; position: absolute; inset: 0 0 auto; height: calc(100% / 3); border: 0.14em solid #2b3bff; border-radius: 1.1em; background: #eef0ff; translate: 0 calc(var(--at) * 100%); transition: translate var(--plans-ms) var(--plans-ease); }
+.plans label { position: relative; display: flex; align-items: center; gap: 0.9em; height: 4em; padding: 0 1.1em; font-weight: 600; cursor: pointer; }
+.plans input { appearance: none; display: grid; flex: none; place-items: center; width: 1.35em; height: 1.35em; margin: 0; border: 0.13em solid #a6a8bd; border-radius: 50%; transition: border-color 0.2s; }
+.plans input::before { content: ""; width: 0.65em; height: 0.65em; border-radius: 50%; background: #2b3bff; scale: 0; transition: scale var(--plans-ms) var(--plans-ease); }
+.plans input:checked { border-color: #2b3bff; }
+.plans input:checked::before { scale: 1; }
+.plans input:focus-visible { outline: 0.15em solid #2b3bff; outline-offset: 0.2em; }
+.plans label small { display: block; color: #5a5b6e; font-size: 0.86em; font-weight: 400; }
+.plans label b { display: flex; align-items: baseline; gap: 0.15em; overflow: hidden; margin-left: auto; font-size: 1.35em; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.plans label b small { font-size: 0.62em; letter-spacing: 0; }
+.plans label b span { animation: plans-down var(--plans-ms) cubic-bezier(0.2, 0.9, 0.3, 1); }
+.plans label b span[data-up] { animation-name: plans-up; }
+.plans-go { width: 100%; height: 3.1em; border-radius: 1.1em !important; background: #0c0d1c !important; color: #fff !important; font-weight: 600 !important; }
+.plans-go span { display: inline-block; animation: plans-up var(--plans-ms) cubic-bezier(0.2, 0.9, 0.3, 1); }
+@keyframes plans-up { from { opacity: 0; translate: 0 90%; } }
+@keyframes plans-down { from { opacity: 0; translate: 0 -90%; } }
+@media (prefers-reduced-motion: reduce) { .plans *, .plans *::before { transition: none !important; animation: none !important; } }

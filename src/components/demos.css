@@ -34,3 +34,29 @@
 .demo-back { display: grid; align-content: start; gap: 1.4em; padding: 1.5em 0; }
 .demo-back::before { content: ""; height: 2.8em; background: #0c0d1c; }
 .demo-back > span { display: flex; justify-content: space-between; margin: 0 1.5em; padding: 0.55em 0.9em; border-radius: 0.5em; background: #fff; color: #0c0d1c; font-family: "Geist Mono Variable", ui-monospace, monospace; }
+
+.demo-tag { padding: 0.25em 0.7em; border-radius: 9em; font-size: 0.93em; }
+.demo-settings { position: relative; display: grid; align-content: start; overflow: hidden; width: 23em; height: 17em; padding: 0.7em; border-radius: 1.6em; background: #fff; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.demo-settings > button { display: flex; align-items: center; gap: 0.3em; justify-self: start; height: 2.4em; padding: 0 0.8em 0 0.5em; border-radius: 0.8em; color: #5a5b6e; }
+.demo-settings > button:hover { background: #f1f1f6; }
+.demo-settings > button svg { width: 1.3em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.demo-settings label { display: flex; justify-content: space-between; align-items: center; height: 2.9em; padding: 0 0.8em; cursor: pointer; }
+.demo-settings input { appearance: none; position: relative; width: 2.6em; height: 1.55em; margin: 0; border-radius: 9em; background: #a6a8bd; cursor: pointer; transition: background-color 0.25s; }
+.demo-settings input::before { content: ""; position: absolute; inset: 0.2em auto 0.2em 0.2em; width: 1.15em; border-radius: 50%; background: #fff; transition: translate 0.3s cubic-bezier(0.3, 1.6, 0.4, 1); }
+.demo-settings input:checked { background: #2b3bff; }
+.demo-settings input:checked::before { translate: 1.05em 0; }
+.demo-settings input:focus-visible { outline: 0.15em solid #2b3bff; outline-offset: 0.12em; }
+.demo-settings .save { position: absolute; left: 0; right: 0; bottom: 0.8em; }
+.demo-uploads { display: grid; align-content: start; justify-items: center; gap: 1.2em; min-height: 22em; }
+
+.demo-pair { display: flex; gap: 0.7em; }
+.demo-field { position: relative; overflow: hidden; width: 27em; height: 18em; border: 0.5em solid #fff; border-radius: 2em; background: radial-gradient(circle, #7fd9ae 0.17em, transparent 0.2em) 0 0 / 3em 3em, radial-gradient(circle, #7fd9ae 0.12em, transparent 0.15em) 1.5em 1.5em / 3em 3em, #9be8c4; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.demo-field > img { position: absolute; top: 0; left: 0; width: 4em; height: 6em; object-fit: contain; object-position: bottom; translate: 15em 4em; }
+.demo-field > img[data-walking] { animation: demo-walk 0.32s ease-in-out infinite alternate; }
+.demo-field .stick { position: absolute; bottom: 1em; left: 1em; }
+.demo-target { width: 7em; height: 7em; border-radius: 50%; transition: scale 0.3s cubic-bezier(0.3, 1.9, 0.4, 1); }
+.demo-target:active { scale: 0.9; }
+.demo-target img { width: 100%; animation: demo-hit 0.35s cubic-bezier(0.2, 1.4, 0.4, 1); }
+@keyframes demo-walk { from { transform: rotate(-4deg); } to { transform: translateY(-0.35em) rotate(4deg); } }
+@keyframes demo-hit { from { transform: scale(0.8) rotate(-9deg); } }
+@media (prefers-reduced-motion: reduce) { .demo-field > img, .demo-target img { animation: none !important; } }

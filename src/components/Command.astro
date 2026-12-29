@@ -5,7 +5,7 @@ const { text } = Astro.props;
 ---
 <div class="command">
   <code tabindex="0">{text}</code>
-  <button type="button" data-copy={text} aria-label="Copy command"><Icon name="copy" /> Copy</button>
+  <button type="button" data-copy={text} aria-label="Copy command"><Icon name="copy" /><span class="flip-word"><span>Copy</span><span aria-hidden="true">Copied</span></span></button>
 </div>
 
 <style>

@@ -14,6 +14,8 @@ import { site } from "../content";
   .coffee { display: flex; align-items: center; gap: 10px; height: 66px; padding: 0 14px 0 8px; border: 1px solid var(--hairline); border-radius: 16px; }
   .coffee:hover { background: var(--sunken); }
   .coffee > span { flex: 1; min-width: 0; }
+  .coffee :global(img) { transition: rotate 0.5s cubic-bezier(0.3, 1.8, 0.4, 1), scale 0.5s cubic-bezier(0.3, 1.8, 0.4, 1); }
+  .coffee:hover :global(img) { rotate: -14deg; scale: 1.08; }
   .meta { display: block; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .coffee :global(svg) { color: var(--muted); }
 </style>

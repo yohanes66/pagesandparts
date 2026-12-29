@@ -1,0 +1,24 @@
+.heroes { display: grid; grid-template-columns: 12.5em 1fr; width: 29em; min-width: 0; margin: 0; padding: 0.7em; border: 0; border-radius: 2em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.heroes, .heroes * { box-sizing: border-box; }
+.heroes-stage { position: relative; overflow: hidden; height: 18em; border-radius: 1.5em; background: radial-gradient(ellipse 5em 1.1em at 50% 91%, rgb(12 13 28 / 0.16) 98%, transparent), var(--hero); transition: background-color var(--hero-ms); }
+.heroes-stage img { position: absolute; bottom: 1.3em; left: 0; width: 100%; height: 15.6em; object-fit: contain; object-position: bottom; transform-origin: 50% 100%; translate: calc(var(--side) * 110%) 0; rotate: calc(var(--side) * 14deg); transition: translate var(--hero-ms) cubic-bezier(0.3, 1.15, 0.4, 1), rotate calc(var(--hero-ms) * 1.4) cubic-bezier(0.3, 1.9, 0.4, 1); }
+.heroes-info { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; padding: 0.7em 0.6em 0.3em 1.3em; }
+.heroes-name { animation: heroes-name calc(var(--hero-ms) * 0.8) cubic-bezier(0.2, 0.9, 0.3, 1); }
+.heroes-name b, .heroes-name small { display: block; }
+.heroes-name b { font-size: 1.5em; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+.heroes-name small { color: #5a5b6e; font-size: 1em; }
+.heroes dl { display: grid; gap: 0.55em; margin: 0; }
+.heroes dl > div { display: grid; grid-template-columns: 4.3em 1fr; align-items: center; }
+.heroes dd { overflow: hidden; height: 0.7em; margin: 0; border-radius: 9em; background: #e9eaf1; }
+.heroes dd i { display: block; height: 100%; border-radius: 9em; background: #0c0d1c; translate: calc(var(--share) * 100% - 100%) 0; transition: translate var(--hero-ms) var(--late) cubic-bezier(0.3, 1.25, 0.4, 1); }
+.heroes-pick { display: flex; gap: 0.6em; }
+.heroes-pick label { position: relative; overflow: hidden; width: 3.8em; height: 3.8em; border-radius: 1.1em; background: var(--own); cursor: pointer; transition: scale 0.3s cubic-bezier(0.3, 1.8, 0.4, 1), box-shadow 0.2s; }
+.heroes-pick label:hover { scale: 1.06; }
+.heroes-pick label:active { scale: 0.94; }
+.heroes-pick label:has(:checked) { box-shadow: 0 0 0 0.16em #fff, 0 0 0 0.34em #0c0d1c; }
+.heroes-pick label:has(:focus-visible) { box-shadow: 0 0 0 0.16em #fff, 0 0 0 0.36em #2b3bff; }
+.heroes-pick input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.heroes-pick img { width: 100%; height: 160%; padding: 0.25em 0.25em 0; object-fit: cover; object-position: top; }
+.heroes-sr { position: absolute; overflow: hidden; width: 1px; height: 1px; padding: 0; clip-path: inset(50%); }
+@keyframes heroes-name { from { translate: 0 0.5em; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .heroes * { animation: none !important; transition: none !important; } }

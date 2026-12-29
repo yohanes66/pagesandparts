@@ -26,12 +26,12 @@
 :root[data-theme="dark"] { color-scheme: dark; }
 
 /* Shown while a backdrop loads. The names match the first word of the files in assets/backdrops. */
-.c-lilac { background: #c9bcff; }
-.c-sun { background: #ffc53d; }
-.c-coral { background: #ff7a59; }
-.c-mint { background: #9be8c4; }
-.c-pink { background: #ffb8e0; }
-.c-sky { background: #a9d4ff; }
+.c-lilac { background: #d3c9ff; }
+.c-sun { background: #ffdc8a; }
+.c-coral { background: #ffb39c; }
+.c-mint { background: #b9edd5; }
+.c-pink { background: #ffcfe8; }
+.c-sky { background: #c3e0ff; }
 .c-ink { background: #14162b; }
 .backdrop { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 
@@ -105,6 +105,45 @@ code, pre { font: 400 13px/1.7 var(--mono); letter-spacing: -0.01em; }
 ::view-transition-new(stage) { animation: fade 0.1s ease-out; }
 ::view-transition-new(side):only-child { animation: rise 0.45s 0.06s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 ::view-transition-old(side):only-child { animation-duration: 0.14s; }
+
+/* Small answers. Icons say what just happened, or what is about to. */
+.tick { opacity: 0; }
+[data-done] [data-icon="copy"] path { opacity: 0; }
+[data-done] [data-icon="copy"] .tick { opacity: 1; }
+.flip-word { display: inline-grid; }
+.flip-word > * { grid-area: 1 / 1; }
+.flip-word > :last-child, [data-done] .flip-word > :first-child { opacity: 0; }
+[data-done] .flip-word > :last-child { opacity: 1; }
+:root[data-turning] :is(.nav, .stage, .side) { view-transition-name: none; }
+:root[data-turning]::view-transition-new(root) { animation: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* The two sheets shrink away while the tick is drawn, and back again. */
+  [data-icon="copy"] path { transform-origin: center; transition: opacity 0.15s, scale 0.3s cubic-bezier(0.3, 1.6, 0.4, 1), stroke-dashoffset 0.32s cubic-bezier(0.3, 0.9, 0.4, 1); }
+  [data-done] [data-icon="copy"] path:not(.tick) { scale: 0.5; }
+  [data-icon="copy"] .tick, #toast [data-icon="check"] { stroke-dasharray: 24; stroke-dashoffset: 24; }
+  [data-done] [data-icon="copy"] .tick { stroke-dashoffset: 0; transition-delay: 0.08s; }
+  #toast[data-on="ok"] [data-icon="check"] { animation: draw 0.35s 0.15s cubic-bezier(0.3, 0.9, 0.4, 1) forwards; }
+  .flip-word > * { transition: opacity 0.2s, translate 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+  .flip-word > :last-child { translate: 0 60%; }
+  [data-done] .flip-word > :first-child { translate: 0 -60%; }
+  [data-done] .flip-word > :last-child { translate: 0 0; }
+  [data-icon="plus"], #theme [data-icon] { transition: rotate 0.4s cubic-bezier(0.3, 1.6, 0.4, 1); }
+  @media (hover: hover) {
+    /* Leaves through the corner it points at and comes in from the other. */
+    :is(a, .tile):hover [data-icon="arrow-up-right"] { animation: leave 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+    .btn:hover [data-icon="plus"], #theme:hover [data-icon="sun"] { rotate: 90deg; }
+    #theme:hover [data-icon="moon"] { rotate: -20deg; }
+    .github:hover [data-icon] { animation: nod 0.6s ease-in-out; }
+  }
+  form:focus-within > [data-icon="search"] { animation: look 0.55s ease-in-out; }
+  /* These two take turns, so each one pops when it appears. */
+  [data-film-button] [data-icon], #theme [data-icon] { animation: pop 0.35s cubic-bezier(0.3, 1.7, 0.4, 1); }
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { from { opacity: 0; scale: 0.4; } }
+@keyframes leave { 45% { translate: 55% -55%; opacity: 0; } 46% { translate: -55% 55%; opacity: 0; } }
+@keyframes nod { 30% { rotate: -14deg; } 65% { rotate: 10deg; } }
+@keyframes look { 35% { translate: 2px -2px; rotate: 14deg; } 70% { translate: -1px 1px; rotate: -8deg; } }
 
 /* The chosen tab in a row of tabs: one pill that slides. Without anchor support the tab colours itself. */
 :where(.seg) { position: relative; }

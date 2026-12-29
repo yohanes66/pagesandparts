@@ -7,8 +7,9 @@ const backdrops = Object.entries(import.meta.glob<{ src: string }>("../assets/ba
   .map(([path, image]) => ({ name: path.split("/").pop()!.replace(".webp", ""), src: image.src }));
 
 const Icon = ({ name, size = 18 }: { name: keyof typeof icons; size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-icon={name}>
     <path d={icons[name]} />
+    {name === "copy" && <path className="tick" d={icons.check} />}
   </svg>
 );
 
@@ -71,7 +72,7 @@ export function Playground({ slug, file, backdrop, prompt, files, head, states, 
                 <button type="button" key={name} aria-pressed={name === tab} onClick={() => setTab(name)}>{name}</button>
               ))}
             </div>
-            <button type="button" className="code-copy" data-copy={tabs[tab].code}><Icon name="copy" size={16} />Copy</button>
+            <button type="button" className="code-copy" data-copy={tabs[tab].code}><Icon name="copy" size={16} /><span className="flip-word"><span>Copy</span><span aria-hidden="true">Copied</span></span></button>
           </div>
           {/* The key matters: Astro slots never re-render, so each tab needs its own element. */}
           <div className="code-view" key={tab} tabIndex={0} role="region" aria-label={tab}>{tabs[tab].view}</div>

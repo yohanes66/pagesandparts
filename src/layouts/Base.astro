@@ -81,15 +81,30 @@ const repo = `https://github.com/${site.components}`;
       <a href={requests.ask}>Request one</a>
       <a href={site.portfolio} class="by">Made by <Nico width="50" height="16" role="img" aria-label="Nico" /></a>
     </footer>
-    <p id="toast" role="status"></p>
+    <p id="toast" role="status"><Icon name="check" size={16} /><span></span></p>
 
     <script>
       const root = document.documentElement;
-      document.querySelector("#theme")!.addEventListener("click", () => {
+      const calm = matchMedia("(prefers-reduced-motion: reduce)");
+      document.querySelector("#theme")!.addEventListener("click", (e) => {
         const swap = () => { root.dataset.theme = localStorage.theme = root.dataset.theme === "dark" ? "light" : "dark"; };
-        // Fades the whole page at once instead of every element on its own.
-        if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(swap);
-        else swap();
+        if (!document.startViewTransition || calm.matches) return swap();
+        // The other theme opens as a circle out of the button.
+        const box = (e.currentTarget as Element).getBoundingClientRect();
+        const x = box.x + box.width / 2, y = box.y + box.height / 2;
+        const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+        root.dataset.turning = "";
+        const turn = document.startViewTransition(swap);
+        turn.ready.then(() => root.animate({ clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 520, easing: "cubic-bezier(0.4, 0, 0.2, 1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+        turn.finished.finally(() => { delete root.dataset.turning; });
+      });
+
+      // Reset winds back one turn, Background moves the sun on.
+      const spins = { replay: "-360deg", sun: "90deg" };
+      addEventListener("click", (e) => {
+        const icon = (e.target as Element).closest(".toolbar button")?.querySelector<SVGElement>("[data-icon]");
+        const to = spins[icon?.dataset.icon as keyof typeof spins];
+        if (to && !calm.matches) icon!.animate({ rotate: ["0deg", to] }, { duration: 550, easing: "cubic-bezier(0.3, 1.2, 0.4, 1)" });
       });
 
       addEventListener("keydown", (e) => {
@@ -106,10 +121,12 @@ const repo = `https://github.com/${site.components}`;
         if (!button) return;
         let ok = true;
         try { await navigator.clipboard.writeText(button.dataset.copy!); } catch { ok = false; }
-        toast.textContent = ok ? (button.dataset.copied ?? "Copied to clipboard") : "Could not copy. Select the text and copy it by hand.";
-        toast.dataset.on = "";
+        toast.querySelector("span")!.textContent = ok ? (button.dataset.copied ?? "Copied to clipboard") : "Could not copy. Select the text and copy it by hand.";
+        toast.dataset.on = ok ? "ok" : "failed";
+        button.toggleAttribute("data-done", ok);
         clearTimeout(timer);
         timer = window.setTimeout(() => { delete toast.dataset.on; }, 1800);
+        setTimeout(() => button.removeAttribute("data-done"), 1800);
       });
     </script>
   </body>
@@ -139,7 +156,9 @@ const repo = `https://github.com/${site.components}`;
   footer a:hover { color: var(--text); }
   .by { display: flex; align-items: center; gap: 8px; margin-left: auto; color: var(--text); }
 
-  #toast { position: fixed; z-index: 10; bottom: 24px; left: 50%; padding: 14px 18px; border-radius: 12px; background: #1d1f36; color: #fff; box-shadow: 0 12px 32px rgb(8 8 31 / 0.3); translate: -50% 16px; scale: 0.96; opacity: 0; pointer-events: none; transition: translate 0.4s cubic-bezier(0.3, 1.4, 0.4, 1), scale 0.4s cubic-bezier(0.3, 1.4, 0.4, 1), opacity 0.2s; }
+  #toast { display: flex; align-items: center; gap: 9px; position: fixed; z-index: 10; bottom: 24px; left: 50%; padding: 14px 18px; border-radius: 12px; background: #1d1f36; color: #fff; box-shadow: 0 12px 32px rgb(8 8 31 / 0.3); translate: -50% 16px; scale: 0.96; opacity: 0; pointer-events: none; transition: translate 0.4s cubic-bezier(0.3, 1.4, 0.4, 1), scale 0.4s cubic-bezier(0.3, 1.4, 0.4, 1), opacity 0.2s; }
+  #toast :global(svg) { display: none; color: #9be8c4; stroke-width: 2.4; }
+  #toast[data-on="ok"] :global(svg) { display: block; }
   #toast[data-on] { translate: -50% 0; scale: 1; opacity: 1; }
 
   @media (max-width: 760px) {

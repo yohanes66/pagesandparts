@@ -4,7 +4,7 @@ A gallery of landing page templates and animated interface components. Try them 
 
 ![The gallery feed](.github/preview.png)
 
-- **33 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
+- **63 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
 - **5 templates.** Complete landing pages you can preview section by section and download with one command.
 - **Made for everyone.** The components work with mouse, touch and keyboard, and calm down when someone asks for reduced motion.
 
@@ -32,15 +32,15 @@ You can also copy the two files by hand. Sizes are in `em`, so a component grows
 
 | Type | Components |
 | --- | --- |
-| Charts & numbers | [Candle chart](src/parts/candle-chart.tsx), [Allocation ring](src/parts/allocation-ring.tsx), [Growth planner](src/parts/growth-planner.tsx), [Order book](src/parts/order-book.tsx), [Rolling number](src/parts/rolling-number.tsx), [Source trace](src/parts/source-trace.tsx), [Spark line](src/parts/spark-line.tsx), [Live ranking](src/parts/ranking.tsx) |
-| Inputs | [Swap card](src/parts/swap-card.tsx), [Price alert](src/parts/price-alert.tsx), [Amount keypad](src/parts/amount-keypad.tsx), [PIN input](src/parts/pin-input.tsx), [Theme switch](src/parts/theme-switch.tsx), [Elastic slider](src/parts/elastic-slider.tsx) |
-| Cards | [Swipe deck](src/parts/swipe-deck.tsx), [Card carousel](src/parts/card-carousel.tsx), [Tilt card](src/parts/tilt-card.tsx), [Card freeze](src/parts/card-freeze.tsx) |
-| Buttons | [Slide to send](src/parts/slide-to-send.tsx), [Hold to confirm](src/parts/hold-button.tsx), [Like button](src/parts/like-button.tsx), [Copy button](src/parts/copy-button.tsx) |
-| Lists | [Receipt list](src/parts/receipt-list.tsx), [Reorder list](src/parts/reorder-list.tsx), [Accordion](src/parts/accordion.tsx) |
-| Navigation | [Dock](src/parts/dock.tsx), [Elastic tabs](src/parts/elastic-tabs.tsx) |
+| Charts & numbers | [Activity heatmap](src/parts/heat-map.tsx), [Live visitors](src/parts/live-pulse.tsx), [Comparison bars](src/parts/compare-bars.tsx), [Gauge](src/parts/gauge.tsx), [Conversion funnel](src/parts/funnel.tsx), [Rolling number](src/parts/rolling-number.tsx), [Candle chart](src/parts/candle-chart.tsx), [Allocation ring](src/parts/allocation-ring.tsx), [Source trace](src/parts/source-trace.tsx), [Order book](src/parts/order-book.tsx), [Spark line](src/parts/spark-line.tsx), [Growth planner](src/parts/growth-planner.tsx), [Live ranking](src/parts/ranking.tsx) |
+| Inputs | [Inventory](src/parts/inventory-grid.tsx), [Joystick](src/parts/joystick.tsx), [Date range picker](src/parts/date-range.tsx), [Seat stepper](src/parts/seat-stepper.tsx), [Invite by email](src/parts/invite-field.tsx), [Filter tokens](src/parts/filter-tokens.tsx), [Swap card](src/parts/swap-card.tsx), [Theme switch](src/parts/theme-switch.tsx), [Price alert](src/parts/price-alert.tsx), [Amount keypad](src/parts/amount-keypad.tsx), [Elastic slider](src/parts/elastic-slider.tsx), [PIN input](src/parts/pin-input.tsx) |
+| Cards | [Hand of cards](src/parts/card-hand.tsx), [Hero select](src/parts/hero-select.tsx), [Plan picker](src/parts/plan-picker.tsx), [Metric grid](src/parts/metric-grid.tsx), [Swipe deck](src/parts/swipe-deck.tsx), [Card carousel](src/parts/card-carousel.tsx), [Card freeze](src/parts/card-freeze.tsx), [Tilt card](src/parts/tilt-card.tsx) |
+| Lists | [Setup checklist](src/parts/setup-list.tsx), [Sortable table](src/parts/data-table.tsx), [Receipt list](src/parts/receipt-list.tsx), [Reorder list](src/parts/reorder-list.tsx), [Accordion](src/parts/accordion.tsx) |
+| Navigation | [Command menu](src/parts/command-menu.tsx), [Folding side menu](src/parts/side-nav.tsx), [Workspace switcher](src/parts/workspace-switcher.tsx), [Dock](src/parts/dock.tsx), [Elastic tabs](src/parts/elastic-tabs.tsx) |
+| Feedback | [Loot chest](src/parts/loot-chest.tsx), [Health bar](src/parts/health-bar.tsx), [Level up](src/parts/level-bar.tsx), [Combo counter](src/parts/combo-counter.tsx), [Unsaved changes bar](src/parts/save-bar.tsx), [Plan usage](src/parts/usage-meter.tsx), [Upload list](src/parts/upload-list.tsx), [Toast stack](src/parts/toast-stack.tsx), [Status pill](src/parts/status-pill.tsx) |
+| Buttons | [Prize wheel](src/parts/prize-wheel.tsx), [Ability bar](src/parts/ability-bar.tsx), [Hold to confirm](src/parts/hold-button.tsx), [Slide to send](src/parts/slide-to-send.tsx), [Like button](src/parts/like-button.tsx), [Copy button](src/parts/copy-button.tsx) |
+| Text | [Self-hiding API key](src/parts/api-key.tsx), [Streaming text](src/parts/stream-text.tsx), [Scramble text](src/parts/scramble-text.tsx) |
 | Media | [Before and after](src/parts/before-after.tsx), [Expanding gallery](src/parts/expand-gallery.tsx) |
-| Feedback | [Toast stack](src/parts/toast-stack.tsx), [Status pill](src/parts/status-pill.tsx) |
-| Text | [Streaming text](src/parts/stream-text.tsx), [Scramble text](src/parts/scramble-text.tsx) |
 
 Prices, names and balances in the demos are made up.
 
@@ -87,6 +87,6 @@ The site is built with [Astro](https://astro.build), with React only where somet
 
 [MIT](LICENSE) for the code. Use it at work, in client projects and in paid products. Your site does not need to credit anyone, just keep the licence text with the code.
 
-The photos are AI-generated and only here to show the layout. Replace them with your own.
+The photos, backdrops and game pictures are AI-generated and only here to show the layout. Replace them with your own.
 
 The Ethereum and USDC logos belong to their owners and are only here to name the tokens. The files come from [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0).

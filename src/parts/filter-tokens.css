@@ -1,0 +1,23 @@
+.tokens { display: flex; flex-wrap: wrap; gap: 0.5em; color: #0c0d1c; }
+.tokens, .tokens * { box-sizing: border-box; }
+.tokens button { height: 2.7em; padding: 0; border: 0; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.tokens button:focus-visible { outline: 0.15em solid #2b3bff; outline-offset: -0.15em; }
+.tokens svg { width: 1.15em; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.tokens-one { display: flex; overflow: hidden; border-radius: 0.9em; background: #fff; box-shadow: 0 0.3em 0.9em rgb(12 13 28 / 0.12); animation: tokens-in var(--tokens-ms) var(--tokens-ease); }
+.tokens-one button:first-child { display: flex; align-items: center; gap: 0.4em; padding: 0 0.6em 0 1em; border-radius: 0.9em 0 0 0.9em; }
+.tokens-one button:last-child { display: grid; flex: none; place-items: center; width: 2.2em; border-radius: 0 0.9em 0.9em 0; color: #5a5b6e; }
+.tokens-one button:hover { background: #f1f1f6; }
+.tokens-one small { color: #5a5b6e; font-size: 1em; }
+.tokens-one b { color: #2b3bff; font-weight: 600; animation: tokens-roll var(--tokens-ms) var(--tokens-ease); }
+.tokens-more { position: relative; }
+.tokens-add { display: flex; align-items: center; gap: 0.4em; padding: 0 1.1em 0 0.8em !important; border-radius: 0.9em; background: #0c0d1c !important; color: #fff !important; font-weight: 600 !important; }
+.tokens-add svg { transition: rotate var(--tokens-ms) var(--tokens-ease); }
+.tokens-add[aria-expanded="true"] svg { rotate: 45deg; }
+.tokens-menu { position: absolute; z-index: 1; top: calc(100% + 0.4em); left: 0; display: grid; min-width: 9em; padding: 0.35em; border-radius: 1.1em; background: #fff; box-shadow: 0 1em 2.4em rgb(12 13 28 / 0.2); opacity: 0; scale: 0.9; transform-origin: 1.5em 0; transition: opacity 0.15s, scale var(--tokens-ms) var(--tokens-ease); }
+.tokens-menu:not([inert]) { opacity: 1; scale: 1; }
+.tokens-menu button { padding: 0 0.8em; border-radius: 0.8em; text-align: left; }
+.tokens-menu button:hover { background: #f1f1f6; }
+.tokens-menu:not([inert]) button { animation: tokens-roll var(--tokens-ms) calc(var(--i) * 35ms) var(--tokens-ease) backwards; }
+@keyframes tokens-in { from { opacity: 0; scale: 0.8; } }
+@keyframes tokens-roll { from { opacity: 0; translate: 0 0.7em; } }
+@media (prefers-reduced-motion: reduce) { .tokens * { transition: none !important; animation: none !important; } }

@@ -1,0 +1,11 @@
+.gauge { width: 19em; padding: 1.4em 1.6em 1.3em; border-radius: 1.8em; background: #0c0d1c; color: #fff; text-align: center; box-shadow: 0 1.4em 2.8em rgb(12 13 28 / 0.28); box-sizing: border-box; }
+.gauge svg { display: block; width: 100%; overflow: visible; }
+.gauge line { stroke: #363955; stroke-width: 3; stroke-linecap: round; transform-origin: 100px 100px; transition: stroke 0.2s; }
+.gauge line[data-on] { stroke: #9be8c4; }
+.gauge line[data-on][data-zone="mid"] { stroke: #ffc53d; }
+.gauge line[data-on][data-zone="high"] { stroke: #ff7a59; }
+.gauge-needle { fill: #fff; transform-origin: 100px 100px; transition: rotate var(--gauge-ms) var(--gauge-ease); }
+.gauge-needle circle { stroke: #0c0d1c; stroke-width: 4; }
+.gauge p { margin: -1.4em 0 0; color: #b3b5cc; }
+.gauge b { display: block; color: #fff; font-size: 2em; font-weight: 600; line-height: 1.25; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .gauge line, .gauge-needle { transition: none; } }

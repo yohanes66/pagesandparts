@@ -1,0 +1,27 @@
+.table { color-scheme: light; position: relative; overflow: hidden; width: 29em; border-radius: 1.5em; background: #fff; color: #0c0d1c; box-shadow: 0 1.2em 2.6em rgb(12 13 28 / 0.16); }
+.table, .table * { box-sizing: border-box; }
+.table table { width: 100%; border-collapse: collapse; }
+.table th { padding: 0; border-bottom: 1px solid #e4e5ee; background: #f7f7fb; color: #5a5b6e; font-weight: 500; text-align: left; }
+.table td { height: 3.1em; padding: 0 0.9em; white-space: nowrap; }
+.table :is(th, td):first-child { width: 2.9em; padding: 0 0 0 1.2em; }
+.table [data-end] { text-align: right; font-variant-numeric: tabular-nums; }
+.table tbody tr { position: relative; background: #fff; transition: background-color 0.2s; }
+.table tbody tr:hover { background: #f7f7fb; }
+.table tbody tr[data-on] { background: #eef0ff; }
+.table button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.table button:focus-visible, .table input:focus-visible { outline: 0.15em solid #2b3bff; outline-offset: -0.1em; }
+.table th button { display: inline-flex; align-items: center; gap: 0.3em; height: 2.9em; padding: 0 0.9em; }
+.table th[data-end] button { flex-direction: row-reverse; }
+.table th svg { width: 1em; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity 0.2s, rotate 0.35s cubic-bezier(0.3, 1.5, 0.4, 1); }
+.table th svg[data-down] { rotate: 180deg; }
+.table th button:hover svg { opacity: 0.5; }
+.table th[aria-sort] { color: #0c0d1c; }
+.table th[aria-sort] svg { opacity: 1; }
+.table input { display: block; width: 1.15em; height: 1.15em; margin: 0; accent-color: #2b3bff; cursor: pointer; }
+.table-bar { position: absolute; left: 50%; bottom: 0.9em; display: flex; align-items: center; gap: 0.4em; padding: 0.4em 0.4em 0.4em 1.1em; border-radius: 1em; background: #0c0d1c; color: #fff; white-space: nowrap; box-shadow: 0 0.8em 1.8em rgb(12 13 28 / 0.3); translate: -50% 160%; transition: translate 0.45s cubic-bezier(0.3, 1.3, 0.4, 1); }
+.table[data-chosen] .table-bar { translate: -50% 0; }
+.table-bar span { margin-right: 0.6em; font-variant-numeric: tabular-nums; }
+.table-bar button { height: 2.3em; padding: 0 0.9em; border-radius: 0.7em; background: #23263f; font-weight: 600; }
+.table-bar button:hover { background: #363955; }
+.table-bar button:focus-visible { outline-color: #a9d4ff; }
+@media (prefers-reduced-motion: reduce) { .table-bar, .table th svg { transition: none; } }

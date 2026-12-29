@@ -1,27 +1,54 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { AbilityBar } from "../parts/ability-bar";
 import { Accordion } from "../parts/accordion";
 import { AllocationRing } from "../parts/allocation-ring";
 import { AmountKeypad } from "../parts/amount-keypad";
+import { ApiKey } from "../parts/api-key";
 import { BeforeAfter } from "../parts/before-after";
 import { CandleChart, type Candle } from "../parts/candle-chart";
 import { CardCarousel } from "../parts/card-carousel";
 import { CardFreeze } from "../parts/card-freeze";
+import { CardHand } from "../parts/card-hand";
+import { ComboCounter } from "../parts/combo-counter";
+import { CommandMenu } from "../parts/command-menu";
+import { CompareBars } from "../parts/compare-bars";
 import { CopyButton } from "../parts/copy-button";
+import { DataTable } from "../parts/data-table";
+import { DateRange } from "../parts/date-range";
 import { Dock } from "../parts/dock";
 import { ElasticSlider } from "../parts/elastic-slider";
 import { ElasticTabs } from "../parts/elastic-tabs";
 import { ExpandGallery } from "../parts/expand-gallery";
+import { FilterTokens } from "../parts/filter-tokens";
+import { Funnel } from "../parts/funnel";
+import { Gauge } from "../parts/gauge";
 import { GrowthPlanner } from "../parts/growth-planner";
+import { HealthBar } from "../parts/health-bar";
+import { HeatMap } from "../parts/heat-map";
+import { HeroSelect } from "../parts/hero-select";
 import { HoldButton } from "../parts/hold-button";
+import { InventoryGrid } from "../parts/inventory-grid";
+import { InviteField } from "../parts/invite-field";
+import { Joystick } from "../parts/joystick";
+import { LevelBar } from "../parts/level-bar";
 import { LikeButton } from "../parts/like-button";
+import { LivePulse } from "../parts/live-pulse";
+import { LootChest } from "../parts/loot-chest";
+import { MetricGrid } from "../parts/metric-grid";
 import { OrderBook } from "../parts/order-book";
 import { PinInput } from "../parts/pin-input";
+import { PlanPicker } from "../parts/plan-picker";
 import { PriceAlert } from "../parts/price-alert";
+import { PrizeWheel } from "../parts/prize-wheel";
 import { Ranking } from "../parts/ranking";
 import { ReceiptList } from "../parts/receipt-list";
 import { ReorderList } from "../parts/reorder-list";
 import { RollingNumber } from "../parts/rolling-number";
+import { SaveBar } from "../parts/save-bar";
 import { ScrambleText } from "../parts/scramble-text";
+import { SeatStepper } from "../parts/seat-stepper";
+import { SetupList } from "../parts/setup-list";
+import { SideNav } from "../parts/side-nav";
 import { SlideToSend } from "../parts/slide-to-send";
 import { SourceTrace } from "../parts/source-trace";
 import { SparkLine } from "../parts/spark-line";
@@ -32,6 +59,9 @@ import { SwipeDeck } from "../parts/swipe-deck";
 import { ThemeSwitch } from "../parts/theme-switch";
 import { TiltCard } from "../parts/tilt-card";
 import { ToastStack } from "../parts/toast-stack";
+import { UploadList } from "../parts/upload-list";
+import { UsageMeter } from "../parts/usage-meter";
+import { WorkspaceSwitcher } from "../parts/workspace-switcher";
 import type { Hands } from "./Demo";
 import lobbyAfter from "../assets/lobby-after.webp";
 import lobbyBefore from "../assets/lobby-before.webp";
@@ -42,6 +72,8 @@ import cardSurface from "../assets/textures/card-cobalt-a.webp";
 
 const photos = import.meta.glob<{ src: string }>("../assets/photos/*.webp", { eager: true, import: "default" });
 const photo = (name: string) => photos[`../assets/photos/${name}.webp`].src;
+const sprites = import.meta.glob<{ src: string }>("../assets/game/*.webp", { eager: true, import: "default" });
+const art = (name: string) => sprites[`../assets/game/${name}.webp`].src;
 
 export type Control = { label: string; min: number; max: number; step: number; value: number; unit: string };
 type Values = Record<string, number>;
@@ -174,6 +206,150 @@ const spent = [
   { id: "train", title: "City rail", note: "Yesterday", amount: -12.8, color: "#a9d4ff", icon: icon("M7 3h10a2 2 0 012 2v9a3 3 0 01-3 3H8a3 3 0 01-3-3V5a2 2 0 012-2zM5 10h14M8 21l2-4M16 21l-2-4M9 13.5h.01M15 13.5h.01"), lines: [["Two tickets", "$11.00"], ["Seats", "$1.80"], ["Total", "$12.80"]] },
 ] as Parameters<typeof ReceiptList>[0]["items"];
 const prices = [402, 409, 405, 418, 414, 426, 421, 415, 424, 432, 428, 437, 431, 425, 434, 430];
+
+/* Dashboards. All numbers are made up. */
+const count = (v: number) => v.toLocaleString("en-US");
+const years = [7, 23].map((seed) => { const roll = dice(seed); return Array.from({ length: 18 * 7 }, (_, i) => (roll() < (i % 7 > 4 ? 0.6 : 0.14) ? 0 : Math.ceil(roll() ** 1.6 * (6 + i / 10)))); });
+const dayName = (i: number) => new Date(Date.UTC(2026, 7, 24 + i)).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", timeZone: "UTC" });
+const months = [["Jul", 42, 31], ["Aug", 38, 40], ["Sep", 55, 37], ["Oct", 61, 44], ["Nov", 72, 58], ["Dec", 66, 49]].map(([name, now, before]) => ({ name, now: +now * 1000, before: +before * 1000 }) as Parameters<typeof CompareBars>[0]["bars"][number]);
+const visits = [[8200, 4920, 2310, 1180], [8200, 6350, 4140, 1960], [8200, 3900, 1420, 610]].map((row) => ["Visited", "Signed up", "Activated", "Paid"].map((name, i) => ({ name, value: row[i] })));
+const beatAt = (id: number) => ({ id, value: Math.round(34 + 16 * Math.sin(id / 3) + 14 * Math.sin(id * 1.7)) });
+function Live(props: { count: number; duration: number }) {
+  const [last, setLast] = useState(40);
+  useEffect(() => { const timer = setInterval(() => setLast((n) => n + 1), props.duration); return () => clearInterval(timer); }, [props.duration]);
+  return <LivePulse label="On the site now" beats={Array.from({ length: 42 }, (_, i) => beatAt(last - 41 + i))} {...props} />;
+}
+const metrics = [
+  { label: "Revenue", value: "$48.2k", change: 12, points: [20, 24, 22, 30, 28, 36, 34, 44] },
+  { label: "New users", value: "1,294", change: 8, points: [12, 18, 16, 15, 22, 21, 27, 30] },
+  { label: "Churn", value: "2.1%", change: -4, points: [30, 28, 29, 24, 25, 20, 18, 17] },
+  { label: "Sessions", value: "86.4k", change: 21, points: [10, 12, 18, 17, 25, 24, 33, 41] },
+];
+const customers = [["Oma Studio", "Active", 2400], ["Kaia Hotels", "Trial", 0], ["Lune Atelier", "Active", 860], ["Hara Denim", "Paused", 320], ["Sela Care", "Active", 1750]].map(([name, state, spend]) => ({ id: String(name), name, state, spend }));
+const moods: Record<string, string> = { Active: "#c9f2de", Trial: "#dfe2ff", Paused: "#ffe9b3" };
+const pages = [
+  ["Overview", "M4 5h6v7H4zM14 5h6v4h-6zM14 13h6v6h-6zM4 16h6v3H4z"],
+  ["Customers", "M14 8a4 4 0 11-8 0 4 4 0 018 0zM3 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16.5 4.5a4 4 0 010 7M21 20c0-2.5-1-4-2.5-5"],
+  ["Inbox", "M4 13l2.5-8h11L20 13v6H4zM4 13h4.5l1.5 2.5h4l1.5-2.5H20", 4],
+  ["Reports", "M5 20V10M12 20V4M19 20v-7"],
+  ["Settings", "M4 8h9M17 8h3M4 16h3M11 16h9M15 6v4M9 14v4"],
+].map(([label, d, n]) => ({ label: String(label), icon: icon(String(d)), count: n as number | undefined }));
+
+/* SaaS */
+const plans = [{ name: "Starter", note: "For one person", month: 0, year: 0 }, { name: "Team", note: "Up to 10 seats", month: 24, year: 18 }, { name: "Business", note: "Roles and audit log", month: 60, year: 45 }];
+const setup = [
+  { id: "team", title: "Name your workspace", text: "People see it in every invite.", action: "Use Oma Studio" },
+  { id: "invite", title: "Invite two teammates", text: "It is more useful with company.", action: "Send the invites" },
+  { id: "data", title: "Connect your data", text: "Pick a source. You can add more later.", action: "Connect" },
+];
+const commands = [["Create a project", "M5 12h14M12 5v14", "C"], ["Invite a teammate", "M14 8a4 4 0 11-8 0 4 4 0 018 0zM3 20c0-3.5 3-5.5 7-5.5 2 0 3.7.5 5 1.5M18 14v6M15 17h6", "I"], ["Open billing", "M3 7h18v11H3zM3 11h18M7 15h3", "B"], ["Switch to dark mode", "M19 14.5A7.5 7.5 0 019.5 5a7.5 7.5 0 109.5 9.5z", "D"], ["Copy the page link", "M10 14a4 4 0 005.7 0l3-3A4 4 0 0013 5.3l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1", "L"]].map(([label, d, keys]) => ({ label, icon: icon(d), keys }));
+const storage = [[18, 9, 5], [31, 17, 8], [46, 24, 11], [58, 34, 16]].map((row) => [["Images", "#2b3bff"], ["Videos", "#ff7a59"], ["Backups", "#9be8c4"]].map(([name, color], i) => ({ name, color, value: row[i] })));
+const spaces = [{ id: "oma", name: "Oma Studio", note: "Business, 12 people", color: "#ffc53d" }, { id: "kaia", name: "Kaia Hotels", note: "Team, 6 people", color: "#9be8c4" }, { id: "lune", name: "Lune Atelier", note: "Starter, just you", color: "#ffb8e0" }];
+function Settings(props: { shake: number; stay: number }) {
+  const saved = { mail: true, weekly: false, sound: true };
+  const [was, setWas] = useState(saved);
+  const [now, setNow] = useState(saved);
+  const [nudge, setNudge] = useState(0);
+  const keys = Object.keys(saved) as (keyof typeof saved)[];
+  const changes = keys.filter((k) => was[k] !== now[k]).length;
+  return (
+    <div className="demo-settings">
+      <button type="button" onClick={() => changes && setNudge(nudge + 1)}>{icon("M14.5 6l-6 6 6 6")}Back</button>
+      {([["mail", "Email me about replies"], ["weekly", "Weekly summary"], ["sound", "Play sounds"]] as const).map(([key, label]) => <label key={key}>{label}<input type="checkbox" role="switch" checked={now[key]} onChange={() => setNow({ ...now, [key]: !now[key] })} /></label>)}
+      <SaveBar changes={changes} nudge={nudge} onReset={() => setNow(was)} onSave={() => new Promise<void>((done) => setTimeout(() => { setWas(now); done(); }, 900))} {...props} />
+    </div>
+  );
+}
+const papers = [["Brand book.pdf", "8.2 MB", 0.05], ["Lobby at night.png", "3.4 MB", 0.09], ["Guests 2026.csv", "640 KB", 0.16]] as const;
+function Uploads(props: { glide: number; stagger: number }) {
+  const [run, setRun] = useState(0);
+  const [tick, setTick] = useState(0);
+  const [mended, setMended] = useState<number | null>(null);
+  const [gone, setGone] = useState<string[]>([]);
+  // The first round starts a little way in, so there is something to see before you press the button.
+  useEffect(() => { const timer = setInterval(() => setTick((n) => Math.min(80, n + 1)), 300); return () => clearInterval(timer); }, [run]);
+  const files = papers.map(([name, size, speed], i) => {
+    const drops = i === 1 && tick >= 7 && mended === null;
+    return { id: name, name, size, failed: drops, progress: Math.min(1, i === 1 && tick >= 7 ? 0.63 + (mended === null ? 0 : (tick - mended) * speed) : tick * speed) };
+  }).filter((f) => !gone.includes(f.id));
+  return (
+    <div className="demo-uploads">
+      <UploadList key={run} files={files} onRetry={() => setMended(tick)} onRemove={(id) => setGone([...gone, id])} {...props} />
+      <button type="button" className="demo-btn" onClick={() => { setRun(run + 1); setTick(0); setMended(null); setGone([]); }}>Upload again</button>
+    </div>
+  );
+}
+
+/* Games */
+const rare = { common: "#c3e0ff", rare: "#9be8c4", epic: "#c9bcff", legend: "#ffc53d" };
+const loot = [["Tidebreaker", "Legendary", "sword", rare.legend], ["Night bottle", "Rare", "potion", rare.rare], ["Heart of Oma", "Epic", "gem", rare.epic]].map(([name, rarity, image, color]) => ({ name, rarity, image: art(image), color }));
+const bag = [
+  ["sword", "Tidebreaker", "42 damage", rare.legend], ["potion", "Night bottle", "Heals 35", rare.rare, 3], ["shield", "Round oak", "18 armour", rare.common],
+  ["key", "Cellar key", "Opens one door", rare.common], ["boots", "Quiet boots", "+12 speed", rare.rare], ["gem", "Heart of Oma", "Sells for 900", rare.epic], ["scroll", "Old map", "Half of it", rare.common, 2],
+].map(([id, name, note, color, count]) => ({ id, name, note, color, count, image: art(String(id)) }) as Parameters<typeof InventoryGrid>[0]["items"][number]);
+const abilities = [
+  ["Fireball", "1", "#ff9b7d", 2600, "M12 3c.6 3.4 5.5 5.3 5.5 10.3a5.5 5.5 0 01-11 0c0-2.1 1-3.4 2.1-4.5.3 1.5 1 2.3 1.9 2.6C10.2 8.5 10.7 5.5 12 3z"],
+  ["Frost", "2", "#a9d4ff", 4200, "M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5"],
+  ["Mend", "3", "#9be8c4", 6000, "M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"],
+  ["Gale", "4", "#c9bcff", 3400, "M3 9h11.5a2.8 2.8 0 10-2.7-3.5M3 13h15.5a2.8 2.8 0 11-2.7 3.5M3 17h7.5a2 2 0 11-1.9 2.6"],
+].map(([name, hotkey, color, cooldown, d]) => ({ name: String(name), hotkey: String(hotkey), color: String(color), cooldown: +cooldown, icon: icon(String(d)) }));
+const deck = [["sword", "Quick cut", 1, "Deal 6 damage", rare.legend], ["shield", "Hold firm", 1, "Block the next 8", rare.common], ["potion", "Deep breath", 2, "Heal 5 and draw", rare.rare], ["scroll", "Read ahead", 0, "See three cards", rare.common], ["gem", "Last resort", 3, "Deal 20, lose 5", rare.epic]].map(([image, name, cost, text, color]) => ({ id: String(image), name: String(name), cost: +cost, text: String(text), color: String(color), image: art(String(image)) }));
+const party = [
+  { name: "Bram", role: "Knight, stands in front", image: art("hero-knight"), color: "#ffdc8a", stats: { Power: 72, Armour: 94, Speed: 34, Magic: 18 } },
+  { name: "Wren", role: "Ranger, never seen", image: art("hero-ranger"), color: "#b9edd5", stats: { Power: 58, Armour: 40, Speed: 96, Magic: 36 } },
+  { name: "Odile", role: "Mage, reads a lot", image: art("hero-mage"), color: "#d3c9ff", stats: { Power: 44, Armour: 26, Speed: 52, Magic: 98 } },
+];
+const wins = [["Potion", "potion", "#ffcfe8"], ["Shield", "shield", "#c3e0ff"], ["Gem", "gem", "#ffdc8a"], ["Boots", "boots", "#b9edd5"], ["Key", "key", "#d3c9ff"], ["Bow", "bow", "#ffb39c"]].map(([name, image, color]) => ({ name, image: art(image), color }));
+function Fight(props: { trail: number; shake: number }) {
+  const [value, setValue] = useState(100);
+  const [turn, setTurn] = useState(0);
+  const hit = () => { setValue(Math.max(0, value - [18, 31, 12, 24][turn % 4])); setTurn(turn + 1); };
+  return (
+    <div className="demo-col">
+      <HealthBar name="Bram" value={value} image={art("hero-knight")} {...props} />
+      <div className="demo-pair"><button type="button" className="demo-btn" onClick={hit}>Take a hit</button><button type="button" className="demo-btn" onClick={() => setValue(Math.min(100, value + 35))}>Drink a potion</button></div>
+    </div>
+  );
+}
+/** A small meadow, so the stick has someone to move. */
+function Meadow(props: { reach: number; springBack: number }) {
+  const hero = useRef<HTMLImageElement>(null);
+  const push = useRef({ x: 0, y: 0 });
+  const [walking, setWalking] = useState(false);
+  useEffect(() => {
+    if (!walking) return;
+    const el = hero.current!, field = el.parentElement!;
+    const em = parseFloat(getComputedStyle(field).fontSize);
+    let last = performance.now(), frame = 0;
+    const step = (now: number) => {
+      const far = ((now - last) / 1000) * 9;
+      last = now;
+      const clamp = (v: number, max: number) => Math.max(0, Math.min(max, v));
+      const x = clamp(+(el.dataset.x ?? 15) + push.current.x * far, field.clientWidth / em - 4.5), y = clamp(+(el.dataset.y ?? 4) + push.current.y * far, field.clientHeight / em - 6.5);
+      Object.assign(el.dataset, { x, y });
+      el.style.translate = `${x}em ${y}em`;
+      if (Math.abs(push.current.x) > 0.1) el.style.scale = `${Math.sign(push.current.x)} 1`;
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [walking]);
+  return (
+    <div className="demo-field">
+      <img ref={hero} src={art("hero-ranger")} alt="" data-walking={walking || undefined} />
+      <Joystick label="Move Wren" onMove={(x, y) => { push.current = { x, y }; setWalking(Boolean(x || y)); }} {...props} />
+    </div>
+  );
+}
+function Practice(props: { time: number; kick: number }) {
+  const [hits, setHits] = useState(0);
+  return (
+    <div className="demo-col">
+      <ComboCounter hits={hits} {...props} />
+      <button type="button" className="demo-target" aria-label="Hit the shield" onClick={() => setHits(hits + 1)}><img key={hits} src={art("shield")} alt="" /></button>
+    </div>
+  );
+}
 
 /** To make a part tunable, list its number props in `controls`. The sliders and the copied code both come from that. */
 export const demos: Record<string, Demo> = {
@@ -384,5 +560,185 @@ export const demos: Record<string, Demo> = {
     controls: { rate: control("Yearly return", 0, 12, 0.5, 6, "%"), years: control("Years", 3, 30, 1, 12, ""), stagger: control("Stagger", 0, 100, 5, 25, "ms") },
     auto: async (h) => { await h.slide("input", 800, 1300); await h.wait(700); for (const i of [11, 7, 3]) await h.hover(`.grow-bars > span:nth-child(${i})`, [[0.5, 0.8], [0.6, 0.8]], 350, true); h.leave(".grow-bars > span:nth-child(3)"); await h.slide("input", 125, 1100); await h.wait(700); await h.slide("input", 400, 700); await h.wait(900); },
     render: (v) => <GrowthPlanner format={usd} {...v} />,
+  },
+  "activity-heatmap": {
+    tag: "HeatMap", fixed: ['label="Contributions, 18 weeks"', "days={days}", "name={dayName}"], size: [28, 18.5],
+    controls: { bump: control("Bump", 0, 1, 0.05, 0.45, "x"), stagger: control("Stagger", 0, 80, 2, 22, "ms") },
+    auto: async (h) => { await h.hover(".heat-days", [[0.1, 0.3], [0.45, 0.75], [0.7, 0.2], [0.92, 0.6]], 3200); await h.wait(400); await h.click(".demo-btn"); await h.wait(1500); },
+    render: (v) => <Next list={years} label="Another person">{(days) => <HeatMap label="Contributions, 18 weeks" days={days} name={dayName} {...v} />}</Next>,
+  },
+  "compare-bars": {
+    tag: "CompareBars", fixed: ['label="Revenue"', "bars={months}", "format={usd}"], size: [26, 21], easing: [0.3, 1.25, 0.4, 1],
+    controls: { duration: control("Duration", 100, 1600, 20, 520, "ms"), stagger: control("Stagger", 0, 150, 5, 35, "ms") },
+    auto: async (h) => { await h.click(".versus-head button"); await h.wait(1300); for (const i of [2, 4, 5]) await h.hover(`.versus li:nth-child(${i}) button`, [[0.5, 0.5], [0.6, 0.5]], 700, true); h.leave(".versus ul"); await h.wait(300); await h.click(".versus-head button"); await h.wait(1300); },
+    render: (v) => <CompareBars label="Revenue" bars={months} format={usd} {...v} />,
+  },
+  gauge: {
+    tag: "Gauge", fixed: ['label="Server load"', "value={load}", "format={percent}"], size: [21, 24], easing: [0.3, 1.5, 0.45, 1],
+    controls: { ticks: control("Marks", 11, 81, 10, 41, ""), duration: control("Swing", 200, 2400, 50, 900, "ms"), swing: control("Overshoot", 1, 2.5, 0.1, 1.5, "") },
+    auto: async (h) => { await h.click(".demo-btn"); await h.wait(1900); },
+    render: (v) => <Next list={[38, 72, 94, 16]} label="Check again">{(load) => <Gauge label="Server load" value={load} format={(n) => `${n}%`} {...v} />}</Next>,
+  },
+  funnel: {
+    tag: "Funnel", fixed: ['label="Visit to paid"', "steps={steps}", "format={count}"], size: [28, 23], easing: [0.3, 1.1, 0.35, 1],
+    controls: { duration: control("Duration", 100, 2000, 50, 700, "ms"), curve: control("Curve", 0, 1, 0.05, 0.6, "") },
+    auto: async (h) => { for (const i of [2, 3, 4]) await h.hover(`.funnel li:nth-child(${i}) button`, [[0.5, 0.4], [0.6, 0.4]], 900, true); h.leave(".funnel ol"); await h.click(".demo-btn"); await h.wait(1500); },
+    render: (v) => <Next list={visits} label="Next month">{(steps) => <Funnel label="Visit to paid" steps={steps} format={count} {...v} />}</Next>,
+  },
+  "live-pulse": {
+    tag: "LivePulse", fixed: ['label="On the site now"', "beats={beats}"], size: [27, 16.5],
+    controls: { count: control("In view", 10, 40, 1, 24, ""), duration: control("Pace", 300, 2500, 50, 1000, "ms") },
+    render: (v) => <Live count={v.count} duration={v.duration} />,
+  },
+  "metric-grid": {
+    tag: "MetricGrid", fixed: ["items={metrics}"], size: [29, 21], easing: [0.3, 1.15, 0.35, 1],
+    controls: { grow: control("Grow", 1, 2, 0.1, 1.8, "x"), duration: control("Duration", 100, 1600, 20, 520, "ms") },
+    auto: async (h) => { for (const i of [1, 4, 2, 2]) { await h.click(`.metrics button:nth-child(${i})`); await h.wait(1500); } },
+    render: (v) => <MetricGrid items={metrics} {...v} />,
+  },
+  "date-range": {
+    tag: "DateRange", fixed: ["month={new Date()}", "onChange={setRange}"], size: [23, 26], easing: [0.2, 0.9, 0.3, 1],
+    controls: { duration: control("Follow", 0, 1000, 20, 260, "ms"), round: control("Round", 0, 1.2, 0.1, 1.2, "em") },
+    auto: async (h) => { await h.drag(".dates-days button:nth-of-type(8)", 8.2, 2.4, 1100); await h.wait(1200); await h.drag(".dates-days button:nth-of-type(19)", 2.8, 2.4, 900); await h.wait(1300); await h.click(".dates-head button:last-child"); await h.wait(1300); await h.click(".dates-head button:first-child"); await h.wait(700); },
+    render: (v) => <DateRange month={new Date(Date.UTC(2027, 1, 1))} {...v} />,
+  },
+  "data-table": {
+    tag: "DataTable", fixed: ['label="Customers"', "columns={columns}", "rows={rows}", "actions={(ids) => <button>Email</button>}"], size: [31, 20.5], easing: [0.3, 1.1, 0.35, 1],
+    controls: { duration: control("Duration", 100, 1500, 20, 460, "ms"), stagger: control("Stagger", 0, 120, 2, 22, "ms") },
+    auto: async (h) => { await h.click(".table th:nth-child(4) button"); await h.wait(1300); await h.click(".table tbody tr:nth-child(1) input"); await h.click(".table tbody tr:nth-child(2) input"); await h.wait(1300); await h.click(".table-bar button:last-child"); await h.wait(500); await h.click(".table th:nth-child(2) button"); await h.wait(1300); },
+    render: (v) => <DataTable label="Customers" rows={customers} columns={[{ key: "name", label: "Customer" }, { key: "state", label: "Status", show: (s) => <span className="demo-tag" style={{ background: moods[s] }}>{s}</span> }, { key: "spend", label: "Spend", end: true, show: (n) => usd(+n) }]} actions={() => <button type="button">Email</button>} {...v} />,
+  },
+  "filter-tokens": {
+    tag: "FilterTokens", fixed: ["fields={fields}", "onChange={setFilters}"], size: [27, 14.5], easing: [0.3, 1.4, 0.4, 1],
+    controls: { duration: control("Duration", 100, 1200, 20, 320, "ms"), bounce: control("Bounce", 1, 3, 0.1, 1.4, "") },
+    auto: async (h) => { await h.click(".tokens-add"); await h.wait(700); await h.click(".tokens-menu button:nth-child(1)"); await h.wait(700); await h.click(".tokens-one:nth-child(1) button:first-child"); await h.wait(700); await h.click(".tokens-add"); await h.wait(600); await h.click(".tokens-menu button:nth-child(1)"); await h.wait(1000); await h.click(".tokens-one:nth-child(1) button:last-child"); await h.wait(1000); h.restart(); await h.wait(500); },
+    render: (v) => <div style={{ width: "26em", height: "13em" }}><FilterTokens fields={{ Status: ["Active", "Trial", "Paused"], Plan: ["Team", "Business", "Starter"], Country: ["Indonesia", "Japan", "Kenya"] }} value={{ Status: "Active" }} {...v} /></div>,
+  },
+  "side-nav": {
+    tag: "SideNav", fixed: ['label="Main"', "items={pages}", "onSelect={open}"], size: [18, 21.5], easing: [0.3, 1.15, 0.35, 1],
+    controls: { duration: control("Duration", 100, 1200, 20, 380, "ms"), wide: control("Width", 12, 18, 0.5, 15, "em") },
+    auto: async (h) => { await h.click(".side-nav li:nth-child(3) button"); await h.wait(800); await h.click(".side-nav-fold"); await h.wait(1000); await h.click(".side-nav li:nth-child(4) button"); await h.wait(800); await h.click(".side-nav-fold"); await h.wait(900); await h.click(".side-nav li:nth-child(1) button"); await h.wait(900); },
+    render: (v) => <SideNav label="Demo" items={pages} {...v} />,
+  },
+  "plan-picker": {
+    tag: "PlanPicker", fixed: ["plans={plans}", "onChoose={checkout}"], size: [25, 25], easing: [0.3, 1.25, 0.4, 1],
+    controls: { duration: control("Duration", 100, 1200, 20, 420, "ms"), bounce: control("Bounce", 1, 2.5, 0.05, 1.25, "") },
+    auto: async (h) => { await h.click(".plans-term button:last-child"); await h.wait(1300); await h.click(".plans label:nth-child(3) input"); await h.wait(1100); await h.click(".plans-term button:first-child"); await h.wait(1200); await h.click(".plans label:nth-child(2) input"); await h.wait(1000); },
+    render: (v) => <PlanPicker plans={plans} {...v} />,
+  },
+  "setup-list": {
+    tag: "SetupList", fixed: ['title="Get started"', "steps={steps}", "onDone={save}"], size: [25, 24], easing: [0.3, 1.05, 0.35, 1],
+    controls: { duration: control("Duration", 100, 1200, 20, 420, "ms"), pause: control("Pause", 0, 1500, 50, 350, "ms") },
+    auto: async (h) => { for (const i of [1, 2, 3]) { await h.click(`.setup li:nth-child(${i}) > div button`); await h.wait(1500); } await h.wait(900); h.restart(); await h.wait(700); },
+    render: (v) => <div style={{ height: "22em" }}><SetupList title="Get started" steps={setup} {...v} /></div>,
+  },
+  "command-menu": {
+    tag: "CommandMenu", fixed: ["items={commands}", "onRun={run}"], size: [27, 21.5], easing: [0.2, 1.1, 0.3, 1],
+    controls: { rows: control("Rows", 2, 5, 1, 5, ""), duration: control("Duration", 0, 800, 20, 220, "ms") },
+    auto: async (h) => { for (const i of [2, 4, 3]) await h.hover(`.palette li:nth-child(${i})`, [[0.4, 0.5], [0.45, 0.5]], 450, true); await h.type(".palette input", "in"); await h.wait(1400); await h.type(".palette input", "", true); await h.wait(900); },
+    render: (v) => <div style={{ height: "19.5em" }}><CommandMenu items={commands} {...v} /></div>,
+  },
+  "seat-stepper": {
+    tag: "SeatStepper", fixed: ["price={12}", "onChange={setSeats}"], size: [23, 18], easing: [0.3, 1.8, 0.4, 1],
+    controls: { faces: control("Faces", 2, 6, 1, 6, ""), bounce: control("Bounce", 1, 3, 0.1, 1.8, "") },
+    auto: async (h) => { for (let i = 0; i < 5; i++) { await h.click(".seats-step button:last-child"); await h.wait(180); } await h.wait(900); for (let i = 0; i < 5; i++) { await h.click(".seats-step button:first-child"); await h.wait(120); } await h.wait(900); },
+    render: (v) => <SeatStepper price={12} {...v} />,
+  },
+  "invite-field": {
+    tag: "InviteField", fixed: ["onInvite={send}"], size: [26, 15], easing: [0.3, 1.6, 0.4, 1],
+    controls: { duration: control("Duration", 100, 1200, 20, 380, "ms"), shake: control("Shake", 0, 1.5, 0.05, 0.5, "em") },
+    auto: async (h) => { for (const text of ["maya@", "maya@oma.co", "maya@oma.co "]) { await h.type(".invite input", text, true); await h.wait(300); } await h.type(".invite input", "bimo@oma.co ", true); await h.wait(700); await h.type(".invite input", "laras ", true); await h.wait(1300); await h.type(".invite input", "laras@oma.co ", true); await h.wait(800); await h.click(".invite-send"); await h.wait(2200); },
+    render: (v) => <InviteField {...v} />,
+  },
+  "api-key": {
+    tag: "ApiKey", fixed: ['name="Live key"', "value={key}"], size: [29, 9.5], easing: [0.3, 1.2, 0.4, 1],
+    controls: { stagger: control("Stagger", 0, 80, 2, 18, "ms"), stay: control("Readable for", 1000, 15000, 500, 5000, "ms") },
+    auto: async (h) => { await h.click(".key-head button:nth-child(2)"); await h.wait(1500); await h.click(".key-head button:nth-child(3)"); await h.wait(5200); },
+    // Not a real key. The self-playing version leaves your clipboard alone.
+    render: (v, auto) => <ApiKey name="Live key" value="demo_live_4fQ9xT2mLr7VbK1s" open={10} copy={auto ? () => {} : undefined} {...v} />,
+  },
+  "usage-meter": {
+    tag: "UsageMeter", fixed: ['label="Storage"', "parts={parts}", "limit={100}", "format={gb}"], size: [26, 24], easing: [0.3, 1.1, 0.35, 1],
+    controls: { warn: control("Warn at", 40, 100, 5, 80, "%"), duration: control("Fill", 100, 2000, 50, 700, "ms") },
+    auto: async (h) => { await h.click(".demo-btn"); await h.wait(1900); },
+    render: (v) => <div style={{ display: "grid", alignContent: "center", height: "22em" }}><Next list={storage} label="Next month">{(row) => <UsageMeter label="Storage" parts={row} limit={100} format={(n) => `${n} GB`} {...v}><button type="button">Upgrade</button></UsageMeter>}</Next></div>,
+  },
+  "save-bar": {
+    tag: "SaveBar", fixed: ["changes={changes}", "nudge={triedToLeave}", "onSave={save}", "onReset={reset}"], size: [25, 19.5], easing: [0.3, 1.3, 0.4, 1],
+    controls: { shake: control("Shake", 0, 2, 0.1, 0.7, "em"), stay: control("Stay", 400, 4000, 100, 1400, "ms") },
+    auto: async (h) => { await h.click(".demo-settings label:nth-of-type(2) input"); await h.wait(900); await h.click(".demo-settings label:nth-of-type(3) input"); await h.wait(800); await h.click(".demo-settings > button"); await h.wait(1200); await h.click(".save-actions button:last-child"); await h.wait(3600); },
+    render: (v) => <Settings shake={v.shake} stay={v.stay} />,
+  },
+  "workspace-switcher": {
+    tag: "WorkspaceSwitcher", fixed: ["items={workspaces}", "onSwitch={open}"], size: [21, 20], easing: [0.3, 1.2, 0.4, 1],
+    controls: { duration: control("Duration", 100, 1200, 20, 380, "ms"), bounce: control("Bounce", 1, 2.5, 0.1, 1.2, "") },
+    auto: async (h) => { for (const i of [2, 3, 1]) { await h.click(".spaces-now"); await h.wait(700); await h.click(`.spaces li:nth-child(${i}) button`); await h.wait(1200); } },
+    render: (v) => <div style={{ height: "17em" }}><WorkspaceSwitcher items={spaces} {...v} /></div>,
+  },
+  "upload-list": {
+    tag: "UploadList", fixed: ["files={files}", "onRetry={retry}", "onRemove={remove}"], size: [26, 24],
+    controls: { glide: control("Glide", 0, 1500, 50, 450, "ms"), stagger: control("Stagger", 0, 300, 10, 70, "ms") },
+    auto: async (h) => { await h.wait(3400); await h.click(".upload li:nth-child(2) button"); await h.wait(4200); await h.click(".demo-btn"); },
+    render: (v) => <Uploads glide={v.glide} stagger={v.stagger} />,
+  },
+  "loot-chest": {
+    tag: "LootChest", fixed: ['closed="/chest-closed.webp"', 'opened="/chest-open.webp"', "rewards={rewards}", "onOpen={give}"], size: [22, 24], easing: [0.25, 1.35, 0.4, 1],
+    controls: { tension: control("Tension", 100, 2500, 50, 900, "ms"), rise: control("Rise", 5, 12, 0.5, 10, "em") },
+    auto: async (h) => { await h.click(".loot"); await h.wait(3600); await h.click(".loot"); await h.wait(1000); },
+    render: (v) => <LootChest closed={art("chest-closed")} opened={art("chest-open")} rewards={loot} {...v} />,
+  },
+  "health-bar": {
+    tag: "HealthBar", fixed: ['name="Bram"', "value={health}", 'image="/knight.webp"'], size: [27, 15], easing: [0.5, 0, 0.2, 1],
+    controls: { trail: control("Trail waits", 0, 1500, 50, 450, "ms"), shake: control("Shake", 0, 2, 0.1, 0.7, "em") },
+    auto: async (h) => { for (let i = 0; i < 3; i++) { await h.click(".demo-btn"); await h.wait(1100); } await h.wait(600); await h.click(".demo-btn + .demo-btn"); await h.wait(1200); await h.click(".demo-btn + .demo-btn"); await h.wait(1500); },
+    render: (v) => <Fight trail={v.trail} shake={v.shake} />,
+  },
+  "ability-bar": {
+    tag: "AbilityBar", fixed: ['label="Abilities"', "items={abilities}", "onUse={cast}"], size: [25, 9.5], easing: [0.3, 1.5, 0.4, 1],
+    controls: { pace: control("Pace", 0.5, 4, 0.1, 1, "x"), pop: control("Pop", 1, 1.6, 0.05, 1.2, "x") },
+    auto: async (h) => { for (const i of [1, 4, 2]) { await h.click(`.skills button:nth-child(${i})`); await h.wait(350); } await h.click(".skills button:nth-child(4)"); await h.wait(900); await h.click(".skills button:nth-child(1)"); await h.wait(500); await h.click(".skills button:nth-child(3)"); await h.wait(3200); },
+    render: (v) => <AbilityBar label="Abilities" items={abilities} {...v} />,
+  },
+  "inventory-grid": {
+    tag: "InventoryGrid", fixed: ['label="Backpack"', "items={items}", "onChange={save}"], size: [23, 24], easing: [0.25, 1.25, 0.4, 1],
+    controls: { lift: control("Lift", 1, 1.6, 0.05, 1.25, "x"), duration: control("Settle", 0, 1200, 20, 380, "ms") },
+    auto: async (h) => { await h.drag('.bag [aria-label="Tidebreaker"]', 10, 5, 900); await h.wait(900); await h.drag('.bag [aria-label="Heart of Oma"]', -5, 5, 700); await h.wait(900); await h.drag('.bag [aria-label="Night bottle"]', 5, 0, 600); await h.wait(1000); h.restart(); await h.wait(600); },
+    render: (v) => <InventoryGrid label="Backpack" items={bag} {...v} />,
+  },
+  "level-bar": {
+    tag: "LevelBar", fixed: ["xp={xp}", "onLevel={celebrate}"], size: [26, 15], easing: [0.35, 0.7, 0.25, 1],
+    controls: { duration: control("Fill", 100, 2500, 50, 700, "ms"), pieces: control("Pieces", 0, 40, 1, 16, "") },
+    auto: async (h) => { await h.click(".demo-btn"); await h.wait(2300); },
+    render: (v) => <Next list={[380]} label="Finish a quest">{(gain, i) => <LevelBar xp={6420 + i * gain} {...v} />}</Next>,
+  },
+  joystick: {
+    tag: "Joystick", fixed: ['label="Move"', "onMove={walk}"], size: [28, 19], easing: [0.3, 2.2, 0.4, 1],
+    controls: { reach: control("Reach", 1, 3.5, 0.1, 2.4, "em"), springBack: control("Spring back", 0, 1500, 20, 420, "ms") },
+    auto: async (h) => { await h.drag(".stick", -2.2, 0.9, 1000); await h.wait(700); await h.drag(".stick", 2.4, 0.8, 1100); await h.wait(700); await h.drag(".stick", 0.3, -2.4, 900); await h.wait(900); },
+    render: (v) => <Meadow reach={v.reach} springBack={v.springBack} />,
+  },
+  "prize-wheel": {
+    tag: "PrizeWheel", fixed: ["prizes={prizes}", "draw={pickOnServer}", "onWin={give}"], size: [21, 25], easing: [0.12, 0.72, 0.08, 1],
+    controls: { turns: control("Turns", 1, 12, 1, 5, ""), duration: control("Duration", 800, 9000, 100, 4200, "ms") },
+    auto: async (h) => { await h.click(".wheel button"); await h.wait(6200); },
+    render: (v) => <PrizeWheel prizes={wins} {...v} />,
+  },
+  "card-hand": {
+    tag: "CardHand", fixed: ["cards={cards}", "onPlay={play}"], size: [31, 25], easing: [0.25, 1.2, 0.4, 1],
+    controls: { fan: control("Fan", 0, 14, 0.5, 8, "deg"), lift: control("Lift", 0, 5, 0.1, 2.6, "em") },
+    auto: async (h) => { for (const i of [2, 3, 5]) await h.hover(`.hand > button:nth-of-type(${i})`, [[0.5, 0.4], [0.55, 0.45]], 450); await h.drag(".hand > button:nth-of-type(3)", 0, -9, 700); await h.wait(900); await h.click(".hand > button:nth-of-type(1)"); await h.wait(700); await h.click(".hand > button:nth-of-type(4)"); await h.wait(1300); h.restart(); await h.wait(500); },
+    render: (v) => <CardHand cards={deck} {...v} />,
+  },
+  "hero-select": {
+    tag: "HeroSelect", fixed: ['label="Choose your hero"', "heroes={heroes}", "onSelect={setHero}"], size: [31, 21], easing: [0.3, 1.15, 0.4, 1],
+    controls: { duration: control("Duration", 100, 1500, 20, 520, "ms"), stagger: control("Stagger", 0, 250, 5, 60, "ms") },
+    auto: async (h) => { for (const i of [2, 3, 1]) { await h.click(`.heroes-pick label:nth-child(${i}) input`); await h.wait(1600); } },
+    render: (v) => <HeroSelect label="Choose your hero" heroes={party} {...v} />,
+  },
+  "combo-counter": {
+    tag: "ComboCounter", fixed: ["hits={hits}", "onEnd={addScore}"], size: [22, 18], easing: [0.2, 1.4, 0.4, 1],
+    controls: { time: control("Time to hit", 500, 4000, 100, 1400, "ms"), kick: control("Kick", 1, 2.5, 0.1, 1.5, "x") },
+    auto: async (h) => { for (let i = 0; i < 10; i++) await h.click(".demo-target"); await h.wait(2800); },
+    render: (v) => <Practice time={v.time} kick={v.kick} />,
   },
 };
