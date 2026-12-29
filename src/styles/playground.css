@@ -39,5 +39,7 @@
   .stage .part-inner, .code-view > * { animation: none; }
 }
 @media (max-width: 760px) {
+  /* This queue is taller than the small standalone parts. Give its actual names and controls room to read and tap. */
+  .stage[data-part="hoop-upload"] { height: clamp(380px, 115vw, 480px); }
   .states { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
