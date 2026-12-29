@@ -481,9 +481,9 @@ function Pal(props: { pace: number; bounce: number }) {
 /** To make a part tunable, list its number props in `controls`. The sliders and the copied code both come from that. */
 export const demos: Record<string, Demo> = {
   "hoop-upload": {
-    tag: "HoopUpload", fixed: ['file={{ name: "Court-side.png", size: "2.4 MB" }}'], size: [23, 23], easing: [.3, .1, .5, .9],
+    tag: "HoopUpload", fixed: ['file={{ name: "Court-side.png", size: "2.4 MB" }}'], size: [23, 24], easing: [.3, .1, .5, .9],
     controls: { flightDuration: control("Flight", 250, 1200, 10, 540, "ms"), duration: control("Upload", 600, 2200, 100, 1400, "ms") },
-    auto: async (h, v) => { await h.drag(".hoop-shot", 3.0, -3.5, 520); await h.wait(Math.max(v.flightDuration, v.duration) + v.flightDuration * 750 / 540 + 550); h.restart(); await h.wait(800); },
+    auto: async (h, v) => { await h.drag(".hoop-shot", 0, -3.5, 520); await h.wait(Math.max(v.flightDuration, v.duration) + v.flightDuration * 750 / 540 + 550); h.restart(); await h.wait(800); },
     render: (v) => <HoopUpload file={{ name: "Court-side.png", size: "2.4 MB" }} flightDuration={v.flightDuration} duration={v.duration} />,
   },
   "vinyl-scrubber": {
