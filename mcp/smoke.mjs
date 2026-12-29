@@ -1,7 +1,7 @@
 // Local-only smoke test against the actual Worker handler, using built static assets.
 // No Cloudflare account, network requests or AI API are involved.
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import worker from "../worker.js";
 
 const origin = "http://localhost:8787";
@@ -62,3 +62,15 @@ const film = await worker.fetch(new Request(origin + "/films/scalar.mp4", { head
 assert.equal(film.status, 206);
 assert.equal((await film.arrayBuffer()).byteLength, 20);
 console.log("All four tools, source files, origin guard, missing slug, setup page, and video range route passed.");
+
+// A browser can keep a missing hashed CSS asset in cache across deployments.
+// Every generated page must include layout CSS in the same HTML response.
+const dist = new URL("../dist/", import.meta.url);
+const pages = (await readdir(dist, { recursive: true })).filter((file) => file.endsWith(".html"));
+assert(pages.length > 80);
+for (const page of pages) {
+  const html = await readFile(new URL(page, dist), "utf8");
+  assert(!/<link\b[^>]*rel=["']stylesheet["'][^>]*>/i.test(html), `${page} depends on an external stylesheet`);
+  assert(/<style[^>]*>[\s\S]*?--page:/.test(html), `${page} is missing inline layout styles`);
+}
+console.log(`${pages.length} HTML pages have self-contained layout CSS.`);
