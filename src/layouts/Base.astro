@@ -21,8 +21,35 @@ const repo = `https://github.com/${site.components}`;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <!-- In the page itself: from a stylesheet the browser can read this too late and skip the transition. -->
     <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
-    <!-- Browsers that can prepare the page behind a link you point at, so it is there when you click. -->
-    <script is:inline type="speculationrules" set:html={JSON.stringify({ prerender: [{ where: { href_matches: "/*" }, eagerness: "moderate" }] })} />
+    <!-- If a deploy races an open tab, recover from a failed local stylesheet
+         once with freshly revalidated HTML. Normal navigation never reloads. -->
+    <script is:inline>
+      (() => {
+        const retryParam = "__pp_style_retry";
+        let recovering = false;
+        let failedStylesheet = false;
+        addEventListener("error", (event) => {
+          const link = event.target;
+          if (!(link instanceof HTMLLinkElement) || !link.relList.contains("stylesheet")) return;
+          const asset = new URL(link.href, location.href);
+          if (asset.origin !== location.origin || !asset.pathname.startsWith("/_astro/")) return;
+          failedStylesheet = true;
+          const page = new URL(location.href);
+          if (recovering || page.searchParams.has(retryParam) || navigator.onLine === false) return;
+          recovering = true;
+          page.searchParams.set(retryParam, Date.now().toString());
+          location.replace(page.href);
+        }, true);
+        addEventListener("load", () => {
+          const page = new URL(location.href);
+          if (!page.searchParams.has(retryParam) || failedStylesheet) return;
+          const styles = [...document.querySelectorAll('link[rel="stylesheet"]')];
+          if (!styles.every((link) => link.sheet)) return;
+          page.searchParams.delete(retryParam);
+          history.replaceState(history.state, "", page.href);
+        }, { once: true });
+      })();
+    </script>
     <!-- Page changes wait until the whole page is there, so the picture that slides in is never half a page. -->
     <link rel="expect" href="#end" blocking="render" />
     <script is:inline>
