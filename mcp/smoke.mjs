@@ -56,7 +56,11 @@ for (const part of experimental.results) {
 }
 console.log("Experimental: all four components discoverable with complete source.");
 const templates = await tool("list_templates", {});
-assert(templates.total > 0);
+assert(templates.total >= 6);
+const grove = await tool("get_template", { slug: "grove-hris" });
+assert.equal(grove.preview_kind, "application");
+assert.equal(grove.sections.length, 7);
+assert(grove.setup_commands[0].includes("apps/grove-hris"));
 const t = await tool("get_template", { slug: "scalar" });
 assert(t.setup_commands[0].includes("degit") && t.sections.length > 0);
 console.log("Template:", t.name, t.setup_commands[0]);
@@ -80,6 +84,9 @@ assert(pages.length > 80);
 for (const page of pages) {
   const html = await readFile(new URL(page, dist), "utf8");
   assert(!/<link\b[^>]*rel=["']stylesheet["'][^>]*>/i.test(html), `${page} depends on an external stylesheet`);
-  assert(/<style[^>]*>[\s\S]*?--page:/.test(html), `${page} is missing inline layout styles`);
+  if (page.startsWith("previews/")) {
+    assert(/<style[^>]*>[\s\S]*?--surface:/.test(html), `${page} missing app layout CSS`);
+    assert(!/<script[^>]+src=/i.test(html), `${page} requires a separate JS asset`);
+  } else assert(/<style[^>]*>[\s\S]*?--page:/.test(html), `${page} is missing inline layout styles`);
 }
 console.log(`${pages.length} HTML pages have self-contained layout CSS.`);

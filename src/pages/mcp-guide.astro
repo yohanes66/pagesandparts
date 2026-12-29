@@ -14,7 +14,7 @@ const clients = [
 const tools = [
   { icon: "search" as const, name: "search_components", description: "Find components by query, type or topic.", example: '{ "query": "crypto dashboard", "limit": 6 }' },
   { icon: "part" as const, name: "get_component", description: "Retrieve React and CSS source, setup notes and licence.", example: '{ "slug": "swap-card" }' },
-  { icon: "template" as const, name: "list_templates", description: "Browse landing pages by use case, topic or stack.", example: '{ "topic": "SaaS" }' },
+  { icon: "template" as const, name: "list_templates", description: "Browse website and app templates by use case, topic or stack.", example: '{ "topic": "SaaS" }' },
   { icon: "book-open" as const, name: "get_template", description: "Get a template’s demo, repository and installation steps.", example: '{ "slug": "scalar" }' },
 ];
 const prompts = [
@@ -22,7 +22,7 @@ const prompts = [
   { label: "Start a template", text: "Find a SaaS landing page in Pages & Parts and help me set it up for my brand." },
 ];
 ---
-<Base title="MCP" description="Connect Pages & Parts to your coding agent. Search components, get their original source, and discover landing page templates." active="mcp">
+<Base title="MCP" description="Connect Pages & Parts to your coding agent. Search components, get their original source, and discover website and app templates." active="mcp">
   <div class="guide-breadcrumb"><Crumbs page="MCP" /></div>
   <div class="mcp-guide">
     <header class="intro" aria-labelledby="mcp-title">

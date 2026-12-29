@@ -64,7 +64,7 @@ const componentSummary = (item: Component) => ({
 });
 const templateSummary = (item: Template) => ({
   slug: item.slug, name: item.name, topic: item.topic, description: item.description,
-  stack: item.stack, preview_url: publicUrl(item), live_demo_url: item.demo,
+  stack: item.stack, preview_kind: item.app ? "application" : "website", preview_url: publicUrl(item), live_demo_url: item.demo,
   install_command: command(item),
 });
 
@@ -107,6 +107,6 @@ export function getTemplate(slug: string) {
     components: (item.parts ?? []).map(([slug, where]) => ({ slug, where })),
     setup_commands: [command(item), `cd ${item.slug}`, "npm ci", "npm run dev"],
     license: "MIT (code); consult the template repository for asset-specific terms.",
-    integration: "Read the template README, replace demo branding, copy, and imagery with your own, and preserve copyright/license notices. The template is a separate project, not code copied into an existing project automatically.",
+    integration: item.app ? "Read the app README, replace the fictional workspace and demo records, and connect a secure backend before processing real employee data. This is a separate standalone app, not code automatically copied into an existing project." : "Read the template README, replace demo branding, copy, and imagery with your own, and preserve copyright/license notices. The template is a separate project, not code copied into an existing project automatically.",
   };
 }

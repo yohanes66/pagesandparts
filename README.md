@@ -1,11 +1,11 @@
 # Pages & Parts
 
-A gallery of landing page templates and animated interface components. Try them in the browser, tune them with sliders, copy the code.
+A gallery of website and app templates and animated interface components. Try them in the browser, tune them with sliders, copy the code.
 
 ![The gallery feed](.github/preview.png)
 
 - **80 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
-- **5 templates.** Complete landing pages you can preview section by section and download with one command.
+- **6 templates.** Standalone websites and a working HR dashboard, with visual previews and one-command installation.
 - **Made for everyone.** The components work with mouse, touch and keyboard, and calm down when someone asks for reduced motion.
 
 ## Use a component
@@ -49,6 +49,7 @@ Prices, names and balances in the demos are made up. Experimental previews simul
 
 | Template | For | Built with | Get it |
 | --- | --- | --- | --- |
+| [Grove HR](https://pagesandparts.yohanesnico50.workers.dev/previews/grove-hris) | Dashboard | React, Vite, TanStack Router | `npx degit yohanes66/templatevibecode/apps/grove-hris grove-hris` |
 | [Scalar](https://yohanesnickscalar.vercel.app) | SaaS | TanStack Start, React 19 | `npx degit yohanes66/templatevibecode/apps/scalar-ai scalar` |
 | [Mira](https://yohanesnickmiradating.vercel.app) | Mobile app | React 19, Vite, GSAP | `npx degit yohanes66/templatevibecode/apps/mira-dating mira` |
 | [Norte](https://yohanesnicknorte.vercel.app) | Agency | React 19, Vite | `npx degit yohanes66/templatevibecode/apps/norte-studio norte` |
@@ -74,7 +75,7 @@ claude mcp add --transport http pages-and-parts https://pagesandparts.yohanesnic
 | --- | --- |
 | `search_components` | Find components by query, type, or topic, with pagination. |
 | `get_component` | Retrieve exact React/CSS source, install command and licence by slug. |
-| `list_templates` | List or search full landing-page templates. |
+| `list_templates` | List or search full website and application templates. |
 | `get_template` | Get a template's preview, sections, repository and setup commands. |
 
 Try: “Find finance dashboard components from Pages & Parts, retrieve the source of the best matches, and integrate them into my project.”
@@ -112,7 +113,7 @@ Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocke
 
 **A component:** add `name.tsx` and `name.css` to `src/parts`, a demo to `src/components/demos.tsx` and an entry to `src/content.ts`.
 
-**A template:** add an entry to `src/content.ts`, its film to `public/films`, the section times to `src/films.json` and one picture per section to `src/assets/sections`.
+**A template:** add an entry to `src/content.ts`, its film to `public/films`, the section times to `src/films.json` and one picture per section to `src/assets/sections`. For application templates, set `app: true`, use screen route keys and screenshots, and provide a live demo. Grove HR source lives in the templatevibecode repository; after rebuilding it, regenerate the self-contained preview with `node scripts/sync-app-preview.mjs ../templatevibecode/apps/grove-hris/dist grove-hris`.
 
 ## Buy me a coffee
 

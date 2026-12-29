@@ -45,5 +45,14 @@
     "studio": [21.27, 23.63],
     "journal": [24.39, 27.21],
     "faq": [27.97, 30.33]
+  },
+  "grove-hris": {
+    "overview": [0.0, 1.6],
+    "people": [1.6, 3.2],
+    "time-off": [3.2, 4.8],
+    "attendance": [4.8, 6.4],
+    "payroll": [6.4, 8.0],
+    "documents": [8.0, 9.6],
+    "settings": [9.6, 11.2]
   }
 }
