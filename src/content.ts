@@ -2,7 +2,7 @@
 
 export const site = {
   name: "Pages & Parts",
-  description: "Free landing page templates and interface components. Try them, copy them, use them.",
+  description: "Free website and app templates and interface components. Try them, copy them, use them.",
   // Repo that holds the templates.
   templates: "yohanes66/templatevibecode",
   // Repo that will hold this site. The component install commands read registry.json from it.
@@ -37,7 +37,9 @@ export type Template = Base & {
   demo: string;
   folder: string;
   stack: string;
-  /** Each one needs assets/sections/<slug>-<section>.webp and a time in films.json. */
+  /** Applications use a live device preview by default, with screenshots of their screens. */
+  app?: boolean;
+  /** Each one needs assets/sections/<slug>-<section>.webp; websites also need a time in films.json. */
   sections: [file: string, label: string][];
   parts?: [slug: string, where: string][];
 };
@@ -59,6 +61,12 @@ const template = (t: Omit<Template, "kind" | "added">): Template => ({ kind: "te
 const component = (c: Omit<Component, "kind" | "added">): Component => ({ kind: "component", added: "2026-12-29", ...c });
 /** Feed order, newest first. */
 export const items: Item[] = [
+  template({
+    slug: "grove-hris", name: "Grove HR", topic: "Dashboard", backdrop: "mint-topo", height: 350,
+    description: "A clean, fully interactive HRIS dashboard. Manage people, time off, attendance, payroll, documents and settings with a local demo workspace.",
+    demo: `${site.url}/previews/grove-hris`, folder: "grove-hris", stack: "React 19, TypeScript, Vite, TanStack Router", app: true,
+    sections: [["overview", "Overview"], ["people", "People"], ["time-off", "Time off"], ["attendance", "Attendance"], ["payroll", "Payroll"], ["documents", "Documents"], ["settings", "Settings"]],
+  }),
   component({
     slug: "hoop-upload", name: "Hoop upload", type: "Experimental", topic: "SaaS", backdrop: "sky-clouds", height: 380, file: "hoop-upload",
     description: "Throw files through a basketball hoop. Choose multiple files, see their names and progress, then send each one through the net.",

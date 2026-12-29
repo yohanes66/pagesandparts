@@ -15,7 +15,7 @@ const slug = z.string().min(1).max(100).regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).desc
 
 function serverFor(env: Env, origin: string) {
   const server = new McpServer({ name: "pages-and-parts", title: "Pages & Parts", version: "1.0.0", websiteUrl: site.url }, {
-    instructions: "Discover free React/CSS components and landing-page templates. Search first, then get an exact slug to retrieve the public source or install command. The tools are read-only; they do not install, write files, or execute code.",
+    instructions: "Discover free React/CSS components and website and application templates. Search first, then get an exact slug to retrieve the public source or install command. The tools are read-only; they do not install, write files, or execute code.",
   });
   server.registerTool("search_components", {
     description: "Find relevant reusable React/CSS components by query, component type or topic. Returns matching previews, slugs and install commands; use get_component for exact source.",
@@ -39,7 +39,7 @@ function serverFor(env: Env, origin: string) {
   });
 
   server.registerTool("list_templates", {
-    description: "List or search full landing page templates by use case, technology or topic. Returns preview links, slugs, and download commands; use get_template for setup and sections.",
+    description: "List or search full website and application templates by use case, technology or topic. Returns preview links, slugs, and download commands; use get_template for setup and sections.",
     inputSchema: z.object({ query, topic, limit, offset }),
     annotations: readOnly,
   }, (args) => result(listTemplates(args)));
