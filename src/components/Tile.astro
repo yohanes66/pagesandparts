@@ -1,7 +1,7 @@
 ---
 import Art from "./Art.astro";
 import Icon from "./Icon.astro";
-import { command, href, type Item } from "../content";
+import { command, href, topicOf, typeOf, type Item } from "../content";
 
 interface Props { item: Item; hidden?: boolean }
 const { item, hidden } = Astro.props;
@@ -14,13 +14,14 @@ const template = item.kind === "template";
   data-kind={item.kind}
   style={`--h: ${item.height}`}
   data-name={item.name}
-  data-category={item.category}
-  data-search={`${item.name} ${item.category} ${item.kind} ${item.description}`.toLowerCase()}
+  data-type={typeOf(item)}
+  data-topic={topicOf(item)}
+  data-search={[item.name, typeOf(item), topicOf(item), item.kind, item.description].join(" ").toLowerCase()}
 >
   <div class:list={["media", `c-${item.backdrop.split("-")[0]}`]}>
     <Art item={item} />
     <div class="actions">
-      <button type="button" data-copy={copy} aria-label={`Copy the command for ${item.name}`}><Icon name="copy" /></button>
+      <button type="button" data-copy={copy} data-copied="Copied. Paste it in your terminal." title={copy} aria-label={`Copy command for ${item.name}`}><Icon name="copy" size={16} />Copy command</button>
       <span aria-hidden="true"><Icon name="arrow-up-right" /></span>
     </div>
   </div>
@@ -42,9 +43,11 @@ const template = item.kind === "template";
   .caption a::after { content: ""; position: absolute; inset: 0; border-radius: 18px; }
   .caption a:focus-visible::after { outline: 2px solid var(--focus); outline-offset: 3px; }
   .caption .meta { display: flex; align-items: center; gap: 7px; }
-  .actions { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; opacity: 0; translate: 0 -4px; transition: opacity 0.2s, translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  /* Above the link that covers the tile. Only the button takes clicks, the arrow lets them through to the link. */
+  .actions { position: absolute; z-index: 1; pointer-events: none; top: 12px; right: 12px; display: flex; gap: 6px; opacity: 0; translate: 0 -4px; transition: opacity 0.2s, translate 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .actions > * { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #fff; color: #0c0d1c; }
-  .actions button { position: relative; z-index: 1; background: #0c0d1c; color: #fff; }
+  .actions button { pointer-events: auto; grid-auto-flow: column; gap: 7px; width: auto; padding: 0 13px 0 11px; background: #0c0d1c; color: #fff; font-size: 13px; }
+  .actions button:hover { background: #2b2e47; }
   .tile:hover .actions, .tile:focus-within .actions { opacity: 1; translate: 0 0; }
   .media[data-moving] .actions { display: none; }
   @media (hover: none) { .actions { display: none; } }

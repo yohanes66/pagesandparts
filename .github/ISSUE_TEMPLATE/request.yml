@@ -1,0 +1,29 @@
+name: Request a component or template
+description: Tell me what you were looking for. The most requested gets built next.
+labels: [request]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Someone may have asked for it already. Give a 👍 to [a request in the list](https://github.com/yohanes66/pagesandparts/issues?q=is%3Aissue%20is%3Aopen%20label%3Arequest%20sort%3Areactions-%2B1-desc) instead of sending the same one again.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What do you need?
+      options:
+        - Component
+        - Template
+    validations:
+      required: true
+  - type: textarea
+    id: use
+    attributes:
+      label: What will you use it for?
+      placeholder: A date picker for a booking page. People pick a start and an end date.
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: Have you seen one you like?
+      description: Optional. A link to a site, a video or a post.

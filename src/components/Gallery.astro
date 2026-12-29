@@ -3,33 +3,42 @@ import Backdrop from "./Backdrop.astro";
 import Base from "../layouts/Base.astro";
 import Feed from "./Feed.astro";
 import Icon from "./Icon.astro";
-import { items, site } from "../content";
+import { items, requests, topicOf, typeOf } from "../content";
 import { tabs, type Tab } from "./grid";
 
 interface Props { tab: Tab }
 const { tab } = Astro.props;
 const kind = tab === "all" ? undefined : tab;
 const title = tab === "all" ? undefined : tabs[tab].label;
-// Fullest first, so whatever ends up past the edge of the row is the least used.
-const count = (c: string) => items.filter((i) => i.category === c).length;
-const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => count(b) - count(a));
+const here = items.filter((i) => !kind || i.kind === kind);
+/** Every value with how often it is on this tab, fullest first. */
+const tally = (of: typeof topicOf) => {
+  const n = (v?: string) => here.filter((i) => of(i) === v).length;
+  return [...new Set(items.map(of))].filter((v) => v !== undefined).map((v) => [v, n(v)] as const).sort((a, b) => b[1] - a[1]);
+};
 ---
 <Base title={title} active={tab}>
   <h1 class="sr-only">{title ?? "All templates and components"}</h1>
   <div class="bar">
-    <div class="filter">
-      <div class="chips" role="group" aria-label="Category">
-        <button type="button" aria-pressed="true" data-category="">All</button>
-        {categories.map((c) => {
-          const of = items.find((i) => i.category === c)!.kind;
-          return <button type="button" aria-pressed="false" data-category={c} data-kind={of} hidden={!!kind && of !== kind}>{c}</button>;
-        })}
+    <!-- The chips say what a thing is, the topic says what it is for. Templates only have a topic. -->
+    <div class="filter" hidden={tab === "template"}>
+      <div class="chips" role="group" aria-label="Type">
+        <button type="button" aria-pressed="true" data-type="">All <span>{here.length}</span></button>
+        {tally(typeOf).map(([type, n]) => <button type="button" aria-pressed="false" data-type={type} hidden={!n}>{type} <span>{n}</span></button>)}
       </div>
       <!-- For a mouse. Touch swipes the row and the keyboard scrolls it by moving focus. -->
       <button class="step" type="button" tabindex="-1" aria-hidden="true" data-step="-1"><Icon name="chevron-down" size={18} /></button>
       <button class="step" type="button" tabindex="-1" aria-hidden="true" data-step="1"><Icon name="chevron-down" size={18} /></button>
     </div>
-    <label class="sort">
+    <p class="total" id="count" role="status">{here.length} {kind ?? "item"}s</p>
+    <label class="select">
+      <select id="topic" aria-label="Topic">
+        <option value="">Any topic</option>
+        {tally(topicOf).map(([topic, n]) => <option value={topic} disabled={!n}>{topic}</option>)}
+      </select>
+      <Icon name="chevron-down" size={16} />
+    </label>
+    <label class="select sort">
       <select aria-label="Sort"><option value="">Latest</option><option value="name">A to Z</option></select>
       <Icon name="chevron-down" size={16} />
     </label>
@@ -41,9 +50,11 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
     </div>
     <h2 class="title-l"></h2>
     <p>Ask for the one you need. The most requested gets built next.</p>
-    <a class="btn" href={`https://github.com/${site.components}/issues/new`}>Request one <Icon name="plus" /></a>
+    <div class="ask">
+      <a class="btn" id="ask" href={requests.ask}>Request one <Icon name="plus" /></a>
+      <a class="btn secondary" href={requests.all}>See requests</a>
+    </div>
   </div>
-  <p class="sr-only" role="status" id="count"></p>
 </Base>
 
 <script>
@@ -56,12 +67,15 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
   const row = document.querySelector<HTMLElement>(".chips")!;
   const search = document.querySelector<HTMLInputElement>('.nav [name="q"]')!;
   const sort = document.querySelector<HTMLSelectElement>(".sort select")!;
+  const topics = document.querySelector<HTMLSelectElement>("#topic")!;
+  const ask = document.querySelector<HTMLAnchorElement>("#ask")!;
   const empty = document.querySelector<HTMLElement>(".empty")!;
   const links = [...document.querySelectorAll<HTMLAnchorElement>(".nav nav a")];
   const name = document.title.split(" · ").pop()!;
   let state = new URLSearchParams(location.search);
   const tabNow = () => (Object.keys(tabs) as Tab[]).find((t) => tabs[t].url === (location.pathname.replace(/\/$/, "") || "/")) ?? "all";
-  const inTab = (el: HTMLElement) => tabNow() === "all" || !el.dataset.kind || el.dataset.kind === tabNow();
+  const inTab = (el: HTMLElement) => tabNow() === "all" || el.dataset.kind === tabNow();
+  const has = (el: HTMLElement, key: "type" | "topic", value: string) => !value || el.dataset[key] === value;
 
   const byName = [...tiles].sort((a, b) => a.dataset.name!.localeCompare(b.dataset.name!));
   // The coffee card keeps its place after the tenth tile whatever the order is.
@@ -125,14 +139,21 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
     feed.animate({ opacity: [opacity, 0] }, { duration: 90, easing: "ease-out", fill: "forwards" }).onfinish = up;
   }
 
-  /** The tab itself and the chips under it. */
+  /** The tab itself and the filters under it. Each filter counts what the other one leaves, so no choice ends in an empty list. */
   function head() {
-    const category = state.get("category") ?? "";
+    const type = state.get("type") ?? "", topic = state.get("topic") ?? "";
     const tab = tabNow();
+    const list = tiles.filter(inTab);
     for (const c of chips) {
-      c.hidden = !inTab(c);
-      c.setAttribute("aria-pressed", String(c.dataset.category === category));
+      const n = list.filter((t) => has(t, "type", c.dataset.type!) && has(t, "topic", topic)).length;
+      c.hidden = !n && c.dataset.type !== type;
+      c.querySelector("span")!.textContent = String(n);
+      c.setAttribute("aria-pressed", String(c.dataset.type === type));
     }
+    for (const o of topics.options) o.disabled = !list.some((t) => has(t, "topic", o.value) && has(t, "type", type));
+    topics.value = topic;
+    row.parentElement!.hidden = tab === "template";
+    edges();
     for (const a of links) {
       if (a.pathname === tabs[tab].url) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
@@ -144,10 +165,10 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
   function show() {
     head();
     const q = (state.get("q") ?? "").trim();
-    const category = state.get("category") ?? "";
+    const type = state.get("type") ?? "", topic = state.get("topic") ?? "";
     let shown = 0;
     for (const t of tiles) {
-      t.hidden = !(inTab(t) && t.dataset.search!.includes(q.toLowerCase()) && (!category || t.dataset.category === category));
+      t.hidden = !(inTab(t) && t.dataset.search!.includes(q.toLowerCase()) && has(t, "type", type) && has(t, "topic", topic));
       if (!t.hidden) shown++;
     }
     feed.hidden = !shown;
@@ -158,8 +179,13 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
     // With the last row already full, the coffee card would sit on a row of its own.
     coffee.hidden = !phone.matches && shown <= few && shown % (tablet.matches ? colsM : cols) === 0;
     empty.hidden = !!shown;
-    empty.querySelector("h2")!.textContent = q ? `Nothing for “${q}”` : `No ${category.toLowerCase()} yet`;
-    document.querySelector("#count")!.textContent = q || category ? `${shown} shown` : "";
+    const where = [type, topic].filter(Boolean).join(" and ");
+    empty.querySelector("h2")!.textContent = `Nothing${q && ` for “${q}”`}${where && ` in ${where}`}`;
+    // What you looked for becomes the title of the request.
+    const form = new URL(ask.href);
+    form.searchParams.set("title", q);
+    ask.href = form.href;
+    document.querySelector("#count")!.textContent = `${shown} ${tabNow() === "all" ? "item" : tabNow()}${shown === 1 ? "" : "s"}`;
   }
   function set(key: string, value: string) {
     if (value) state.set(key, value); else state.delete(key);
@@ -184,8 +210,9 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
   for (const a of links) a.addEventListener("click", (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
     e.preventDefault();
-    if (a.pathname === location.pathname && !state.has("category")) return;
-    state.delete("category");
+    if (a.pathname === location.pathname && !state.has("type") && !state.has("topic")) return;
+    state.delete("type");
+    state.delete("topic");
     history.pushState(null, "", state.size ? `${a.pathname}?${state}` : a.pathname);
     turn();
     row.scrollTo({ left: 0 });
@@ -198,7 +225,8 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
     edges();
   });
 
-  for (const c of chips) c.addEventListener("click", () => { set("category", c.dataset.category!); reveal(c); });
+  for (const c of chips) c.addEventListener("click", () => { set("type", c.dataset.type!); reveal(c); });
+  topics.addEventListener("change", () => set("topic", topics.value));
   search.addEventListener("input", () => set("q", search.value));
   search.form!.addEventListener("submit", (e) => e.preventDefault());
   sort.addEventListener("change", () => {
@@ -212,7 +240,7 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
 </script>
 
 <style>
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px var(--gutter) 20px; }
+  .bar { position: relative; display: flex; align-items: center; gap: 8px; padding: 14px var(--gutter) 20px; }
   /* Always one row. What does not fit scrolls sideways and fades out at the edge. */
   .filter { --l: 0px; --r: 0px; position: relative; flex: 1; min-width: 0; }
   .filter[data-before] { --l: 84px; }
@@ -236,11 +264,16 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
   .step[data-step="1"] :global(svg) { rotate: -90deg; }
   [data-before] > .step[data-step="-1"], [data-after] > .step[data-step="1"] { display: grid; }
   .chips button { flex: none; height: 38px; padding: 0 16px; border-radius: 10px; background: var(--sunken); white-space: nowrap; }
+  .chips span { margin-left: 3px; font-weight: 400; opacity: 0.7; font-variant-numeric: tabular-nums; }
   .chips button:hover { background: var(--hairline); }
   .chips button[aria-pressed="true"] { background: var(--action); color: var(--action-text); }
-  .sort { position: relative; display: flex; align-items: center; align-self: start; }
-  .sort select { height: 40px; padding: 0 36px 0 16px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--page); appearance: none; cursor: pointer; }
-  .sort :global(svg) { position: absolute; right: 13px; pointer-events: none; }
+  .total { margin-right: auto; color: var(--muted); }
+  /* Next to the chips the number is already in the chosen chip. */
+  @media (min-width: 761px) { .filter:not([hidden]) + .total { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+  .select { position: relative; display: flex; align-items: center; align-self: start; }
+  .select select { height: 40px; padding: 0 36px 0 16px; border: 1px solid var(--hairline); border-radius: 12px; background: var(--page); appearance: none; cursor: pointer; }
+  .select select:hover { background: var(--sunken); }
+  .select :global(svg) { position: absolute; right: 13px; pointer-events: none; }
   .feed-wrap { padding: 0 var(--gutter); }
 
   @media (prefers-reduced-motion: reduce) { .chips { scroll-behavior: auto; } }
@@ -249,12 +282,16 @@ const categories = [...new Set(items.map((i) => i.category))].sort((a, b) => cou
   .empty:not([hidden]) > * { animation: rise 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   .empty > :nth-child(n + 2) { animation-delay: 0.06s; }
   .empty p { margin: 8px 0 20px; font-weight: 400; font-size: 16px; line-height: 1.56; color: var(--muted); }
+  .ask { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
   .cards { display: flex; align-items: center; gap: 16px; margin-bottom: 28px; }
   .cards span { position: relative; overflow: hidden; width: 150px; height: 110px; border-radius: 16px; background: var(--sunken); }
   .cards span:nth-child(2) { width: 190px; height: 138px; }
 
   @media (max-width: 760px) {
-    .bar { padding: 0 0 14px; }
+    /* The chips get a row of their own, the number and the topic share the next one. */
+    .bar { flex-wrap: wrap; padding: 0 var(--gutter) 14px 0; }
+    .filter { flex: 0 0 calc(100% + var(--gutter)); }
+    .total { padding-left: var(--gutter); }
     .sort { display: none; }
     .filter[data-before] { --l: 32px; }
     .filter[data-after] { --r: 32px; }
