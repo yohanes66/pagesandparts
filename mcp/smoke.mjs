@@ -131,5 +131,12 @@ for (const page of pages.filter((page) => !page.startsWith("previews/"))) {
   const footer = html.slice(html.indexOf("<footer"), html.indexOf("</footer>"));
   for (const path of ["/templates", "/components", "/mcp-guide", "#top"]) assert(footer.includes(`href="${path}"`), `${page} missing footer link ${path}`);
   assert(/<header\b[^>]*id="top"/.test(html), `${page} missing back-to-top target`);
+  assert(footer.includes("footer-signature") && footer.includes("Request a template or part"), `${page} missing editorial footer signature or request action`);
+  assert(html.includes('href="/favicon.svg?v=2"'), `${page} missing updated favicon URL`);
 }
 console.log("Global footer navigation and anchors verified.");
+
+// Keep the inline mark and favicon geometry identical in every future release.
+const markPaths = (svg) => [...svg.matchAll(/<path[^>]*?\bd="([^"]+)"/g)].map(match => match[1]);
+assert.deepEqual(markPaths(await readFile(new URL("../src/assets/logo.svg", import.meta.url), "utf8")), markPaths(await readFile(new URL("favicon.svg", dist), "utf8")));
+console.log("Brand mark and favicon geometry match.");
