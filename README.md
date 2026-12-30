@@ -56,9 +56,18 @@ The Photo zine uses six original generated editorial photo assets in the gallery
 
 [![Developer tools: terminal, code diff and file explorer](.github/developer-tools.webp)](https://pagesandparts.yohanesnico50.workers.dev/components?topic=Developer%20tools)
 
-The Developer tools topic includes Terminal, Code diff and File explorer. The AI Model switcher uses illustrative model names and local selection state. These demos do not execute real terminal commands, modify files or call AI services.
+The Developer tools topic includes Terminal, Code diff and File explorer.
 
-Prices, names and balances in the demos are made up. Experimental previews simulate upload, media playback, deletion and connectivity locally; no file transfer, music playback, document destruction or external connection is performed. Use the exported props and callbacks to integrate your own application.
+<details>
+<summary>Preview the model switcher</summary>
+
+[![Model switcher interface preview](.github/model-switcher.webp)](https://pagesandparts.yohanesnico50.workers.dev/components/model-switcher/)
+
+</details>
+
+The AI Model switcher uses published OpenAI and Claude model names and a two-column, provider-grouped comparison panel with local selection and model-add callbacks. The demo provider logos are separate third-party marks, not part of the MIT component code license. Model names reflect the [ChatGPT model documentation](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt) and [Claude model documentation](https://platform.claude.com/docs/en/models/overview), checked December 2026. See [OpenAI brand guidelines](https://openai.com/brand/) and [Anthropic trademark guidelines](https://www.anthropic.com/legal). Pages & Parts is independent and not affiliated with either provider. These demos do not execute real terminal commands, modify files or call AI services.
+
+Demo prices, fictional records and balances are illustrative. Published provider model names are identified separately above. Experimental previews simulate upload, media playback, deletion and connectivity locally; no file transfer, music playback, document destruction or external connection is performed. Use the exported props and callbacks to integrate your own application.
 
 ## Use a template
 

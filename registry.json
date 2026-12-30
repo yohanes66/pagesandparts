@@ -97,7 +97,7 @@
       "name": "model-switcher",
       "type": "registry:item",
       "title": "Model switcher",
-      "description": "Switch between AI models with a compact selector, distinct model identities and clear capability descriptions.",
+      "description": "Compare and switch between OpenAI and Claude models with a tactile current-model tray and a two-column provider-grouped picker with an Add another model action.",
       "files": [
         {
           "path": "src/parts/model-switcher.tsx",

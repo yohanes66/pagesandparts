@@ -68,6 +68,9 @@ for (const slug of ["dev-terminal","code-diff","file-explorer","model-switcher"]
   assert(source.files.every(file => file.content.length > 0));
   assert.equal(source.topic, slug==="model-switcher" ? "AI" : "Developer tools");
 }
+const modelPicker = await tool("get_component", {slug:"model-switcher"});
+assert(modelPicker.prompt.includes("GPT-6.3 Astra") && modelPicker.prompt.includes("Claude Opus 5.6"));
+assert(modelPicker.files[0].content.includes("closeOnSelect") && modelPicker.files[0].content.includes("onAddModel") && modelPicker.files[1].content.includes("grid-template-columns:repeat(2"));
 console.log("Developer and AI component source verified.");
 const templates = await tool("list_templates", {});
 assert(templates.total >= 7);

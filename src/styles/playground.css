@@ -52,6 +52,6 @@
   .stage[data-part="code-diff"] { height: clamp(365px, 105vw, 450px); }
   .stage[data-part="code-diff"] .part { font-size: min(calc(90cqw / var(--w)), calc(82cqh / var(--h)), 26px); }
   .stage[data-part="file-explorer"] { height: clamp(400px, 112vw, 485px); }
-  .stage[data-part="model-switcher"] { height: clamp(385px, 108vw, 465px); }
+  .stage[data-part="model-switcher"] { height: clamp(440px, 127vw, 525px); }
   .states { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
