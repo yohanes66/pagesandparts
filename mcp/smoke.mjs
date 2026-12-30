@@ -108,6 +108,21 @@ const templatePositions = galleryKinds.flatMap((kind, index) => kind === "templa
 assert.equal(templatePositions.length, templates.total);
 assert(templatePositions.every((position, index) => !index || position - templatePositions[index - 1] >= 7), "Mixed feed templates must stay spaced apart");
 console.log("Mixed feed: template spacing verified.", templatePositions);
+// Editorial first impression: landing page opens the mixed feed, priority
+// topics dominate its first screenful, and unusual components are dispersed.
+const tiles = [...galleryHtml.matchAll(/<li\b[^>]*data-kind="(?:template|component)"[^>]*>/g)].map(([tag]) => Object.fromEntries([...tag.matchAll(/data-(kind|name|type|topic)="([^"]*)"/g)].map(([, key, value]) => [key, value])));
+assert.equal(tiles.length, templates.total + (await tool("search_components", {})).total);
+assert.equal(new Set(tiles.map(t => t.name)).size, tiles.length);
+assert.equal(tiles[0].name, "Scalar", "The first gallery card must be a landing page");
+assert(tiles.slice(0, 24).filter(t => t.kind === "component").every(t => ["Game", "AI", "Dashboard"].includes(t.topic)), "Opening cards must be Game, AI or Dashboard");
+const experiments = tiles.flatMap((t, index) => t.type === "Experimental" ? [index] : []);
+assert.equal(experiments.length, 7);
+assert(experiments[0] >= 24 && experiments.every((position, i) => !i || position - experiments[i - 1] >= 6), "Experimental cards must stay out of the opening and spread through the feed");
+console.log("Editorial gallery order verified.", experiments);
+const loader = await tool("get_component", { slug: "hourglass-loader" });
+assert(loader.files[0].content.includes("auto = true") && !loader.files[0].content.includes("hg-action"), "Hourglass must autoplay without CTA");
+assert(loader.input.startsWith("None."), "MCP must describe the automatic loader");
+
 
 // All gallery film, poster and app iframe URLs carry the actual file content hash.
 for (const slug of ["tunas", "grove-hris"]) {
@@ -133,11 +148,12 @@ for (const page of pages.filter((page) => !page.startsWith("previews/"))) {
   assert(/<header\b[^>]*id="top"/.test(html), `${page} missing global header target`);
   assert(!footer.includes('href="#top"'), `${page} redundant footer back-to-top link`);
   assert(footer.includes("footer-signature") && footer.includes("Request a template or part"), `${page} missing editorial footer signature or request action`);
-  assert(html.includes('href="/favicon.svg?v=3"'), `${page} missing updated favicon URL`);
+  assert(html.includes('href="/favicon.svg?v=4"'), `${page} missing updated favicon URL`);
 }
 console.log("Global footer navigation and anchors verified.");
 
 // Keep the inline mark and favicon geometry identical in every future release.
 const markPaths = (svg) => [...svg.matchAll(/<path[^>]*?\bd="([^"]+)"/g)].map(match => match[1]);
 assert.deepEqual(markPaths(await readFile(new URL("../src/assets/logo.svg", import.meta.url), "utf8")), markPaths(await readFile(new URL("favicon.svg", dist), "utf8")));
-console.log("Brand mark and favicon geometry match.");
+console.log("Script monogram and favicon geometry match.");
+assert(galleryHtml.includes('aria-label="Pages &amp; Parts"') && !galleryHtml.includes('signature-mark'), "Header and footer use the full wordmark without a second mark");

@@ -61,7 +61,7 @@ export type Item = Template | Component;
 
 const template = (t: Omit<Template, "kind" | "added">): Template => ({ kind: "template", added: "2026-12-29", ...t });
 const component = (c: Omit<Component, "kind" | "added">): Component => ({ kind: "component", added: "2026-12-29", ...c });
-/** Curated mixed feed: keep new templates near the top but separate them with components. Template-only order remains newest first. */
+/** Catalog order, independent of the editorial gallery order below. */
 export const items: Item[] = [
   template({
     slug: "tunas", name: "Tunas", topic: "Education", backdrop: "sun-weave", height: 360,
@@ -72,10 +72,10 @@ export const items: Item[] = [
   }),
   component({
     slug: "hourglass-loader", name: "Hourglass loader", type: "Experimental", topic: "SaaS", backdrop: "sky-steps", height: 360, file: "hourglass-loader",
-    description: "A real-looking hourglass turns waiting into a tactile loading indicator. Watch the grains fall, then turn it over.",
-    motion: "Visible grains fall individually through the glass neck and form a rough, textured mound below; the whole hourglass turns over for another cycle.",
-    input: "Start or pause the timer, and turn over the hourglass to run it again.",
-    prompt: "Build a genuinely dimensional hourglass loader in React with plain CSS and inline SVG. Use a recognizable transparent hourglass with curved bulbs, a narrow waist, realistic glass reflections, caps with depth and a visible seated glass flange centred on the lower wooden cap, dense granular sand with irregular matte pile edges and tiny asynchronously shimmering mineral flecks. Animate individual falling grains rather than a continuous liquid stroke. Show the top sand level decreasing and a pile accumulating below in sync with progress. Rotate the whole object smoothly through 180 degrees and retain its accumulated angle between cycles; continuously settle the inverted sand pile under gravity before pouring again. Communicate percentage and completion through clear typography and a status region. Offer start/pause and flip/reset controls, expose a numeric duration, optional controlled progress from 0 to 1, and a completion callback, cancel animation on unmount, and respect reduced motion. Use em-based sizing and no external assets or libraries.",
+    description: "A realistic hourglass loader that pours, turns itself over, and repeats.",
+    motion: "Visible grains fall individually through the glass neck and form a rough, textured mound below; the hourglass automatically turns over and repeats.",
+    input: "None. The loader pours and turns automatically.",
+    prompt: "Build a genuinely dimensional hourglass loader in React with plain CSS and inline SVG. Use a recognizable transparent hourglass with curved bulbs, a narrow waist, realistic glass reflections, caps with depth and a visible seated glass flange centred on the lower wooden cap, dense granular sand with irregular matte pile edges and tiny asynchronously shimmering mineral flecks. Animate individual falling grains rather than a continuous liquid stroke. Show the top sand level decreasing and a pile accumulating below in sync with progress. Rotate the whole object smoothly through 180 degrees and retain its accumulated angle between cycles; continuously settle the inverted sand pile under gravity before pouring again. Start immediately and loop automatically without buttons or a simulated cursor. Use a minimal Loading status; display a percentage only for determinate progress. Expose a numeric duration, optional controlled progress from 0 to 1, an opt-out of repetition and a completion callback. Pause offscreen, cancel animation on unmount, and use a static display for indefinite loading under reduced motion. Use em-based sizing and no external assets or libraries.",
   }),
   component({
     slug: "hoop-upload", name: "Hoop upload", type: "Experimental", topic: "SaaS", backdrop: "sky-clouds", height: 380, file: "hoop-upload",
@@ -693,6 +693,35 @@ export const items: Item[] = [
     prompt: "Build a React text scramble. When the text changes, every letter shuffles through random glyphs and settles from left to right over a set time. Use a monospace font so nothing jumps, and keep the real text available to screen readers.",
   }),
 ];
+
+/** Stable, intentionally mixed editorial order for browsing (not a per-load shuffle).
+ *  Lead with landing pages, Game, AI and Dashboard; let Experimental appear
+ *  farther down at varied intervals. The source catalog/MCP order stays intact.
+ *  New entries still appear at the end until they receive an editorial slot. */
+const galleryOrder = [
+  "scalar", "bot-companion", "hero-select", "activity-heatmap", "loot-chest",
+  "voice-orb", "metric-grid", "card-hand", "thinking-steps", "live-pulse",
+  "inventory-grid", "cited-answer", "norte", "agent-timeline", "health-bar",
+  "compare-bars", "image-reveal", "ability-bar", "date-range", "dot-buddy",
+  "data-table", "prize-wheel", "approval-card", "gauge", "grove-hris",
+  "edit-review", "receipt-list", "hourglass-loader", "filter-tokens", "command-menu",
+  "scramble-text", "source-trace", "price-alert", "reorder-list", "copy-button",
+  "hoop-upload", "expand-gallery", "mira", "funnel", "word-odds",
+  "dock", "context-meter", "level-bar", "upload-list", "order-book",
+  "combo-counter", "coin-flip", "card-carousel", "candle-chart", "sorrel",
+  "plan-picker", "chat-launcher", "prompt-box", "elastic-slider", "before-after",
+  "save-bar", "paper-shredder", "api-key", "allocation-ring", "rolling-number",
+  "amount-keypad", "elastic-tabs", "tunas", "workspace-switcher", "hold-to-confirm",
+  "like-button", "vinyl-scrubber", "usage-meter", "swipe-deck", "stream-text",
+  "tilt-card", "swap-card", "invite-field", "setup-list", "card-freeze",
+  "maren", "accordion", "ranking", "slide-to-send", "pin-input",
+  "joystick", "patch-bay", "spark-line", "side-nav", "growth-planner",
+  "theme-switch", "toast-stack", "seat-stepper", "toilet-delete", "status-pill",
+];
+const galleryRank = new Map(galleryOrder.map((slug, index) => [slug, index]));
+export const galleryItems = [...items].sort((a, b) =>
+  (galleryRank.get(a.slug) ?? galleryOrder.length) - (galleryRank.get(b.slug) ?? galleryOrder.length)
+);
 
 export const templates = items.filter((i) => i.kind === "template");
 export const components = items.filter((i) => i.kind === "component");

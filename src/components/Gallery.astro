@@ -3,7 +3,7 @@ import Backdrop from "./Backdrop.astro";
 import Base from "../layouts/Base.astro";
 import Feed from "./Feed.astro";
 import Icon from "./Icon.astro";
-import { items, requests, topicOf, typeOf } from "../content";
+import { items, galleryItems, requests, topicOf, typeOf } from "../content";
 import { tabs, type Tab } from "./grid";
 
 interface Props { tab: Tab }
@@ -24,7 +24,7 @@ const tally = (of: typeof topicOf) => {
     <div class="filter" hidden={tab === "template"}>
       <div class="chips" role="group" aria-label="Type">
         <button type="button" aria-pressed="true" data-type="">All <span>{here.length}</span></button>
-        {tally(typeOf).sort(([a], [b]) => Number(b === "Experimental") - Number(a === "Experimental")).map(([type, n]) => <button type="button" aria-pressed="false" data-type={type} hidden={!n}>{type} <span>{n}</span></button>)}
+        {tally(typeOf).map(([type, n]) => <button type="button" aria-pressed="false" data-type={type} hidden={!n}>{type} <span>{n}</span></button>)}
       </div>
       <!-- For a mouse. Touch swipes the row and the keyboard scrolls it by moving focus. -->
       <button class="step" type="button" tabindex="-1" aria-hidden="true" data-step="-1"><Icon name="chevron-down" size={18} /></button>
@@ -39,11 +39,11 @@ const tally = (of: typeof topicOf) => {
       <Icon name="chevron-down" size={16} />
     </label>
     <label class="select sort">
-      <select aria-label="Sort"><option value="">Latest</option><option value="name">A to Z</option></select>
+      <select aria-label="Sort"><option value="">Featured</option><option value="name">A to Z</option></select>
       <Icon name="chevron-down" size={16} />
     </label>
   </div>
-  <div class="feed-wrap"><Feed items={items} kind={kind} coffee /></div>
+  <div class="feed-wrap"><Feed items={galleryItems} kind={kind} coffee /></div>
   <div class="empty" hidden>
     <div class="cards" aria-hidden="true">
       {(["sky-clouds", "pink-petals", "sun-rays"] as const).map((name) => <span><Backdrop {name} sizes="190px" /></span>)}
