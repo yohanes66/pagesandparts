@@ -52,7 +52,7 @@ You can also copy the two files by hand. Sizes are in `em`, so a component grows
 
 </details>
 
-The Photo zine uses six original generated editorial photo assets in the gallery demo. Pass your own image URLs, titles and captions to the reusable component.
+The Photo zine uses six original generated editorial photo assets in the gallery demo. Pass your own image URLs, titles and captions to the reusable component. Hold a paper corner and pull vertically or diagonally to twist the continuous double-sided mesh; the sheet returns on partial release or turns when pulled across the spine. The source includes a CSS fallback and reduced-motion navigation.
 
 Prices, names and balances in the demos are made up. Experimental previews simulate upload, media playback, deletion and connectivity locally; no file transfer, music playback, document destruction or external connection is performed. Use the exported props and callbacks to integrate your own application.
 

@@ -42,3 +42,12 @@
 .zine-counter strong { font:600 .83em/1.2 ui-monospace,monospace; letter-spacing:.08em; }
 .zine-counter span { font-size:.68em; opacity:.74; }
 @media(prefers-reduced-motion:reduce) { .zine-controls button { transition:none; } }
+
+/* The mesh is larger than the bound spread to allow lifted corners to project
+   outside its edges. The page itself, not the whole browser, captures touch. */
+.zine-book { touch-action:none; }
+.zine-mesh { position:absolute; width:130%; height:180%; left:-15%; top:-40%; z-index:3; pointer-events:none; transform:translateZ(.13em); }
+.zine-texture { position:absolute; width:100%; height:100%; inset:0; display:block; pointer-events:none; }
+.zine-controls { position:relative; }
+
+.zine-cast-shadow { background:radial-gradient(ellipse at var(--shadow-x,50%) var(--shadow-y,50%),#2722188c 0%,#30281b43 28%,transparent 65%); }
