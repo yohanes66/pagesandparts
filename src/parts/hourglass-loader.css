@@ -97,6 +97,10 @@
 .hg-action:not([aria-disabled]):active { transform: translateY(.08em) scale(.98); }
 .hg-action:focus-visible { outline: .15em solid #2b3bff; outline-offset: .15em; }
 .hg-action[aria-disabled] { cursor: wait; opacity: .7; }
+/* Tiny light-catching mineral flecks; no large glint or moving liquid sheen. */
+.hg-loader[data-state="running"] .hg-grain-glint { animation: hg-grain-glint 2.4s ease-in-out infinite; }
+@keyframes hg-grain-glint { 0%, 58%, 100% { opacity: .32; } 70% { opacity: .97; } 80% { opacity: .49; } }
 @media (prefers-reduced-motion: reduce) {
+  .hg-grain-glint { animation: none !important; }
   .hg-turn, .hg-shadow, .hg-action { animation: none !important; transition: none !important; }
 }

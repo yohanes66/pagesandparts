@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { memo, useEffect, useId, useRef, useState } from "react";
 import "./hourglass-loader.css";
 
 export type HourglassLoaderProps = {
@@ -18,6 +18,27 @@ type Phase = "ready" | "running" | "paused" | "done" | "turning" | "settling";
 const clamp = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));
 const glass = "M43 28C29 44 29 63 39 82C48 101 69 108 82 118C86 121 87 123 87 126S86 131 82 134C69 144 48 151 39 170C29 189 29 208 43 224H137C151 208 151 189 141 170C132 151 111 144 98 134C94 131 93 129 93 126S94 121 98 118C111 108 132 101 141 82C151 63 151 44 137 28Z";
 const chamber = "M45 31C33 46 34 64 43 81C52 98 71 108 84 120C88 124 88 128 84 132C71 144 52 154 43 171C34 188 33 206 45 221H135C147 206 146 188 137 171C128 154 109 144 96 132C92 128 92 124 96 120C109 108 128 98 137 81C146 64 147 46 135 31Z";
+
+// Seeded, dense irregular mineral grains; no random hydration mismatch or bitmap asset.
+const grainTone = ["#8c592c", "#b27b3f", "#efd097", "#fff0bc", "#d6a666", "#e8b979"];
+const noise = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+const grainTile = Array.from({ length: 225 }, (_, i) => {
+  const col = i % 15, row = Math.floor(i / 15);
+  return {
+    x: (col + .22 + noise(i * 5 + 1) * .62) * 1.8,
+    y: (row + .2 + noise(i * 5 + 2) * .66) * 1.8,
+    rx: .37 + noise(i * 5 + 3) * .51,
+    ry: .29 + noise(i * 5 + 4) * .48,
+    tone: grainTone[Math.floor(noise(i * 5 + 5) * grainTone.length)],
+    angle: Math.round(noise(i + 900) * 160),
+  };
+});
+const SandPattern = memo(function SandPattern({ id }: { id: string }) {
+  return <pattern id={id} width="27" height="27" patternUnits="userSpaceOnUse">
+    {grainTile.map((g, i) => <ellipse key={i} cx={g.x} cy={g.y} rx={g.rx} ry={g.ry} fill={g.tone} opacity={.66 + noise(i + 2400) * .3} transform={`rotate(${g.angle} ${g.x} ${g.y})`}/>)}
+    {grainTile.filter((_, i) => i % 19 === 0).map((g, i) => <circle className="hg-grain-glint" key={i} cx={g.x + .13} cy={g.y - .13} r=".49" fill="#fff9d8" opacity=".65" style={{ animationDelay: `-${(i * .29) % 2.4}s` }}/>)}
+  </pattern>;
+});
 
 export function HourglassLoader({
   duration = 6500,
@@ -133,15 +154,31 @@ export function HourglassLoader({
   const surface = !controlled && phase === "settling" ? 76 + (restingSurface - 76) * settle : restingSurface;
   const restingDip = Math.min(8, (124 - surface) * 0.45) * (flowing ? 1 : 0.64);
   const dip = !controlled && phase === "settling" ? 22 + (restingDip - 22) * settle : restingDip;
-  const upper = `M20 ${surface} C57 ${surface - 2},73 ${surface},83 ${surface + dip * 0.68}Q90 ${surface + dip * 1.4} 97 ${surface + dip * 0.68}C107 ${surface},123 ${surface - 2},160 ${surface}V126H20Z`;
+  // A dry pile has a slightly rough boundary and a shallow funnel, not a glossy meniscus.
+  const upperPoints = Array.from({ length: 48 }, (_, i) => {
+    const x = 20 + i * (140 / 47);
+    const depression = Math.max(0, 1 - Math.abs(x - 90) / 23) * dip * 1.18;
+    const y = Math.min(126, surface + depression + (noise(i + 501) - .5) * 2.1);
+    return `${x.toFixed(2)} ${y.toFixed(2)}`;
+  });
+  const upper = `M${upperPoints.join("L")}V126H20Z`;
 
   // The grains form a widening angle-of-repose mound, then the whole sand bed rises.
   const spread = Math.min(77, 83 * Math.sqrt(p));
-  const bed = 223 - Math.max(0, p - 0.18) * 57;
+  // The visible inner floor sits at the top of the lower ferrule, not behind it.
+  // Align the pile’s toe to this plane from its very first grains.
+  const floor = 216;
+  const bed = floor - Math.max(0, p - 0.16) * 51;
   const apex = bed - (6 + 16 * Math.min(1, p / 0.25)) * Math.min(1, Math.sqrt(p) * 4);
-  const lower = `M${90 - spread} 226V${bed}C${90 - spread * 0.65} ${bed - 2},${90 - spread * 0.2} ${apex + 4},90 ${apex}C${90 + spread * 0.2} ${apex + 4},${90 + spread * 0.65} ${bed - 2},${90 + spread} ${bed}V226Z`;
+  const lowerPoints = Array.from({ length: 51 }, (_, i) => {
+    const t = i / 50, x = 90 - spread + 2 * spread * t;
+    const slope = Math.abs(t - .5) * 2;
+    const y = Math.min(floor, apex + (bed - apex) * slope + (noise(i + 801) - .5) * 2.1 * Math.min(1, p * 15));
+    return `${x.toFixed(2)} ${y.toFixed(2)}`;
+  });
+  const lower = `M${90 - spread} 226L${lowerPoints.join("L")}V226Z`;
   const url = (name: string) => `url(#${id}-${name})`;
-  const grains = [0.05, 0.14, 0.29, 0.43, 0.57, 0.72, 0.85, 0.95];
+  const grains = Array.from({ length: 32 }, (_, i) => i / 32);
   const caption = phase === "ready" ? "Start" : phase === "running" ? "Pause" : phase === "paused" ? "Resume" : phase === "done" ? "Turn over" : "Turning…";
   return (
     <div ref={root} className="hg-loader" data-state={controlled ? (p === 1 ? "done" : "running") : phase} data-controlled={controlled || undefined}>
@@ -166,10 +203,10 @@ export function HourglassLoader({
               <stop offset="1" stopColor="#8aa3ac" stopOpacity=".78"/>
             </linearGradient>
             <linearGradient id={`${id}-sand`} x1="0" x2=".86" y1="0" y2="1" gradientUnits="objectBoundingBox">
-              <stop stopColor="#ffdf9d"/>
-              <stop offset=".32" stopColor="#e8b66b"/>
-              <stop offset=".77" stopColor="#cf944f"/>
-              <stop offset="1" stopColor="#b8783e"/>
+              <stop stopColor="#e4bb7c"/>
+              <stop offset=".32" stopColor="#dca769"/>
+              <stop offset=".77" stopColor="#c89453"/>
+              <stop offset="1" stopColor="#bc8045"/>
             </linearGradient>
             <linearGradient id={`${id}-wood`} x1="18" y1="0" x2="162" y2="0" gradientUnits="userSpaceOnUse">
               <stop stopColor="#35251d"/>
@@ -193,13 +230,7 @@ export function HourglassLoader({
               <stop offset=".72" stopColor="#765241"/>
               <stop offset="1" stopColor="#624233"/>
             </linearGradient>
-            <pattern id={`${id}-texture`} width="12" height="10" patternUnits="userSpaceOnUse">
-              <circle cx="1.6" cy="1.4" r=".42" fill="#9d6537" opacity=".65"/>
-              <circle cx="7.1" cy="5.6" r=".38" fill="#fff0bf" opacity=".95"/>
-              <circle cx="10.4" cy="2.8" r=".28" fill="#84512f" opacity=".72"/>
-              <circle cx="3.7" cy="8.3" r=".31" fill="#fff0bb" opacity=".88"/>
-              <circle cx="9.4" cy="9" r=".31" fill="#ad7040" opacity=".7"/>
-            </pattern>
+            <SandPattern id={`${id}-texture`}/>
             <g id={`${id}-cap`}>
               {/* Turned walnut with a narrow brass bezel and visible rolled lip. */}
               <path d="M17 13C17 5 50 2 90 2S163 5 163 13V25C163 34 130 38 90 38S17 34 17 25Z" fill={url("wood")} stroke="#34271f" strokeWidth=".85"/>
@@ -219,31 +250,31 @@ export function HourglassLoader({
               {/* Each bowl has its own physically bounded reservoir. */}
               {p < 0.999 && <g>
                 <path d={upper} fill={url("sand")}/>
-                <path d={upper} fill={url("texture")} opacity=".64"/>
-                <path d={upper.split("V126")[0]} stroke="#ffe3ac" strokeWidth=".95" strokeOpacity=".85"/>
+                <path d={upper} fill={url("texture")}/>
               </g>}
+              {/* The glass seat and its contact shadow remain under the dry pile. */}
+              <ellipse cx="90" cy={floor-.4} rx="47" ry="3.2" fill="#69848b" fillOpacity=".12" stroke="#edf7f9" strokeOpacity=".52" strokeWidth=".75"/>
               {p > 0.0001 && <g>
+                <ellipse cx="90" cy={floor-.25} rx={Math.min(49, spread * .92)} ry={Math.min(2.6, 1 + p * 5)} fill="#80522b" opacity=".4"/>
                 <path d={lower} fill={url("sand")}/>
-                <path d={lower} fill={url("texture")} opacity=".68"/>
-                <path d={lower} stroke="#fff0bd" strokeWidth=".58" strokeOpacity=".66"/>
+                <path d={lower} fill={url("texture")}/>
               </g>}
               {flowing && p < 1 && <g opacity={Math.min(1, (1 - p) * 9)}>
-                <path d={`M90 124Q89.7 142 90 ${Math.max(130, apex + 2)}`} stroke="#dca15a" strokeWidth="1.35" strokeLinecap="round" opacity=".75"/>
-                {!reduced && grains.map((offset, i) => {
-                  const t = (p * time / 580 + offset) % 1;
-                  const cy = 126 + (Math.max(130, apex + 2) - 126) * (0.25 * t + 0.75 * t * t);
-                  const cx = 90 + Math.sin(i * 2.31 + t * 3) * (0.5 + Math.pow(t, 5) * 1.7);
-                  return <circle key={i} cx={cx} cy={cy} r={i % 3 === 0 ? ".67" : ".47"} fill={i % 2 ? "#b67b45" : "#ffe0a2"} />;
+                {/* Separate falling particles, not a continuous liquid stroke. */}
+                {grains.map((offset, i) => {
+                  const t = reduced ? offset : (p * time / 540 + offset) % 1;
+                  const cy = 126 + (Math.max(130, apex + 2) - 126) * (0.22 * t + 0.78 * t * t);
+                  const cx = 90 + (noise(i + 230) - .5) * (2.25 + Math.pow(t, 4) * 4.2) + Math.sin(i * 2.31 + t * 4) * .38;
+                  return <ellipse key={i} cx={cx} cy={cy} rx={i % 5 === 0 ? ".92" : ".58"} ry={i % 3 === 0 ? ".85" : ".52"} fill={grainTone[i % grainTone.length]} opacity={.75 + noise(i + 660) * .25}/>;
                 })}
               </g>}
-              {/* Curved liquid-like glints are on the glass, not the sand. */}
+              {/* Curved reflections belong to the glass only; the sand stays matte and granular. */}
               <path d="M47 37C37 53 41 71 48 85S69 103 83 116M47 215C37 199 41 181 48 167S69 149 83 136" stroke="#f7ffff" strokeWidth="4.4" strokeLinecap="round" opacity=".53"/>
               <path d="M54 36C47 49 47 60 51 70M54 216C47 203 47 192 51 182" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" opacity=".79"/>
               <path d="M134 37C144 53 140 74 130 89S108 110 98 119M134 215C144 199 140 178 130 163S108 142 98 133" stroke="#7194a3" strokeWidth="2.2" strokeLinecap="round" opacity=".24"/>
               <path d="M138 42C144 55 140 72 135 81M138 210C144 197 140 180 135 171" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" opacity=".51"/>
             </g>
             <ellipse cx="90" cy="32" rx="47" ry="5" stroke="#e8f3f4" strokeWidth="1" opacity=".48"/>
-            <ellipse cx="90" cy="220" rx="47" ry="5" stroke="#596c76" strokeWidth=".8" opacity=".32"/>
             <use href={`#${id}-cap`}/>
             <use href={`#${id}-cap`} transform="translate(0 214)"/>
           </g>
