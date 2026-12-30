@@ -40,7 +40,7 @@ type Props = {
 
 function Mark({ model }: { model: ModelOption }) {
   return <span className="model-mark" data-tone={model.tone || "slate"} data-custom={!!model.icon || undefined} aria-hidden="true">
-    {model.icon ?? <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+    {model.icon ?? (model.provider ? <span className="model-provider-initial">{model.provider.slice(0,1).toUpperCase()}</span> : <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
       {model.glyph === "weave" ? <>
         <path d="M4.5 12c0-4.2 3.9-7.5 8.1-5.8L20 9.4c2 1 .9 4.1-1.3 3.7l-5.5-1.6"/>
         <path d="M19.5 12c0 4.2-3.9 7.5-8.1 5.8L4 14.6c-2-1-.9-4.1 1.3-3.7l5.5 1.6"/>
@@ -52,7 +52,7 @@ function Mark({ model }: { model: ModelOption }) {
         <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
         <circle cx="18.7" cy="6.8" r="1.25" fill="currentColor" stroke="none" />
       </>}
-    </svg>}
+    </svg>)}
   </span>;
 }
 
@@ -171,7 +171,7 @@ export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel
       if (adding) {setAdding(false);requestAnimationFrame(()=>addButton.current?.focus({preventScroll:true}));} else close(true);
       return;
     }
-    if (adding || !["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft", "Home", "End"].includes(key)) return;
+    if (adding || !["ArrowDown", "ArrowUp", "Home", "End"].includes(key)) return;
     if (!visible) {
       if (!selectable) return;
       event.preventDefault();
@@ -183,21 +183,10 @@ export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel
     const rows = buttons();
     if (!rows.length) return;
     const active = rows.indexOf(document.activeElement as HTMLButtonElement);
-    // The cards are arranged in provider columns. Vertical movement follows
-    // the active provider, horizontal movement selects the adjacent group.
-    let next = key === "Home" ? 0 : key === "End" ? rows.length - 1 :
-      active < 0 ? (key === "ArrowUp" || key === "ArrowLeft" ? rows.length - 1 : 0) :
-      (active + (key === "ArrowUp" || key === "ArrowLeft" ? -1 : 1) + rows.length) % rows.length;
-    if (active >= 0 && (key === "ArrowLeft" || key === "ArrowRight")) {
-      const col = rows[active].closest(".model-group");
-      const groups = Array.from(root.current?.querySelectorAll(".model-group") ?? []);
-      const groupIndex = col ? groups.indexOf(col) : -1;
-      const siblings = col ? Array.from(col.querySelectorAll<HTMLButtonElement>(".model-option:not(:disabled)")) : [];
-      const rowIndex = siblings.indexOf(rows[active]);
-      const target = groups[(groupIndex + (key === "ArrowRight" ? 1 : -1) + groups.length) % groups.length];
-      const candidates = Array.from(target?.querySelectorAll<HTMLButtonElement>(".model-option:not(:disabled)") ?? []);
-      if (candidates.length) next = rows.indexOf(candidates[Math.max(0,Math.min(rowIndex,candidates.length-1))]);
-    }
+    // A sequential list is scanned in the same order it is displayed.
+    const next = key === "Home" ? 0 : key === "End" ? rows.length - 1 :
+      active < 0 ? (key === "ArrowUp" ? rows.length - 1 : 0) :
+      (active + (key === "ArrowUp" ? -1 : 1) + rows.length) % rows.length;
     rows[next]?.focus({ preventScroll: true });
   }
 
@@ -235,17 +224,14 @@ export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel
         </form> : <>
         <div id={optionsId} className="model-options" role="listbox" aria-labelledby={`${optionsId}-label`}>
           {groups.map(([label,models],g) => <div key={label} className="model-group" role="group" aria-label={label}>
-            <div className="model-group-title"><Mark model={models[0]}/><span>{label}</span><small>{models.length}</small></div>
+            <div className="model-group-title"><Mark model={models[0]}/><span>{label}</span></div>
             {models.map((model,i) => <button className="model-option" type="button" role="option"
               key={model.id} data-model={model.id} disabled={model.disabled}
               tabIndex={-1} aria-selected={current?.id === model.id}
               style={{ "--model-i": g+i } as CSSProperties}
               onClick={() => choose(model.id)}>
-              <span className="model-option-top">
-                {model.tag ? <span className="model-tag">{model.tag}</span> : <span className="model-tag">Model</span>}
-                <span className="model-check-shell" aria-hidden="true"><svg className="model-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m4.5 10 3.4 3.4 7.6-7.6" pathLength="1" /></svg></span>
-              </span>
               <span className="model-option-copy"><strong>{model.name}</strong><small>{model.description}</small></span>
+              <span className="model-check-shell" aria-hidden="true"><svg className="model-check" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m4.5 10 3.4 3.4 7.6-7.6" pathLength="1" /></svg></span>
             </button>)}
           </div>)}
         </div>
@@ -268,12 +254,14 @@ type ComposerProps = Omit<Props,"open"|"onOpenChange"|"variant"|"defaultOpen"|"c
 const defaultLevels = ["Light", "Medium", "High"];
 function EffortTrack({levels,selected,onChange}:{levels:string[];selected:string;onChange:(value:string)=>void}) {
   const index=Math.max(0,levels.indexOf(selected));
-  const pct=levels.length<=1?0:index/(levels.length-1)*100;
-  return <div className="model-effort-track" style={{"--effort-pct":pct+"%"} as CSSProperties}>
+  const ratio=levels.length<=1?0:index/(levels.length-1);
+  return <div className="model-effort-track" style={{"--effort-ratio":ratio,"--effort-pct":ratio*100+"%"} as CSSProperties}>
     <div className="model-effort-rail" aria-hidden="true">
       <span className="model-effort-fill"/>
-      {levels.map((label,i)=><i key={label} className="model-effort-stop" data-on={i<=index||undefined} style={{left:`${levels.length<=1?0:i/(levels.length-1)*100}%`}}/>)}
-      <span className="model-effort-knob"/>
+      <div className="model-effort-axis">
+        {levels.map((label,i)=><i key={label} className="model-effort-stop" data-on={i<=index||undefined} style={{left:`${levels.length<=1?0:i/(levels.length-1)*100}%`}}/>)}
+        <span className="model-effort-knob"/>
+      </div>
     </div>
     <input className="model-effort-input" type="range" min={0} max={Math.max(0,levels.length-1)} step={1} value={index} onChange={e=>onChange(levels[+e.currentTarget.value])} aria-label="Reasoning effort" aria-valuetext={selected} disabled={levels.length<=1}/>
   </div>;
@@ -318,7 +306,7 @@ export function ModelComposer({items,value,defaultValue,onChange,onAddModel,init
         <ModelSwitcher items={items} value={current?.id} onChange={select} onAddModel={onAddModel} open={panel==="models"} onOpenChange={v=>setPanel(prev=>v?"models":prev==="models"?null:prev)} variant="composer" closeOnSelect menuLabel={menuLabel} duration={duration} stagger={stagger}/>
         <div className="model-effort-control">
           <button ref={sliderButton} type="button" className="model-effort-trigger" aria-label={`Reasoning effort: ${selected}`} aria-expanded={panel==="effort"} aria-controls={effortId} disabled={!current} onClick={e=>{effortFocus.current=e.nativeEvent.isTrusted;setPanel(prev=>prev==="effort"?null:"effort");}}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M9 5v4m6 1v4m-5 1v4"/></svg><span>{selected}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+            <span className="model-effort-label">Effort</span><span className="model-effort-value">{selected}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
           </button>
         </div>
         <button type="button" className="model-chat-send" aria-label="Send message" disabled={!text.trim()||!current} onClick={send}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>

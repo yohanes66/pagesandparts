@@ -52,8 +52,10 @@
   .stage[data-part="code-diff"] { height: clamp(365px, 105vw, 450px); }
   .stage[data-part="code-diff"] .part { font-size: min(calc(90cqw / var(--w)), calc(82cqh / var(--h)), 26px); }
   .stage[data-part="file-explorer"] { height: clamp(400px, 112vw, 485px); }
-  .stage[data-part="model-switcher"] { height: clamp(440px, 127vw, 525px); }
+  .stage[data-part="model-switcher"] { height: clamp(450px, 134vw, 550px); }
   .states { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
 
 @media(max-width:360px){.stage[data-part="model-switcher"] .toolbar button {padding-inline:9px;gap:5px;}}
+
+@media(min-width:761px){.stage[data-part="model-switcher"]{height:560px}.stage[data-part="model-switcher"] .part{font-size:min(calc(86cqw / var(--w)),calc(86cqh / var(--h)),26px)}}
