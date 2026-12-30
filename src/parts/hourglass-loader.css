@@ -38,16 +38,14 @@
   background: radial-gradient(ellipse at center, rgb(72 51 43 / .33), rgb(72 51 43 / .15) 42%, transparent 73%);
   filter: blur(.16em);
 }
-.hg-turn { transform-box: view-box; transform-origin: 50% 50%; }
-.hg-loader[data-state="turning"] .hg-turn {
-  animation: hg-turn .79s cubic-bezier(.45,.09,.28,.99) both;
+/* Rotate the composited SVG as one rigid object. The angle persists between
+   cycles, so the browser never snaps back to zero at the end of a turn. */
+.hg-body { transform-origin: 50% 50%; }
+.hg-loader[data-state="turning"] .hg-body {
+  transition: transform .9s cubic-bezier(.32,.04,.22,1);
+  will-change: transform;
 }
-.hg-loader[data-state="turning"] .hg-shadow { animation: hg-shadow .79s ease-in-out both; }
-@keyframes hg-turn {
-  0% { transform: rotate(0deg) scale(1); }
-  50% { transform: rotate(82deg) scale(.95); }
-  100% { transform: rotate(180deg) scale(1); }
-}
+.hg-loader[data-state="turning"] .hg-shadow { animation: hg-shadow .9s ease-in-out both; }
 @keyframes hg-shadow {
   0%,100% { scale: 1 1; opacity: 1; }
   50% { scale: .8 .73; opacity: .6; }
@@ -102,5 +100,5 @@
 @keyframes hg-grain-glint { 0%, 58%, 100% { opacity: .32; } 70% { opacity: .97; } 80% { opacity: .49; } }
 @media (prefers-reduced-motion: reduce) {
   .hg-grain-glint { animation: none !important; }
-  .hg-turn, .hg-shadow, .hg-action { animation: none !important; transition: none !important; }
+  .hg-body, .hg-shadow, .hg-action { animation: none !important; transition: none !important; }
 }
