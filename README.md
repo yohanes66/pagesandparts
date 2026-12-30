@@ -2,9 +2,9 @@
 
 A free, open-source gallery of website and app templates and animated interface components. Preview them in the browser, tune interactions, copy the code, or retrieve it through MCP.
 
-[Browse the gallery](https://pagesandparts.yohanesnico50.workers.dev/) · [Explore templates](https://pagesandparts.yohanesnico50.workers.dev/templates) · [Connect an agent](https://pagesandparts.yohanesnico50.workers.dev/mcp-guide)
+[Browse the gallery](https://pagesandparts.web.id/) · [Explore templates](https://pagesandparts.web.id/templates) · [Connect an agent](https://pagesandparts.web.id/mcp-guide)
 
-[![Pages & Parts gallery with the current script wordmark and component previews](.github/preview.png)](https://pagesandparts.yohanesnico50.workers.dev/)
+[![Pages & Parts gallery with the current script wordmark and component previews](.github/preview.png)](https://pagesandparts.web.id/)
 
 - **88 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
 - **7 templates.** Standalone websites, a working HR dashboard, and a playful learning app, with visual previews and one-command installation.
@@ -48,22 +48,22 @@ You can also copy the two files by hand. Sizes are in `em`, so a component grows
 <details>
 <summary>Preview the Experimental collection</summary>
 
-[![Eight physical and tactile experimental interactions](.github/experimental.webp)](https://pagesandparts.yohanesnico50.workers.dev/components?type=Experimental)
+[![Eight physical and tactile experimental interactions](.github/experimental.webp)](https://pagesandparts.web.id/components?type=Experimental)
 
 </details>
 
 The Photo zine uses six original generated editorial photo assets in the gallery demo. Pass your own image URLs, titles and captions to the reusable component. Hold a paper corner and pull vertically or diagonally to twist the continuous double-sided mesh; the sheet returns on partial release or turns when pulled across the spine. The source includes a CSS fallback and reduced-motion navigation.
 
-[![Developer tools: terminal, code diff and file explorer](.github/developer-tools.webp)](https://pagesandparts.yohanesnico50.workers.dev/components?topic=Developer%20tools)
+[![Developer tools: terminal, code diff and file explorer](.github/developer-tools.webp)](https://pagesandparts.web.id/components?topic=Developer%20tools)
 
 The Developer tools topic includes Terminal, Code diff and File explorer.
 
 <details>
 <summary>Preview the model switcher</summary>
 
-[![Model switcher interface preview](.github/model-switcher.webp)](https://pagesandparts.yohanesnico50.workers.dev/components/model-switcher/)
+[![Model switcher interface preview](.github/model-switcher.webp)](https://pagesandparts.web.id/components/model-switcher/)
 
-[![Reasoning effort slider in the chat composer](.github/model-effort.webp)](https://pagesandparts.yohanesnico50.workers.dev/components/model-switcher/)
+[![Reasoning effort slider in the chat composer](.github/model-effort.webp)](https://pagesandparts.web.id/components/model-switcher/)
 
 </details>
 
@@ -73,12 +73,12 @@ Demo prices, fictional records and balances are illustrative. Published provider
 
 ## Use a template
 
-[![Website and application templates in the Pages & Parts gallery](.github/templates.webp)](https://pagesandparts.yohanesnico50.workers.dev/templates)
+[![Website and application templates in the Pages & Parts gallery](.github/templates.webp)](https://pagesandparts.web.id/templates)
 
 | Template | For | Built with | Get it |
 | --- | --- | --- | --- |
-| [Grove HR](https://pagesandparts.yohanesnico50.workers.dev/previews/grove-hris) | Dashboard | React, Vite, TanStack Router | `npx degit yohanes66/templatevibecode/apps/grove-hris grove-hris` |
-| [Tunas](https://pagesandparts.yohanesnico50.workers.dev/previews/tunas) | Education | React, Vite, TanStack Router | `npx degit yohanes66/templatevibecode/apps/tunas-lms tunas` |
+| [Grove HR](https://pagesandparts.web.id/previews/grove-hris) | Dashboard | React, Vite, TanStack Router | `npx degit yohanes66/templatevibecode/apps/grove-hris grove-hris` |
+| [Tunas](https://pagesandparts.web.id/previews/tunas) | Education | React, Vite, TanStack Router | `npx degit yohanes66/templatevibecode/apps/tunas-lms tunas` |
 | [Scalar](https://yohanesnickscalar.vercel.app) | SaaS | TanStack Start, React 19 | `npx degit yohanes66/templatevibecode/apps/scalar-ai scalar` |
 | [Mira](https://yohanesnickmiradating.vercel.app) | Mobile app | React 19, Vite, GSAP | `npx degit yohanes66/templatevibecode/apps/mira-dating mira` |
 | [Norte](https://yohanesnicknorte.vercel.app) | Agency | React 19, Vite | `npx degit yohanes66/templatevibecode/apps/norte-studio norte` |
@@ -91,15 +91,15 @@ The code of the templates lives in [templatevibecode](https://github.com/yohanes
 
 The remote MCP server is read-only, public, and uses Streamable HTTP. It serves the same catalogue, React/CSS source files and template metadata as the website. It does not run an AI model, require an API key, or execute installation commands.
 
-[MCP setup guide](https://pagesandparts.yohanesnico50.workers.dev/mcp-guide)
+[MCP setup guide](https://pagesandparts.web.id/mcp-guide)
 
-[![MCP quick start with Codex and Claude Code](.github/mcp-guide.webp)](https://pagesandparts.yohanesnico50.workers.dev/mcp-guide)
+[![MCP quick start with Codex and Claude Code](.github/mcp-guide.webp)](https://pagesandparts.web.id/mcp-guide)
 
 ```bash
 # Codex
-codex mcp add pages-and-parts --url https://pagesandparts.yohanesnico50.workers.dev/mcp
+codex mcp add pages-and-parts --url https://pagesandparts.web.id/mcp
 # Claude Code
-claude mcp add --transport http pages-and-parts https://pagesandparts.yohanesnico50.workers.dev/mcp
+claude mcp add --transport http pages-and-parts https://pagesandparts.web.id/mcp
 ```
 
 | Tool | Purpose |
@@ -115,7 +115,7 @@ Client icons in `public/client-icons/` are the original publisher images from th
 
 To develop the MCP endpoint locally, run `npm run build`, then `npm run mcp:dev`. The server runs on `http://localhost:8787/mcp` and the setup guide is at `/mcp-guide`. Run `npm run mcp:smoke` after building to exercise all four tools against the Worker handler and verify the static source files without deploying. The endpoint is stateless; it uses only the static files generated by Astro.
 
-If you add a custom domain to the Cloudflare Worker, update the canonical `site.url` in `src/content.ts` and rebuild. Keep the existing Workers URL enabled and listed in `site.mcpLegacyUrls` so clients already configured with that endpoint can still connect. The guide and returned metadata will use the new canonical URL. You can use [MCP Inspector](https://github.com/modelcontextprotocol/inspector) or any Streamable HTTP MCP client to call the tools.
+The canonical domain is [pagesandparts.web.id](https://pagesandparts.web.id/). The original Workers endpoint (`https://pagesandparts.yohanesnico50.workers.dev/mcp`) remains enabled for existing clients; new integrations should use the custom domain. The guide and returned metadata use the canonical URL. Keep the legacy domain in `site.mcpLegacyUrls` and keep `workers_dev` enabled in Wrangler when deploying. You can use [MCP Inspector](https://github.com/modelcontextprotocol/inspector) or any Streamable HTTP MCP client to call the tools.
 
 ## Run the site
 

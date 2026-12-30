@@ -1,6 +1,10 @@
 {
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "pagesandparts",
+  // Persist the production custom domain across deploys; keep existing MCP clients working.
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [{ "pattern": "pagesandparts.web.id", "custom_domain": true }],
   "compatibility_date": "2026-12-01",
   // Static site, with the Worker handling video ranges and the MCP endpoint.
   "main": "worker.js",
