@@ -97,7 +97,7 @@
       "name": "model-switcher",
       "type": "registry:item",
       "title": "Model switcher",
-      "description": "Compare and switch between OpenAI and Claude models with a tactile current-model tray and a two-column provider-grouped picker with an Add another model action.",
+      "description": "A multi-provider chat composer. Switch between OpenAI and Claude, tune reasoning effort with a tactile slider, and add models locally.",
       "files": [
         {
           "path": "src/parts/model-switcher.tsx",

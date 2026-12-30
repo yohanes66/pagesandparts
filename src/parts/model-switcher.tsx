@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type SubmitEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type SubmitEvent, type RefObject } from "react";
 import "./model-switcher.css";
 
 export type ModelOption = {
@@ -12,6 +12,8 @@ export type ModelOption = {
   tone?: "slate" | "violet" | "amber" | "teal";
   icon?: ReactNode;
   disabled?: boolean;
+  effortLevels?: string[];
+  defaultEffort?: string;
 };
 
 type Props = {
@@ -24,6 +26,9 @@ type Props = {
   onAddModel?: (model: ModelOption) => void;
   /** Open on mount without taking focus. Useful when showing the menu itself. */
   defaultOpen?: boolean;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  variant?: "tray" | "composer";
   /** Keep the comparison panel open after selecting an option. */
   closeOnSelect?: boolean;
   menuLabel?: string;
@@ -51,9 +56,39 @@ function Mark({ model }: { model: ModelOption }) {
   </span>;
 }
 
-export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel, defaultOpen = false, closeOnSelect = true, menuLabel = "Choose a model", duration = 280, stagger = 35 }: Props) {
+function ProviderField({id,value,onChange,choices,inputRef}:{id:string;value:string;onChange:(value:string)=>void;choices:[string,ModelOption[]][];inputRef:RefObject<HTMLInputElement|null>}) {
+  const [open,setOpen]=useState(false),[filter,setFilter]=useState(false),[active,setActive]=useState(-1);
+  const listId=id+"-list";
+  const results=choices.filter(([name])=>!filter||name.toLowerCase().includes(value.trim().toLowerCase()));
+  const select=(name:string)=>{onChange(name);setOpen(false);setFilter(false);setActive(-1);};
+  return <div className="model-provider-field" onBlur={e=>{if(e.relatedTarget&&!e.currentTarget.contains(e.relatedTarget))setOpen(false);}}>
+    <label htmlFor={id}>Provider</label>
+    <div className="model-provider-control" data-open={open||undefined}>
+      <input id={id} ref={inputRef} role="combobox" aria-autocomplete="list" aria-controls={listId} aria-expanded={open}
+        aria-activedescendant={open&&active>=0&&results[active]?listId+"-"+active:undefined}
+        value={value} placeholder="Choose or type a provider" autoComplete="off" required maxLength={40}
+        onChange={e=>{onChange(e.target.value);setFilter(true);setActive(-1);setOpen(true);}}
+        onKeyDown={e=>{
+          if(e.key==="Escape"&&open){e.preventDefault();e.stopPropagation();setOpen(false);return;}
+          if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();e.stopPropagation();if(!open){setFilter(false);setOpen(true);setActive(0);}else if(results.length)setActive(n=>(n+(e.key==="ArrowDown"?1:-1)+results.length)%results.length);return;}
+          if(e.key==="Enter"&&open&&active>=0&&results[active]){e.preventDefault();e.stopPropagation();select(results[active][0]);}
+        }} />
+      <button type="button" className="model-provider-toggle" aria-label="Show providers" aria-expanded={open} aria-controls={listId} onClick={()=>{setFilter(false);setActive(-1);setOpen(!open);}}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+      </button>
+    </div>
+    {open&&<div className="model-provider-list" role="listbox" id={listId} aria-label="Available providers">
+      {results.map(([name,models],i)=><button id={listId+"-"+i} type="button" role="option" aria-selected={value.toLowerCase()===name.toLowerCase()} data-active={active===i||undefined} key={name} onMouseDown={e=>e.preventDefault()} onClick={()=>select(name)}><Mark model={models[0]}/><span>{name}</span><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m4.5 10 3.4 3.4 7.6-7.6"/></svg></button>)}
+      {!results.length&&<small>Use the provider you typed.</small>}
+    </div>}
+  </div>;
+}
+
+export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel, defaultOpen = false, open:controlledOpen, onOpenChange, variant="tray", closeOnSelect = true, menuLabel = "Choose a model", duration = 280, stagger = 35 }: Props) {
   const [choice, setChoice] = useState(defaultValue ?? items.find((item) => !item.disabled)?.id);
-  const [open, setOpen] = useState(defaultOpen);
+  const [internalOpen, setInternalOpen] = useState(defaultOpen);
+  const open=controlledOpen??internalOpen;
+  const setOpen=(next:boolean)=>{if(controlledOpen===undefined)setInternalOpen(next);onOpenChange?.(next);};
   const [adding, setAdding] = useState(false);
   const [provider, setProvider] = useState("");
   const [modelName, setModelName] = useState("");
@@ -75,6 +110,7 @@ export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel
   }, new Map<string, ModelOption[]>()));
   const available = items.filter(item => !item.disabled).length;
   const visible = open && selectable;
+  useEffect(()=>{if(!visible)setAdding(false);},[visible]);
   const buttons = () => Array.from(root.current?.querySelectorAll<HTMLButtonElement>(".model-option:not(:disabled)") ?? []);
 
   function close(restoreFocus = false) {
@@ -99,11 +135,12 @@ export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel
     let base = (brand + "-" + name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "custom-model";
     let id = base, n = 2; while (items.some(item => item.id === id)) id = base + "-" + n++;
     const existing = items.find(item => item.provider?.toLowerCase() === brand.toLowerCase());
-    addedId.current = id;
+    addedId.current = closeOnSelect ? null : id;
     onAddModel({ id, name, provider: existing?.provider || brand, description: description.trim() || "Custom model", tag: "Custom", icon: existing?.icon, tone: existing?.tone, glyph: existing?.glyph || "code" });
     if (value === undefined) setChoice(id);
     onChange?.(id);
     setAdding(false); setProvider(""); setModelName(""); setDescription("");
+    if(closeOnSelect)close(true);
   }
   useEffect(() => {
     if (adding && focusAdd.current) { focusAdd.current=false; addProviderInput.current?.focus({preventScroll:true}); }
@@ -165,7 +202,7 @@ export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel
   }
 
   return (
-    <div className="model-switcher" ref={root} data-open={visible || undefined}
+    <div className="model-switcher" ref={root} data-open={visible || undefined} data-variant={variant}
       style={{ "--model-ms": `${duration}ms`, "--model-stagger": `${stagger}ms` } as CSSProperties}
       onKeyDown={handleKey}
       onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) { setOpen(false); setAdding(false); } }}>
@@ -191,8 +228,7 @@ export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel
       <div className="model-menu" id={`${optionsId}-panel`} inert={!visible} aria-hidden={!visible ? true : undefined}>
         <div className="model-menu-label" id={`${optionsId}-label`}><span><strong>{adding ? "Add a model" : menuLabel}</strong><small>Local demo · no API connection</small></span><span className="model-count">{available} models</span></div>
         {adding ? <form className="model-add-form" onSubmit={addModel}>
-          <label>Provider<input ref={addProviderInput} list={`${optionsId}-providers`} value={provider} onChange={e=>setProvider(e.target.value)} placeholder="e.g. OpenAI" required maxLength={40}/></label>
-          <datalist id={`${optionsId}-providers`}>{groups.map(([label])=><option key={label} value={label}/>)}</datalist>
+          <ProviderField id={`${optionsId}-provider`} value={provider} onChange={setProvider} choices={groups} inputRef={addProviderInput}/>
           <label>Model name<input value={modelName} onChange={e=>setModelName(e.target.value)} placeholder="Enter model name" required maxLength={50}/></label>
           <label>Description <small>Optional</small><input value={description} onChange={e=>setDescription(e.target.value)} placeholder="What is it best for?" maxLength={60}/></label>
           <div className="model-form-actions"><button type="button" onClick={e=>{setAdding(false);if(e.nativeEvent.isTrusted)requestAnimationFrame(()=>addButton.current?.focus({preventScroll:true}));}}>Cancel</button><button type="submit" disabled={!provider.trim()||!modelName.trim()}>Add model</button></div>
@@ -218,4 +254,76 @@ export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel
       </div>
     </div>
   );
+}
+
+export type ComposerRequest = { prompt: string; model: string; effort: string };
+type ComposerProps = Omit<Props,"open"|"onOpenChange"|"variant"|"defaultOpen"|"closeOnSelect"> & {
+  /** Set an initial open panel for a demo, or leave the composer compact. */
+  initialPanel?: "models" | "effort" | null;
+  onSend?: (request: ComposerRequest) => void;
+  onEffortChange?: (model: string, effort: string) => void;
+  placeholder?: string;
+};
+
+const defaultLevels = ["Light", "Medium", "High"];
+function EffortTrack({levels,selected,onChange}:{levels:string[];selected:string;onChange:(value:string)=>void}) {
+  const index=Math.max(0,levels.indexOf(selected));
+  const pct=levels.length<=1?0:index/(levels.length-1)*100;
+  return <div className="model-effort-track" style={{"--effort-pct":pct+"%"} as CSSProperties}>
+    <div className="model-effort-rail" aria-hidden="true">
+      <span className="model-effort-fill"/>
+      {levels.map((label,i)=><i key={label} className="model-effort-stop" data-on={i<=index||undefined} style={{left:`${levels.length<=1?0:i/(levels.length-1)*100}%`}}/>)}
+      <span className="model-effort-knob"/>
+    </div>
+    <input className="model-effort-input" type="range" min={0} max={Math.max(0,levels.length-1)} step={1} value={index} onChange={e=>onChange(levels[+e.currentTarget.value])} aria-label="Reasoning effort" aria-valuetext={selected} disabled={levels.length<=1}/>
+  </div>;
+}
+
+/** A real composer-style entry point. The demo's model selection, effort and
+ * text stay local, while callbacks let an application connect its own backend. */
+export function ModelComposer({items,value,defaultValue,onChange,onAddModel,initialPanel=null,onSend,onEffortChange,placeholder="Ask anything…",duration=280,stagger=35,menuLabel="Switch model"}:ComposerProps) {
+  const [choice,setChoice]=useState(defaultValue??items.find(item=>!item.disabled)?.id);
+  const [panel,setPanel]=useState<"models"|"effort"|null>(initialPanel);
+  const [efforts,setEfforts]=useState<Record<string,string>>({});
+  const [text,setText]=useState("");
+  const [last,setLast]=useState<ComposerRequest|null>(null);
+  const area=useRef<HTMLDivElement>(null);
+  const sliderButton=useRef<HTMLButtonElement>(null);
+  const effortFocus=useRef(false);
+  const effortId=useId();
+  const current=items.find(item=>item.id===(value??choice))??items.find(item=>!item.disabled);
+  const levels=current?.effortLevels?.length?current.effortLevels:defaultLevels;
+  const wanted=current?efforts[current.id]??current.defaultEffort??levels[Math.min(1,levels.length-1)]:"";
+  const selected=levels.includes(wanted)?wanted:levels[0];
+  function select(id:string) {if(value===undefined)setChoice(id);onChange?.(id);setPanel(null);}
+  function adjust(effort:string) {if(!current)return;setEfforts(prev=>({...prev,[current.id]:effort}));onEffortChange?.(current.id,effort);}
+  function send() {
+    if(!current||!text.trim())return;
+    const req={prompt:text.trim(),model:current.id,effort:selected};
+    setLast(req);setText("");setPanel(null);onSend?.(req);
+  }
+  useEffect(()=>{
+    if(panel!=="effort")return;
+    if(effortFocus.current){effortFocus.current=false;area.current?.querySelector<HTMLInputElement>(".model-effort-input")?.focus({preventScroll:true});}
+    const outside=(e:PointerEvent)=>{if(!area.current?.contains(e.target as Node))setPanel(null);};
+    document.addEventListener("pointerdown",outside);
+    return()=>document.removeEventListener("pointerdown",outside);
+  },[panel]);
+  return <section className="model-chat-shell" data-panel={panel??undefined} aria-label="Multi-model chat composer" style={{"--model-ms":duration+"ms"} as CSSProperties}>
+    <header className="model-chat-header"><span className="model-chat-brand">Conversation</span><span className="model-local"><i/> Local demo</span></header>
+    <div className="model-chat-body" aria-live="polite">{last?<><div className="model-chat-bubble">{last.prompt}</div><div className="model-chat-status">Prepared locally · {items.find(item=>item.id===last.model)?.name??last.model} · {last.effort}</div></>:<div className="model-chat-intro"><strong>What can I help with?</strong><span>Choose a model and set its reasoning effort.</span></div>}</div>
+    <div className="model-chat-composer" ref={area} onKeyDown={e=>{if(e.key==="Escape"&&panel==="effort"){e.preventDefault();setPanel(null);sliderButton.current?.focus({preventScroll:true});}}}>
+      <textarea aria-label="Message" value={text} onChange={e=>setText(e.target.value)} placeholder={placeholder} onFocus={()=>setPanel(null)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();send();}}}/>
+      <div className="model-chat-tools">
+        <ModelSwitcher items={items} value={current?.id} onChange={select} onAddModel={onAddModel} open={panel==="models"} onOpenChange={v=>setPanel(prev=>v?"models":prev==="models"?null:prev)} variant="composer" closeOnSelect menuLabel={menuLabel} duration={duration} stagger={stagger}/>
+        <div className="model-effort-control">
+          <button ref={sliderButton} type="button" className="model-effort-trigger" aria-label={`Reasoning effort: ${selected}`} aria-expanded={panel==="effort"} aria-controls={effortId} disabled={!current} onClick={e=>{effortFocus.current=e.nativeEvent.isTrusted;setPanel(prev=>prev==="effort"?null:"effort");}}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M9 5v4m6 1v4m-5 1v4"/></svg><span>{selected}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
+          </button>
+        </div>
+        <button type="button" className="model-chat-send" aria-label="Send message" disabled={!text.trim()||!current} onClick={send}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></button>
+      </div>
+      {panel==="effort"&&current&&<section className="model-effort-panel" id={effortId} aria-label="Reasoning settings"><header><span><b>Reasoning effort</b><small>{current.name} · local preference</small></span><strong key={selected}>{selected}</strong></header><EffortTrack levels={levels} selected={selected} onChange={adjust}/><div className="model-effort-labels"><span>{levels[0]}</span><span>{levels.at(-1)}</span></div></section>}
+    </div>
+  </section>;
 }

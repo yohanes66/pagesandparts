@@ -55,3 +55,5 @@
   .stage[data-part="model-switcher"] { height: clamp(440px, 127vw, 525px); }
   .states { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }
+
+@media(max-width:360px){.stage[data-part="model-switcher"] .toolbar button {padding-inline:9px;gap:5px;}}
