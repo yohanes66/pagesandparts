@@ -18,7 +18,18 @@ export function CopyButton({ text, label = "Copy link", done = "Copied", hold = 
   const shown = { idle: 0, done: 1, failed: 2 }[state];
 
   // Animating to the measured width keeps the button snug around each label.
-  useLayoutEffect(() => setWidth((labels.current!.children[shown] as HTMLElement).offsetWidth), [shown, label, done]);
+  useLayoutEffect(() => {
+    const active = labels.current!.children[shown] as HTMLElement;
+    const measure = () => {
+      const measured = active.offsetWidth;
+      // A hidden or not-yet-laid-out preview must keep its natural width.
+      setWidth(measured > 0 ? measured : undefined);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(active);
+    return () => observer.disconnect();
+  }, [shown, label, done]);
   useEffect(() => {
     if (state === "idle") return;
     const timer = setTimeout(() => setState("idle"), hold);

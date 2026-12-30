@@ -34,8 +34,10 @@ const template = item.kind === "template";
 <style>
   .tile { position: relative; display: flex; flex-direction: column; gap: 10px; }
   .media { transition: scale 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 18px; }
-  /* The browser skips everything in here until you scroll near it. Not on .media itself: that would put the buttons under the link. */
-  .art { position: absolute; inset: 0; content-visibility: auto; }
+  /* Do not skip layout of the server-rendered, container-scaled art: WebKit
+     can retain incorrect intrinsic text sizes after skipped tiles become visible.
+     Art still hydrates on visibility and its playback pauses off-screen. */
+  .art { position: absolute; inset: 0; }
   .media :global(.backdrop) { transition: scale 0.9s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .tile:hover .media :global(.backdrop) { scale: 1.07; }
   .tile:has(.caption a:active) .media { scale: 0.985; }

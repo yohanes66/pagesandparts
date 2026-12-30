@@ -40,7 +40,8 @@ export const icon = (d: string) => <svg viewBox="0 0 24 24"><path d={d} /></svg>
 
 /** WebKit may lay out a newly revealed preview before measuring its text.
  * Reserve a conservative label-width fallback in em, rather than let the
- * text action collapse to its vertical size. Actual text can still grow. */
+ * text action collapse to its vertical size. The fixed demo labels reserve
+ * enough space without relying on intrinsic flex sizing. */
 export function DemoButton({children,style,...props}:ButtonHTMLAttributes<HTMLButtonElement> & {children:string}) {
   const width=Array.from(children).reduce((n,c)=>n+(
     /[ ilI!.:,'|]/.test(c) ? .28 : /[tfjr]/.test(c) ? .36 : /[mwMW]/.test(c) ? .85 : /[A-Z0-9]/.test(c) ? .66 : .55
