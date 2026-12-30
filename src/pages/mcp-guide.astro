@@ -26,7 +26,7 @@ const prompts = [
   <div class="guide-breadcrumb"><Crumbs page="MCP" /></div>
   <div class="mcp-guide">
     <header class="intro" aria-labelledby="mcp-title">
-      <h1 id="mcp-title"><Icon name="plug" size={25} /> MCP</h1>
+      <h1 id="mcp-title">MCP</h1>
       <p>Access {components.length} components and {templates.length} templates from your coding agent.</p>
       <div class="server-info"><Icon name="check" size={15}/> <span>Read-only · No API key required</span></div>
     </header>
@@ -136,20 +136,19 @@ const prompts = [
   .guide-breadcrumb { max-width: 808px; margin-inline: auto; padding-top: 6px; }
   .mcp-guide { max-width: 808px; margin-inline: auto; padding: 14px var(--gutter) 10px; }
   .intro { margin-bottom: 36px; }
-  .intro h1 { display: flex; align-items: center; gap: 10px; font-size: 32px; line-height: 1.2; font-weight: 650; letter-spacing: -.035em; margin-bottom: 9px; }
-  .intro h1 :global(svg) { color: var(--focus); }
+  .intro h1 { font-size: 32px; line-height: 1.2; font-weight: 650; letter-spacing: -.035em; margin-bottom: 9px; }
   .intro > p { max-width: 620px; font-size: 15px; line-height: 1.6; color: var(--muted); font-weight: 400; }
   .server-info { display: inline-flex; gap: 6px; align-items: center; margin-top: 12px; font-size: 12px; color: var(--muted); font-weight: 400; line-height: 1.4; }
-  .server-info :global(svg) { color: light-dark(#167449, #7fd6aa); flex: none; }
+  .server-info :global(svg) { color: var(--muted); flex: none; }
   section h2 { font-size: 21px; font-weight: 650; letter-spacing: -.023em; line-height: 1.35; margin: 0 0 12px; }
   .setup-panel { border-radius: 20px; background: var(--sunken); padding: 6px; }
   .client-tabs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); padding: 5px; gap: 4px; border-radius: 14px; background: transparent; }
-  .client-tab { display: flex; min-width: 0; align-items: center; justify-content: center; gap: 8px; padding: 7px 8px; min-height: 44px; border-radius: 10px; color: var(--muted); white-space: nowrap; font-size: 13px; font-weight: 550; border: 0; transition: background-color .15s ease, color .15s ease; -webkit-tap-highlight-color: transparent; }
-  .client-tab[aria-selected="true"] { color: var(--text); background: var(--page); box-shadow: 0 1px 3px light-dark(#17182414, #00000030); }
+  .client-tab { display: flex; min-width: 0; align-items: center; justify-content: center; gap: 8px; padding: 7px 8px; min-height: 44px; border-radius: 10px; color: var(--muted); white-space: nowrap; font-size: 13px; font-weight: 400; border: 0; transition: background-color .15s ease, color .15s ease; -webkit-tap-highlight-color: transparent; }
+  .client-tab[aria-selected="true"] { color: var(--text); background: var(--tab-selected); box-shadow: var(--tab-highlight); font-weight: 500; }
   .client-tab:hover:not([aria-selected="true"]) { color: var(--text); }
   .client-tab:focus-visible { position: relative; z-index: 1; }
   .client-icon { --frame-radius: 9px; --icon-inset: 3px; display: grid; place-items: center; flex: none; width: 30px; height: 30px; background: transparent; border-radius: var(--frame-radius); }
-  .client-icon img { display: block; width: 24px; height: 24px; object-fit: contain; border-radius: calc(var(--frame-radius) - var(--icon-inset)); }
+  .client-icon img { display: block; width: 24px; height: 24px; object-fit: contain; border-radius: calc(var(--frame-radius) - var(--icon-inset)); filter: grayscale(1); }
   .client-panel { padding: 20px; min-height: 0; background: var(--page); border-radius: 14px; margin-top: 4px; }
   .step { display: flex; align-items: flex-start; gap: 10px; }
   .step-number { display: inline-grid; place-items: center; flex: none; width: 23px; height: 23px; border-radius: 7px; background: var(--sunken); color: var(--muted); font-size: 12px; font-weight: 600; }
@@ -158,7 +157,7 @@ const prompts = [
   .step .meta { margin: 0; line-height: 1.55; }
   .code-block { display: grid; grid-template-columns: minmax(0,1fr); gap: 9px; min-width: 0; border-radius: 11px; background: var(--sunken); padding: 12px; margin: 12px 0 0; }
   .code-block code { min-width: 0; max-width: 100%; color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere; font: 400 12px/1.65 var(--mono); }
-  .copy-btn { justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 11px; border-radius: 9px; background: var(--action); color: var(--action-text); font-size: 12px; font-weight: 550; transition: background-color .18s, color .18s; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
+  .copy-btn { justify-self: end; display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 0 11px; border-radius: 9px; background: var(--action-finish); color: var(--action-text); font-size: 12px; font-weight: 500; transition: background-color .18s, color .18s; -webkit-tap-highlight-color: transparent; white-space: nowrap; }
   .copy-btn:hover { opacity: .85; }
   .verify { margin-top: 20px; }
   .verify code { color: var(--text); background: var(--sunken); border-radius: 4px; padding: 2px 4px; font-size: 11px; white-space: nowrap; }
@@ -189,7 +188,7 @@ const prompts = [
   .tool-list { display: grid; gap: 8px; }
   .tool { border-radius: 12px; }
   .tool summary { min-height: 60px; padding: 9px 0; }
-  .tool-icon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 11px; background: var(--sunken); color: var(--focus); }
+  .tool-icon { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 11px; background: var(--sunken); color: var(--muted); }
   .tool summary > div { display: grid; flex: 1; min-width: 0; gap: 4px; }
   .tool summary code { color: var(--text); font-size: 13px; overflow-wrap: anywhere; }
   .tool summary .meta { font-size: 12px; }
