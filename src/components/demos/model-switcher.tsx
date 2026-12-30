@@ -20,7 +20,7 @@ function DemoPicker({duration,stagger}:{duration:number;stagger:number}) {
 }
 export const demo: Demo = {
   tag: "ModelComposer", fixed: ["items={models}", 'defaultValue="astra"', 'initialPanel="models"', "onChange={selectModel}", "onAddModel={addModel}", "onEffortChange={setEffort}", "onSend={sendMessage}"],
-  size: [28,29], easing: [0.22, 0.7, 0.28, 1],
+  size: [28,33], easing: [0.22, 0.7, 0.28, 1],
   controls: {
     duration: control("Duration", 100, 800, 20, 280, "ms"),
     stagger: control("Card delay", 0, 100, 5, 35, "ms"),

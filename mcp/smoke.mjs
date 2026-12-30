@@ -70,7 +70,7 @@ for (const slug of ["dev-terminal","code-diff","file-explorer","model-switcher"]
 }
 const modelPicker = await tool("get_component", {slug:"model-switcher"});
 assert(modelPicker.prompt.includes("GPT-6.3 Astra") && modelPicker.prompt.includes("Claude Opus 5.6"));
-assert(modelPicker.files[0].content.includes("closeOnSelect") && modelPicker.files[0].content.includes("onAddModel") && modelPicker.files[0].content.includes("ModelComposer") && modelPicker.files[0].content.includes("EffortTrack") && modelPicker.files[1].content.includes("grid-template-columns:repeat(2"));
+assert(modelPicker.files[0].content.includes("closeOnSelect") && modelPicker.files[0].content.includes("onAddModel") && modelPicker.files[0].content.includes("ModelComposer") && modelPicker.files[0].content.includes("EffortTrack") && modelPicker.files[1].content.includes("flex-direction:column") && modelPicker.files[1].content.includes("model-effort-axis") && !modelPicker.files[1].content.includes("grid-template-columns:repeat(2"));
 console.log("Developer and AI component source verified.");
 const templates = await tool("list_templates", {});
 assert(templates.total >= 7);
