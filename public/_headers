@@ -1,3 +1,12 @@
+# Only this site may run code here or put these pages in a frame. Inline scripts stay allowed, because Astro writes
+# its own into every page. The site shows nothing that visitors typed in, so there is no way to add one.
+# The templates are shown in a frame from their own address, which is why frames may load any https page.
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
 # Revalidate hashed assets instead of caching a missing stylesheet for a year.
 # The asset itself can still be served from Cloudflare's static asset cache.
 /_astro/*

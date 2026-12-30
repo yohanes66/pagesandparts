@@ -115,7 +115,7 @@ Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocke
 | --- | --- |
 | `src/content.ts` | Every template and component: name, text, type, topic, background |
 | `src/parts` | The components people install |
-| `src/components/demos.tsx` | How each component plays itself, and its sliders |
+| `src/components/demos` | One file per component: how it plays itself, and its sliders. A page only loads the ones on screen |
 | `src/assets/backdrops` | The patterned backgrounds |
 | `public/films` | Recordings and posters of the templates |
 | `src/assets/logo.svg` and `public/favicon.svg` | Snap brand mark and matching favicon |
@@ -128,7 +128,7 @@ Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocke
 
 ## Add something
 
-**A component:** add `name.tsx` and `name.css` to `src/parts`, a demo to `src/components/demos.tsx` and an entry to `src/content.ts`.
+**A component:** add `name.tsx` and `name.css` to `src/parts`, a demo with the same name to `src/components/demos` and an entry to `src/content.ts`.
 
 **A template:** add an entry to `src/content.ts`, its film to `public/films`, the section times to `src/films.json` and one picture per section to `src/assets/sections`. For application templates, set `app: true`, use screen route keys and screenshots, and provide a live demo. Grove HR and Tunas source live in the templatevibecode repository. After rebuilding an app, regenerate its self-contained preview with `node scripts/sync-app-preview.mjs ../templatevibecode/apps/grove-hris/dist grove-hris` or `node scripts/sync-app-preview.mjs ../templatevibecode/apps/tunas-lms/dist tunas`, respectively. Refresh its poster, tour and section screenshots to match the rebuilt app.
 
