@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
 import worker from "../worker.js";
+import { site } from "../src/content.ts";
 
 const origin = "http://localhost:8787";
 const env = {
@@ -18,8 +19,8 @@ const env = {
   },
 };
 let id = 0;
-async function rpc(method, params) {
-  const res = await worker.fetch(new Request(origin + "/mcp", {
+async function rpc(method, params, host = origin) {
+  const res = await worker.fetch(new Request(host + "/mcp", {
     method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json, text/event-stream", "MCP-Protocol-Version": "2025-06-18" },
     body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method, params }),
   }), env);
@@ -36,6 +37,22 @@ async function tool(name, args) {
 }
 const init = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "local-smoke", version: "1" } });
 assert.equal(init.serverInfo.name, "pages-and-parts");
+assert.equal(site.url, "https://pagesandparts.web.id");
+assert(site.mcpLegacyUrls.includes("https://pagesandparts.yohanesnico50.workers.dev"));
+for (const host of [site.url, ...site.mcpLegacyUrls]) {
+  const ready = await rpc("initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "domain-smoke", version: "1" } }, host);
+  assert.equal(ready.serverInfo.websiteUrl, site.url);
+  const response = await rpc("tools/call", { name: "get_component", arguments: { slug: "swap-card", include_source: false } }, host);
+  assert(!response.isError);
+  const metadata = JSON.parse(response.content[0].text);
+  assert(metadata.preview_url.startsWith(site.url + "/"));
+  assert(metadata.files_url.startsWith(site.url + "/"));
+  const cors = await worker.fetch(new Request(host + "/mcp", { method: "OPTIONS", headers: { Origin: host } }), env);
+  assert.equal(cors.status, 204);
+  assert.equal(cors.headers.get("Access-Control-Allow-Origin"), host);
+}
+console.log("Canonical and legacy MCP endpoints, metadata and CORS verified.");
+
 const { tools } = await rpc("tools/list", {});
 assert.deepEqual(tools.map((tool) => tool.name).sort(), ["get_component", "get_template", "list_templates", "search_components"]);
 assert(tools.every((tool) => tool.annotations.readOnlyHint));
@@ -103,7 +120,10 @@ const denied = await worker.fetch(new Request(origin + "/mcp", { method: "POST",
 assert.equal(denied.status, 403);
 const home = await worker.fetch(new Request(origin + "/mcp-guide/index.html"), env);
 assert.equal(home.status, 200);
-assert((await home.text()).includes("from your coding agent."));
+const guideHtml = await home.text();
+assert(guideHtml.includes("from your coding agent."));
+assert(guideHtml.includes(site.url + "/mcp"));
+assert(guideHtml.includes('rel="canonical" href="' + site.url + '/mcp-guide"'));
 const film = await worker.fetch(new Request(origin + "/films/scalar.mp4", { headers: { Range: "bytes=0-19" } }), env);
 assert.equal(film.status, 206);
 assert.equal((await film.arrayBuffer()).byteLength, 20);
