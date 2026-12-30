@@ -6,7 +6,7 @@ A free, open-source gallery of website and app templates and animated interface 
 
 [![Pages & Parts gallery with the current script wordmark and component previews](.github/preview.png)](https://pagesandparts.yohanesnico50.workers.dev/)
 
-- **84 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
+- **88 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
 - **7 templates.** Standalone websites, a working HR dashboard, and a playful learning app, with visual previews and one-command installation.
 - **Made for everyone.** The components work with mouse, touch and keyboard, and calm down when someone asks for reduced motion.
 
@@ -36,13 +36,13 @@ You can also copy the two files by hand. Sizes are in `em`, so a component grows
 | --- | --- |
 | Experimental | [Photo zine](src/parts/photo-zine.tsx), [Hourglass loader](src/parts/hourglass-loader.tsx), [File flush](src/parts/toilet-delete.tsx), [Coin flip](src/parts/coin-flip.tsx), [Hoop upload](src/parts/hoop-upload.tsx), [Vinyl scrubber](src/parts/vinyl-scrubber.tsx), [Paper shredder](src/parts/paper-shredder.tsx), [Patch bay](src/parts/patch-bay.tsx) |
 | Charts & numbers | [Agent timeline](src/parts/agent-timeline.tsx), [Activity heatmap](src/parts/heat-map.tsx), [Live visitors](src/parts/live-pulse.tsx), [Context window](src/parts/context-meter.tsx), [Comparison bars](src/parts/compare-bars.tsx), [Gauge](src/parts/gauge.tsx), [Conversion funnel](src/parts/funnel.tsx), [Rolling number](src/parts/rolling-number.tsx), [Candle chart](src/parts/candle-chart.tsx), [Allocation ring](src/parts/allocation-ring.tsx), [Source trace](src/parts/source-trace.tsx), [Order book](src/parts/order-book.tsx), [Spark line](src/parts/spark-line.tsx), [Growth planner](src/parts/growth-planner.tsx), [Live ranking](src/parts/ranking.tsx) |
-| Inputs | [Prompt box](src/parts/prompt-box.tsx), [Inventory](src/parts/inventory-grid.tsx), [Joystick](src/parts/joystick.tsx), [Date range picker](src/parts/date-range.tsx), [Seat stepper](src/parts/seat-stepper.tsx), [Invite by email](src/parts/invite-field.tsx), [Filter tokens](src/parts/filter-tokens.tsx), [Swap card](src/parts/swap-card.tsx), [Theme switch](src/parts/theme-switch.tsx), [Price alert](src/parts/price-alert.tsx), [Amount keypad](src/parts/amount-keypad.tsx), [Elastic slider](src/parts/elastic-slider.tsx), [PIN input](src/parts/pin-input.tsx) |
+| Inputs | [Model switcher](src/parts/model-switcher.tsx), [Prompt box](src/parts/prompt-box.tsx), [Inventory](src/parts/inventory-grid.tsx), [Joystick](src/parts/joystick.tsx), [Date range picker](src/parts/date-range.tsx), [Seat stepper](src/parts/seat-stepper.tsx), [Invite by email](src/parts/invite-field.tsx), [Filter tokens](src/parts/filter-tokens.tsx), [Swap card](src/parts/swap-card.tsx), [Theme switch](src/parts/theme-switch.tsx), [Price alert](src/parts/price-alert.tsx), [Amount keypad](src/parts/amount-keypad.tsx), [Elastic slider](src/parts/elastic-slider.tsx), [PIN input](src/parts/pin-input.tsx) |
 | Cards | [Hand of cards](src/parts/card-hand.tsx), [Approval card](src/parts/approval-card.tsx), [Hero select](src/parts/hero-select.tsx), [Plan picker](src/parts/plan-picker.tsx), [Metric grid](src/parts/metric-grid.tsx), [Swipe deck](src/parts/swipe-deck.tsx), [Card carousel](src/parts/card-carousel.tsx), [Card freeze](src/parts/card-freeze.tsx), [Tilt card](src/parts/tilt-card.tsx) |
 | Lists | [Setup checklist](src/parts/setup-list.tsx), [Sortable table](src/parts/data-table.tsx), [Receipt list](src/parts/receipt-list.tsx), [Reorder list](src/parts/reorder-list.tsx), [Accordion](src/parts/accordion.tsx) |
-| Navigation | [Command menu](src/parts/command-menu.tsx), [Folding side menu](src/parts/side-nav.tsx), [Workspace switcher](src/parts/workspace-switcher.tsx), [Dock](src/parts/dock.tsx), [Elastic tabs](src/parts/elastic-tabs.tsx) |
+| Navigation | [File explorer](src/parts/file-explorer.tsx), [Command menu](src/parts/command-menu.tsx), [Folding side menu](src/parts/side-nav.tsx), [Workspace switcher](src/parts/workspace-switcher.tsx), [Dock](src/parts/dock.tsx), [Elastic tabs](src/parts/elastic-tabs.tsx) |
 | Feedback | [Bot companion](src/parts/bot-companion.tsx), [Thinking steps](src/parts/thinking-steps.tsx), [Loot chest](src/parts/loot-chest.tsx), [Health bar](src/parts/health-bar.tsx), [Level up](src/parts/level-bar.tsx), [Combo counter](src/parts/combo-counter.tsx), [Unsaved changes bar](src/parts/save-bar.tsx), [Plan usage](src/parts/usage-meter.tsx), [Upload list](src/parts/upload-list.tsx), [Toast stack](src/parts/toast-stack.tsx), [Status pill](src/parts/status-pill.tsx) |
 | Buttons | [Voice button](src/parts/voice-orb.tsx), [Dot](src/parts/dot-buddy.tsx), [Chat launcher](src/parts/chat-launcher.tsx), [Prize wheel](src/parts/prize-wheel.tsx), [Ability bar](src/parts/ability-bar.tsx), [Hold to confirm](src/parts/hold-button.tsx), [Slide to send](src/parts/slide-to-send.tsx), [Like button](src/parts/like-button.tsx), [Copy button](src/parts/copy-button.tsx) |
-| Text | [Edit review](src/parts/edit-review.tsx), [Cited answer](src/parts/cited-answer.tsx), [Word odds](src/parts/word-odds.tsx), [Self-hiding API key](src/parts/api-key.tsx), [Streaming text](src/parts/stream-text.tsx), [Scramble text](src/parts/scramble-text.tsx) |
+| Text | [Terminal](src/parts/dev-terminal.tsx), [Code diff](src/parts/code-diff.tsx), [Edit review](src/parts/edit-review.tsx), [Cited answer](src/parts/cited-answer.tsx), [Word odds](src/parts/word-odds.tsx), [Self-hiding API key](src/parts/api-key.tsx), [Streaming text](src/parts/stream-text.tsx), [Scramble text](src/parts/scramble-text.tsx) |
 | Media | [Image reveal](src/parts/image-reveal.tsx), [Before and after](src/parts/before-after.tsx), [Expanding gallery](src/parts/expand-gallery.tsx) |
 
 <details>
@@ -53,6 +53,10 @@ You can also copy the two files by hand. Sizes are in `em`, so a component grows
 </details>
 
 The Photo zine uses six original generated editorial photo assets in the gallery demo. Pass your own image URLs, titles and captions to the reusable component. Hold a paper corner and pull vertically or diagonally to twist the continuous double-sided mesh; the sheet returns on partial release or turns when pulled across the spine. The source includes a CSS fallback and reduced-motion navigation.
+
+[![Developer tools: terminal, code diff and file explorer](.github/developer-tools.webp)](https://pagesandparts.yohanesnico50.workers.dev/components?topic=Developer%20tools)
+
+The Developer tools topic includes Terminal, Code diff and File explorer. The AI Model switcher uses illustrative model names and local selection state. These demos do not execute real terminal commands, modify files or call AI services.
 
 Prices, names and balances in the demos are made up. Experimental previews simulate upload, media playback, deletion and connectivity locally; no file transfer, music playback, document destruction or external connection is performed. Use the exported props and callbacks to integrate your own application.
 

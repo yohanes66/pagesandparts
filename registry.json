@@ -40,6 +40,78 @@
       ]
     },
     {
+      "name": "dev-terminal",
+      "type": "registry:item",
+      "title": "Terminal",
+      "description": "An interactive developer terminal with a real input, command history and streamed demo output.",
+      "files": [
+        {
+          "path": "src/parts/dev-terminal.tsx",
+          "type": "registry:file",
+          "target": "~/components/dev-terminal.tsx"
+        },
+        {
+          "path": "src/parts/dev-terminal.css",
+          "type": "registry:file",
+          "target": "~/components/dev-terminal.css"
+        }
+      ]
+    },
+    {
+      "name": "code-diff",
+      "type": "registry:item",
+      "title": "Code diff",
+      "description": "Review a code patch hunk by hunk, with numbered additions and removals and reversible review decisions.",
+      "files": [
+        {
+          "path": "src/parts/code-diff.tsx",
+          "type": "registry:file",
+          "target": "~/components/code-diff.tsx"
+        },
+        {
+          "path": "src/parts/code-diff.css",
+          "type": "registry:file",
+          "target": "~/components/code-diff.css"
+        }
+      ]
+    },
+    {
+      "name": "file-explorer",
+      "type": "registry:item",
+      "title": "File explorer",
+      "description": "Explore a project tree with recognizable file types, filter matching files and inspect their source preview.",
+      "files": [
+        {
+          "path": "src/parts/file-explorer.tsx",
+          "type": "registry:file",
+          "target": "~/components/file-explorer.tsx"
+        },
+        {
+          "path": "src/parts/file-explorer.css",
+          "type": "registry:file",
+          "target": "~/components/file-explorer.css"
+        }
+      ]
+    },
+    {
+      "name": "model-switcher",
+      "type": "registry:item",
+      "title": "Model switcher",
+      "description": "Switch between AI models with a compact selector, distinct model identities and clear capability descriptions.",
+      "files": [
+        {
+          "path": "src/parts/model-switcher.tsx",
+          "type": "registry:file",
+          "target": "~/components/model-switcher.tsx"
+        },
+        {
+          "path": "src/parts/model-switcher.css",
+          "type": "registry:file",
+          "target": "~/components/model-switcher.css"
+        }
+      ]
+    },
+    {
       "name": "bot-companion",
       "type": "registry:item",
       "title": "Bot companion",

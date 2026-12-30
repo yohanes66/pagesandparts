@@ -13,7 +13,7 @@ const aliases: Record<string, string[]> = {
   chatbot: ["ai", "chat", "prompt"], assistant: ["ai", "bot", "chat"],
   form: ["inputs", "input"], menu: ["navigation", "nav"],
   ecommerce: ["store", "shop"], shopping: ["store", "shop"],
-  landing: ["template", "landing page"], website: ["template", "landing page"],
+  landing: ["template", "landing page"], website: ["template", "landing page"], developer: ["developer tools", "terminal", "code diff", "file explorer"], code: ["developer tools", "terminal", "code diff", "file explorer"], model: ["model switcher", "model selection"],
 };
 const stopWords = new Set(["a", "an", "the", "for", "to", "with", "and", "of", "ui", "component", "components", "template", "templates", "build", "make", "create"]);
 

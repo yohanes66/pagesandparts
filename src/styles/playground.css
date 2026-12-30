@@ -44,5 +44,14 @@
   .stage[data-part="toilet-delete"] { height: clamp(430px, 136vw, 550px); }
   .stage[data-part="toilet-delete"] .part, .stage[data-part="hourglass-loader"] .part, .stage[data-part="coin-flip"] .part { font-size: min(calc(92cqw / var(--w)), calc(90cqh / var(--h)), 26px); }
   .stage[data-part="hourglass-loader"], .stage[data-part="coin-flip"] { height: clamp(340px, 95vw, 420px); }
+  /* Code-heavy parts are actual interactive tools, not just tiny thumbnails. */
+  .stage:is([data-part="dev-terminal"], [data-part="code-diff"], [data-part="file-explorer"], [data-part="model-switcher"]) .part {
+    font-size: min(calc(92cqw / var(--w)), calc(90cqh / var(--h)), 26px);
+  }
+  .stage[data-part="dev-terminal"] { height: clamp(330px, 95vw, 405px); }
+  .stage[data-part="code-diff"] { height: clamp(365px, 105vw, 450px); }
+  .stage[data-part="code-diff"] .part { font-size: min(calc(90cqw / var(--w)), calc(82cqh / var(--h)), 26px); }
+  .stage[data-part="file-explorer"] { height: clamp(400px, 112vw, 485px); }
+  .stage[data-part="model-switcher"] { height: clamp(385px, 108vw, 465px); }
   .states { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }

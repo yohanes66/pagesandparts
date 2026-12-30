@@ -59,6 +59,16 @@ console.log("Experimental: all eight components discoverable with complete sourc
 const zine = await tool("get_component", {slug:"photo-zine"});
 assert(zine.files[0].content.includes("paperMesh") && zine.files[0].content.includes("grip.vertical"));
 assert(zine.input.includes("vertically or diagonally"));
+const dev = await tool("search_components", {topic:"Developer tools"});
+assert.equal(dev.total, 3);
+assert.deepEqual(dev.results.map(part => part.slug).sort(), ["code-diff","dev-terminal","file-explorer"]);
+for (const slug of ["dev-terminal","code-diff","file-explorer","model-switcher"]) {
+  const source = await tool("get_component", {slug});
+  assert.equal(source.files.length, 2);
+  assert(source.files.every(file => file.content.length > 0));
+  assert.equal(source.topic, slug==="model-switcher" ? "AI" : "Developer tools");
+}
+console.log("Developer and AI component source verified.");
 const templates = await tool("list_templates", {});
 assert(templates.total >= 7);
 const grove = await tool("get_template", { slug: "grove-hris" });
@@ -146,7 +156,7 @@ console.log("Content-addressed dashboard tours, posters and standalone previews 
 for (const page of pages.filter((page) => !page.startsWith("previews/"))) {
   const html = await readFile(new URL(page, dist), "utf8");
   assert(/<footer\b[^>]*class="site-footer[^"]*"[^>]*id="end"/.test(html), `${page} missing global footer or render anchor`);
-  const footer = html.slice(html.indexOf("<footer"), html.indexOf("</footer>"));
+  const footer = html.match(/<footer\b[^>]*class="site-footer[^"]*"[^>]*id="end"[^>]*>[\s\S]*?<\/footer>/)?.[0] ?? "";
   for (const path of ["/templates", "/components", "/mcp-guide"]) assert(footer.includes(`href="${path}"`), `${page} missing footer link ${path}`);
   assert(/<header\b[^>]*id="top"/.test(html), `${page} missing global header target`);
   assert(!footer.includes('href="#top"'), `${page} redundant footer back-to-top link`);
