@@ -169,6 +169,13 @@ export const items: Item[] = [
     prompt: "Build a fully dimensional original coin in React using CSS 3D transforms and inline SVG, without external assets. Show two distinct engraved faces, a beveled metal rim and a visible layered/reeded edge instead of a flat disc. Let mouse or touch drags rotate the coin around both axes with responsive highlights; add keyboard or button controls for turning. Flip the coin on an eased airborne trajectory with multiple full rotations, a changing grounded shadow and a convincing landing. Clearly announce the resulting face, expose numeric timing and rotation controls with callbacks, and support reduced motion and timer cleanup. No monetary wagering or real-world trademark.",
   }),
   component({
+    slug: "photo-zine", name: "Photo zine", type: "Experimental", topic: "Portfolio", backdrop: "mint-topo", height: 360, file: "photo-zine",
+    description: "An open photographic zine with tactile paper that bends and catches the light as you turn each page.",
+    motion: "The sheet curls from its bound spine, with front and reverse printing, shifting highlights, a cast shadow and visible layered paper edges.",
+    input: "Drag a page across the spine, tap its outer half, or use the previous and next controls or arrow keys.",
+    prompt: "Build a realistic open photo zine in React and plain CSS with a continuous curved paper turn, not a rigid card flip or carousel. Use two facing editorial pages, an actual spine/gutter, slightly thick covers, stacked paper edges, subtle paper grain and original photo placeholders supplied through page props. Render the turning page as 36 narrow connected 3D strips using integrated tangent angles from the spine, with independent correctly oriented front and back content. During drag, follow the pointer, bend the paper, vary specular reflections with surface angle and cast a changing soft shadow onto the spread. Ease to the next spread when dragged far enough, otherwise return to the current spread; avoid image swaps or seams mid-turn. Provide tap, mouse/touch drag and previous/next/arrow-key navigation, a spread counter, configurable duration and paper flex, reduced-motion support and requestAnimationFrame cleanup. Use adjustable em sizing, no external libraries, and accept user-provided photo URLs and captions.",
+  }),
+  component({
     slug: "paper-shredder", name: "Paper shredder", type: "Experimental", topic: "SaaS", backdrop: "sun-weave", height: 370, file: "paper-shredder",
     description: "Feed a document into a paper shredder. Watch it fall into strips, and undo the removal if you change your mind.",
     motion: "The paper feeds into the slot and individual strips tumble out with staggered movement.",
@@ -707,7 +714,7 @@ const galleryOrder = [
   "edit-review", "receipt-list", "hourglass-loader", "filter-tokens", "command-menu",
   "scramble-text", "source-trace", "price-alert", "reorder-list", "copy-button",
   "hoop-upload", "expand-gallery", "mira", "funnel", "word-odds",
-  "dock", "context-meter", "level-bar", "upload-list", "order-book",
+  "dock", "photo-zine", "context-meter", "level-bar", "upload-list", "order-book",
   "combo-counter", "coin-flip", "card-carousel", "candle-chart", "sorrel",
   "plan-picker", "chat-launcher", "prompt-box", "elastic-slider", "before-after",
   "save-bar", "paper-shredder", "api-key", "allocation-ring", "rolling-number",

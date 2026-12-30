@@ -7,7 +7,7 @@
       "name": "hourglass-loader",
       "type": "registry:item",
       "title": "Hourglass loader",
-      "description": "A real-looking hourglass turns waiting into a tactile loading indicator. Watch the grains fall, then turn it over.",
+      "description": "A realistic hourglass loader that pours, turns itself over, and repeats.",
       "files": [
         {
           "path": "src/parts/hourglass-loader.tsx",
@@ -234,6 +234,24 @@
           "path": "src/parts/coin-flip.css",
           "type": "registry:file",
           "target": "~/components/coin-flip.css"
+        }
+      ]
+    },
+    {
+      "name": "photo-zine",
+      "type": "registry:item",
+      "title": "Photo zine",
+      "description": "An open photographic zine with tactile paper that bends and catches the light as you turn each page.",
+      "files": [
+        {
+          "path": "src/parts/photo-zine.tsx",
+          "type": "registry:file",
+          "target": "~/components/photo-zine.tsx"
+        },
+        {
+          "path": "src/parts/photo-zine.css",
+          "type": "registry:file",
+          "target": "~/components/photo-zine.css"
         }
       ]
     },
