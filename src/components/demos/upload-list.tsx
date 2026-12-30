@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { UploadList } from "../../parts/upload-list";
-import { control, type Demo } from "../demo-kit";
+import { DemoButton, control, type Demo } from "../demo-kit";
 
 const papers = [["Brand book.pdf", "8.2 MB", 0.05], ["Lobby at night.png", "3.4 MB", 0.09], ["Guests 2026.csv", "640 KB", 0.16]] as const;
 function Uploads(props: { glide: number; stagger: number }) {
@@ -17,7 +17,7 @@ function Uploads(props: { glide: number; stagger: number }) {
   return (
     <div className="demo-uploads">
       <UploadList key={run} files={files} onRetry={() => setMended(tick)} onRemove={(id) => setGone([...gone, id])} {...props} />
-      <button type="button" className="demo-btn" onClick={() => { setRun(run + 1); setTick(0); setMended(null); setGone([]); }}>Upload again</button>
+      <DemoButton onClick={() => { setRun(run + 1); setTick(0); setMended(null); setGone([]); }}>Upload again</DemoButton>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { HealthBar } from "../../parts/health-bar";
-import { art, control, type Demo } from "../demo-kit";
+import { DemoButton, art, control, type Demo } from "../demo-kit";
 
 function Fight(props: { trail: number; shake: number }) {
   const [value, setValue] = useState(100);
@@ -9,7 +9,7 @@ function Fight(props: { trail: number; shake: number }) {
   return (
     <div className="demo-col">
       <HealthBar name="Bram" value={value} image={art("hero-knight")} {...props} />
-      <div className="demo-pair"><button type="button" className="demo-btn" onClick={hit}>Take a hit</button><button type="button" className="demo-btn" onClick={() => setValue(Math.min(100, value + 35))}>Drink a potion</button></div>
+      <div className="demo-pair"><DemoButton onClick={hit}>Take a hit</DemoButton><DemoButton onClick={() => setValue(Math.min(100, value + 35))}>Drink a potion</DemoButton></div>
     </div>
   );
 }

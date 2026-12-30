@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ThinkingSteps } from "../../parts/thinking-steps";
-import { control, useTicks, type Demo } from "../demo-kit";
+import { DemoButton, control, useTicks, type Demo } from "../demo-kit";
 
 const thoughts = [
   { title: "Reading the question", text: "Two people, one weekend, no car" },
@@ -11,7 +11,7 @@ const thoughts = [
 function Thinking(props: { duration: number; sweep: number }) {
   const [run, setRun] = useState(0);
   const at = useTicks(thoughts.length, 1500, run);
-  return <div className="demo-thinking"><ThinkingSteps key={run} steps={thoughts} at={at} seconds={6} {...props} /><button type="button" className="demo-btn" onClick={() => setRun(run + 1)}>Think again</button></div>;
+  return <div className="demo-thinking"><ThinkingSteps key={run} steps={thoughts} at={at} seconds={6} {...props} /><DemoButton onClick={() => setRun(run + 1)}>Think again</DemoButton></div>;
 }
 
 export const demo: Demo = {

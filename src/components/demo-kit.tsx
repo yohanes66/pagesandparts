@@ -1,5 +1,5 @@
 // What more than one demo uses. Each demo itself is a file in ./demos, named after its slug.
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode, type ButtonHTMLAttributes, type CSSProperties } from "react";
 import type { Hands } from "./Demo";
 
 const photos = import.meta.glob<{ src: string }>("../assets/photos/*.webp", { eager: true, import: "default" });
@@ -38,10 +38,20 @@ export const places = [
 
 export const icon = (d: string) => <svg viewBox="0 0 24 24"><path d={d} /></svg>;
 
+/** WebKit may lay out a newly revealed preview before measuring its text.
+ * Reserve a conservative label-width fallback in em, rather than let the
+ * text action collapse to its vertical size. Actual text can still grow. */
+export function DemoButton({children,style,...props}:ButtonHTMLAttributes<HTMLButtonElement> & {children:string}) {
+  const width=Array.from(children).reduce((n,c)=>n+(
+    /[ ilI!.:,'|]/.test(c) ? .28 : /[tfjr]/.test(c) ? .36 : /[mwMW]/.test(c) ? .85 : /[A-Z0-9]/.test(c) ? .66 : .55
+  ),.5);
+  return <button {...props} type="button" className="demo-btn" style={{...style,"--demo-label-text":`${width.toFixed(2)}em`} as CSSProperties}><span>{children}</span></button>;
+}
+
 /* Parts that are driven by a prop need something to change it. */
 export const Next = <T,>({ list, label, children }: { list: T[]; label: string; children: (item: T, i: number) => ReactNode }) => {
   const [i, set] = useState(0);
-  return <div className="demo-col">{children(list[i % list.length], i)}<button type="button" className="demo-btn" onClick={() => set(i + 1)}>{label}</button></div>;
+  return <div className="demo-col">{children(list[i % list.length], i)}<DemoButton onClick={() => set(i + 1)}>{label}</DemoButton></div>;
 };
 // A small seeded random, so the server and the browser draw the same thing.
 
