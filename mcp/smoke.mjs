@@ -48,14 +48,14 @@ assert(component.files[0].content.includes("SwapCard"));
 assert(component.license_text.includes("MIT License"));
 console.log("Source:", component.files.map((f) => f.path).join(", "));
 const experimental = await tool("search_components", { type: "Experimental" });
-assert.equal(experimental.total, 7);
-assert.deepEqual(experimental.results.map((part) => part.slug).sort(), ["coin-flip", "hoop-upload", "hourglass-loader", "paper-shredder", "patch-bay", "toilet-delete", "vinyl-scrubber"]);
+assert.equal(experimental.total, 8);
+assert.deepEqual(experimental.results.map((part) => part.slug).sort(), ["coin-flip", "hoop-upload", "hourglass-loader", "paper-shredder", "patch-bay", "photo-zine", "toilet-delete", "vinyl-scrubber"]);
 for (const part of experimental.results) {
   const source = await tool("get_component", { slug: part.slug });
   assert.equal(source.files.length, 2);
   assert(source.files.every((file) => file.content.length > 0));
 }
-console.log("Experimental: all seven components discoverable with complete source.");
+console.log("Experimental: all eight components discoverable with complete source.");
 const templates = await tool("list_templates", {});
 assert(templates.total >= 7);
 const grove = await tool("get_template", { slug: "grove-hris" });
@@ -116,7 +116,7 @@ assert.equal(new Set(tiles.map(t => t.name)).size, tiles.length);
 assert.equal(tiles[0].name, "Scalar", "The first gallery card must be a landing page");
 assert(tiles.slice(0, 24).filter(t => t.kind === "component").every(t => ["Game", "AI", "Dashboard"].includes(t.topic)), "Opening cards must be Game, AI or Dashboard");
 const experiments = tiles.flatMap((t, index) => t.type === "Experimental" ? [index] : []);
-assert.equal(experiments.length, 7);
+assert.equal(experiments.length, 8);
 assert(experiments[0] >= 24 && experiments.every((position, i) => !i || position - experiments[i - 1] >= 6), "Experimental cards must stay out of the opening and spread through the feed");
 console.log("Editorial gallery order verified.", experiments);
 const loader = await tool("get_component", { slug: "hourglass-loader" });
