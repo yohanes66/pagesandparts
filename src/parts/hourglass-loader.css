@@ -3,7 +3,7 @@
   isolation: isolate;
   display: grid;
   align-content: center;
-  gap: 1.25em;
+  gap: 1.1em;
   width: 21em;
   height: 24em;
   max-width: 100%;
@@ -50,55 +50,23 @@
   0%,100% { scale: 1 1; opacity: 1; }
   50% { scale: .8 .73; opacity: .6; }
 }
-.hg-controls {
+.hg-status {
+  min-height: 1.5em;
   display: flex;
   align-items: center;
-  gap: .95em;
-  width: 100%;
-  min-height: 3.45em;
-  padding: .65em .72em .65em .9em;
-  border: .07em solid rgb(255 255 255 / .78);
-  border-radius: .95em;
-  background: linear-gradient(160deg, #fffdf7, #eeebe6);
-  box-shadow: 0 .5em .85em rgb(40 36 32 / .11), inset 0 -.08em .1em rgb(89 75 67 / .11);
-}
-.hg-copy { flex: 1 1 auto; min-width: 0; display: grid; gap: .46em; }
-.hg-info { display: flex; justify-content: space-between; align-items: baseline; gap: .35em; font-size: .77em; line-height: 1.25; color: #555052; }
-.hg-info span { font-weight: 560; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hg-info b { font-size: .96em; font-weight: 670; font-variant-numeric: tabular-nums; letter-spacing: -.02em; color: #332a23; }
-.hg-track { position: relative; height: .37em; background: #ded8d0; border-radius: .5em; overflow: hidden; box-shadow: inset 0 .06em .1em rgb(80 62 45 / .12); }
-.hg-fill { display: block; height: 100%; background: linear-gradient(90deg,#b18a55,#d4ad68); border-radius: inherit; }
-.hg-action {
-  display: inline-flex;
   justify-content: center;
-  align-items: center;
-  gap: .3em;
-  flex: none;
-  width: 7.1em;
-  min-height: 2.7em;
-  padding: .5em .5em;
-  border: 0;
-  border-radius: .62em;
-  background: linear-gradient(180deg,#4e4035,#2f2721);
-  box-shadow: 0 .19em .38em rgb(39 28 21 / .17), inset 0 .07em .05em rgb(255 255 255/.12);
-  color: #fffdf7;
-  font-family: inherit;
-  font-size: .78em;
-  font-weight: 630;
-  line-height: 1.1;
-  cursor: pointer;
-  transition: transform .18s ease, opacity .18s ease;
-  white-space: nowrap;
+  gap: .55em;
+  color: #453b32;
+  font-size: .9em;
+  font-weight: 580;
+  line-height: 1.4;
+  text-align: center;
 }
-.hg-action svg { width: 1.08em; height: 1.08em; flex: none; }
-.hg-action:not([aria-disabled]):hover { filter: brightness(1.1); }
-.hg-action:not([aria-disabled]):active { transform: translateY(.08em) scale(.98); }
-.hg-action:focus-visible { outline: .15em solid #2b3bff; outline-offset: .15em; }
-.hg-action[aria-disabled] { cursor: wait; opacity: .7; }
+.hg-status b { font-variant-numeric: tabular-nums; font-weight: 690; }
 /* Tiny light-catching mineral flecks; no large glint or moving liquid sheen. */
 .hg-loader[data-state="running"] .hg-grain-glint { animation: hg-grain-glint 2.4s ease-in-out infinite; }
 @keyframes hg-grain-glint { 0%, 58%, 100% { opacity: .32; } 70% { opacity: .97; } 80% { opacity: .49; } }
 @media (prefers-reduced-motion: reduce) {
   .hg-grain-glint { animation: none !important; }
-  .hg-body, .hg-shadow, .hg-action { animation: none !important; transition: none !important; }
+  .hg-body, .hg-shadow { animation: none !important; transition: none !important; }
 }

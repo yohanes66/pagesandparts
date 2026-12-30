@@ -1,7 +1,7 @@
 ---
 import "../styles/global.css";
 import Icon from "../components/Icon.astro";
-import Logo from "../assets/logo.svg";
+import Wordmark from "../assets/wordmark.svg";
 import Footer from "../components/Footer.astro";
 import { tabs, type Tab } from "../components/grid";
 import { site } from "../content";
@@ -18,7 +18,7 @@ const repo = `https://github.com/${site.components}`;
     <meta name="viewport" content="width=device-width" />
     <title>{title ? `${title} · ${site.name}` : site.name}</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg?v=4" type="image/svg+xml" />
     <!-- In the page itself: from a stylesheet the browser can read this too late and skip the transition. -->
     <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <!-- Page changes wait until the whole page is there, so the picture that slides in is never half a page. -->
@@ -59,7 +59,7 @@ const repo = `https://github.com/${site.components}`;
   </head>
   <body>
     <header id="top" class:list={["nav", { "nav-mcp": isMcp }]}>
-      <a href="/" class="logo title"><Logo width="27" height="27" aria-hidden="true" />{site.name}</a>
+      <a href="/" class="logo" aria-label={site.name}><Wordmark aria-hidden="true" /></a>
       {!isMcp && <>
       <nav class="seg" aria-label="Main">
         {Object.entries(tabs).map(([id, { url, label }]) => <a href={url} aria-current={id === active ? "page" : undefined}>{label}</a>)}
@@ -124,7 +124,8 @@ const repo = `https://github.com/${site.components}`;
 
 <style>
   .nav { display: flex; align-items: center; gap: 8px; padding: 14px var(--gutter); }
-  .logo { display: flex; align-items: center; gap: 8px; margin-right: 20px; white-space: nowrap; }
+  .logo { display: flex; align-items: center; flex: 0 1 180px; min-width: 126px; margin-right: 20px; white-space: nowrap; }
+  .logo :global(svg) { width: 100%; height: auto; max-height: 42px; overflow: visible; }
   .nav-mcp .logo { margin-right: auto; min-width: 0; }
   nav { display: flex; gap: 2px; margin-right: auto; transition: background-color 0.18s; }
   nav a { padding: 9px 14px; border-radius: 10px; color: var(--muted); transition: color 0.2s; -webkit-tap-highlight-color: transparent; }
@@ -157,7 +158,7 @@ const repo = `https://github.com/${site.components}`;
   @media (max-width: 940px) {
     .nav { flex-wrap: wrap; }
     .nav-mcp { flex-wrap: nowrap; }
-    .logo { margin-right: auto; }
+    .logo { flex: 0 1 160px; margin-right: auto; }
     .github { display: none; }
     .mcp-link { padding-inline: 10px; }
     form { order: 1; flex: 1 0 100%; }

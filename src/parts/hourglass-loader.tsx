@@ -4,7 +4,7 @@ import "./hourglass-loader.css";
 export type HourglassLoaderProps = {
   /** Time for one pour, in milliseconds. */
   duration?: number;
-  /** Start automatically and turn the hourglass again at the end of each pour. */
+  /** Repeat pours automatically (default true). False runs one timed pour. */
   auto?: boolean;
   /** Optional real loading progress, from 0 to 1. Takes precedence over the timer. */
   progress?: number;
@@ -13,7 +13,7 @@ export type HourglassLoaderProps = {
   onComplete?: () => void;
 };
 
-type Phase = "ready" | "running" | "paused" | "done" | "turning" | "settling";
+type Phase = "running" | "done" | "turning" | "settling";
 
 const clamp = (n: number) => Math.min(1, Math.max(0, Number.isFinite(n) ? n : 0));
 const glass = "M43 28C29 44 29 63 39 82C48 101 69 108 82 118C86 121 87 123 87 126S86 131 82 134C69 144 48 151 39 170C29 189 29 208 43 224H137C151 208 151 189 141 170C132 151 111 144 98 134C94 131 93 129 93 126S94 121 98 118C111 108 132 101 141 82C151 63 151 44 137 28Z";
@@ -42,18 +42,17 @@ const SandPattern = memo(function SandPattern({ id }: { id: string }) {
 
 export function HourglassLoader({
   duration = 6500,
-  auto = false,
+  auto = true,
   progress,
   label = "Loading",
   onComplete,
 }: HourglassLoaderProps) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = useState<Phase>(auto ? "running" : "ready");
+  const [phase, setPhase] = useState<Phase>("running");
   const [amount, setAmount] = useState(0);
   const [settle, setSettle] = useState(1);
   const [turns, setTurns] = useState(0);
-  const [manual, setManual] = useState(false);
   const [visible, setVisible] = useState(true);
   const [reduced, setReduced] = useState(false);
   const value = useRef(0);
@@ -64,9 +63,8 @@ export function HourglassLoader({
   const p = controlled ? clamp(progress) : amount;
   const flowing = controlled ? p > 0 && p < 1 : phase === "running";
   const pct = Math.round(p * 100);
-  const ariaText = controlled
-    ? (p >= 1 ? "Complete" : label)
-    : phase === "ready" ? "Ready to start" : phase === "paused" ? "Paused" : phase === "done" ? "Complete" : (phase === "turning" || phase === "settling") ? "Turning over" : label;
+  const determinate = controlled || !auto;
+  const ariaText = determinate && p >= 1 ? "Complete" : label;
 
   useEffect(() => {
     if (typeof matchMedia !== "function") return;
@@ -86,7 +84,7 @@ export function HourglassLoader({
 
   // Switching duration keeps the same amount of sand instead of jumping the clock.
   useEffect(() => {
-    if (controlled || phase !== "running" || !visible) return;
+    if (controlled || phase !== "running" || !visible || (auto && reduced)) return;
     let frame = 0;
     let previous = 0;
     let drawn = 0;
@@ -106,13 +104,13 @@ export function HourglassLoader({
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [phase, time, visible, reduced, controlled]);
+  }, [phase, time, visible, reduced, controlled, auto]);
 
   useEffect(() => {
-    if (controlled || !auto || manual || phase !== "done" || !visible) return;
-    const timer = setTimeout(() => setPhase("turning"), reduced ? 900 : 650);
+    if (controlled || !auto || phase !== "done" || !visible || reduced) return;
+    const timer = setTimeout(() => setPhase("turning"), 180);
     return () => clearTimeout(timer);
-  }, [phase, auto, manual, visible, controlled, reduced]);
+  }, [phase, auto, visible, controlled, reduced]);
 
   useEffect(() => {
     if (controlled || phase !== "turning") return;
@@ -142,14 +140,6 @@ export function HourglassLoader({
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [phase, reduced]);
-
-  const press = () => {
-    if (phase === "turning" || phase === "settling") return;
-    setManual(true);
-    if (phase === "done") setPhase("turning");
-    else if (phase === "running") setPhase("paused");
-    else setPhase("running");
-  };
 
   // Sand drops faster near the narrow neck than in the wide shoulder.
   const restingSurface = 125 - 70 * Math.sqrt(1 - p);
@@ -195,7 +185,6 @@ export function HourglassLoader({
 
   const url = (name: string) => `url(#${id}-${name})`;
   const grains = Array.from({ length: 32 }, (_, i) => i / 32);
-  const caption = phase === "ready" ? "Start" : phase === "running" ? "Pause" : phase === "paused" ? "Resume" : phase === "done" ? "Turn over" : "Turning…";
   return (
     <div ref={root} className="hg-loader" data-state={controlled ? (p === 1 ? "done" : "running") : phase} data-controlled={controlled || undefined}>
       <div className="hg-stage" aria-hidden="true">
@@ -314,19 +303,13 @@ export function HourglassLoader({
           </g>
         </svg>
       </div>
-      <div className="hg-controls">
-        <div className="hg-copy">
-          <div className="hg-info"><span role="status" aria-live="polite">{ariaText}</span><b aria-hidden="true">{pct}%</b></div>
-          <div className="hg-track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-            <span className="hg-fill" style={{ width: `${pct}%` }} />
-          </div>
-        </div>
-        {!controlled && <button type="button" className="hg-action" onClick={press} aria-disabled={phase === "turning" || phase === "settling" || undefined}>
-          {phase === "running" ? <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><rect x="6" y="4" width="2.75" height="12" rx=".7"/><rect x="11.25" y="4" width="2.75" height="12" rx=".7"/></svg>
-            : phase === "done" || phase === "turning" || phase === "settling" ? <svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M15.8 6.5A6.6 6.6 0 0 0 4 9M4.2 13.5A6.6 6.6 0 0 0 16 11" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/><path d="M12.8 6.5h3.4V3.1M7.2 13.5H3.8v3.4" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/></svg>
-            : <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor"><path d="M7 4.9a.8.8 0 0 1 1.22-.68l7.4 5.1a.82.82 0 0 1 0 1.36l-7.4 5.1A.8.8 0 0 1 7 15.1z"/></svg>}
-          {caption}
-        </button>}
+      <div className="hg-status" role="progressbar" aria-label={label}
+        aria-valuemin={determinate ? 0 : undefined}
+        aria-valuemax={determinate ? 100 : undefined}
+        aria-valuenow={determinate ? pct : undefined}
+        aria-valuetext={determinate ? ariaText === "Complete" ? "Complete" : `${pct}%` : undefined}>
+        <span>{ariaText}{!determinate ? "…" : ""}</span>
+        {determinate && <b>{pct}%</b>}
       </div>
     </div>
   );

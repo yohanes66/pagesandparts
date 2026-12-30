@@ -4,7 +4,7 @@ A free, open-source gallery of website and app templates and animated interface 
 
 [Browse the gallery](https://pagesandparts.yohanesnico50.workers.dev/) · [Explore templates](https://pagesandparts.yohanesnico50.workers.dev/templates) · [Connect an agent](https://pagesandparts.yohanesnico50.workers.dev/mcp-guide)
 
-[![Pages & Parts gallery with the current Snap mark and component previews](.github/preview.png)](https://pagesandparts.yohanesnico50.workers.dev/)
+[![Pages & Parts gallery with the current script wordmark and component previews](.github/preview.png)](https://pagesandparts.yohanesnico50.workers.dev/)
 
 - **83 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
 - **7 templates.** Standalone websites, a working HR dashboard, and a playful learning app, with visual previews and one-command installation.
@@ -118,7 +118,8 @@ Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocke
 | `src/components/demos` | One file per component: how it plays itself, and its sliders. A page only loads the ones on screen |
 | `src/assets/backdrops` | The patterned backgrounds |
 | `public/films` | Recordings and posters of the templates |
-| `src/assets/logo.svg` and `public/favicon.svg` | Snap brand mark and matching favicon |
+| `src/assets/wordmark.svg` | Pages & Parts script wordmark, shared by header and footer (Playball, SIL OFL; see `src/assets/wordmark-license.txt`) |
+| `src/assets/logo.svg` and `public/favicon.svg` | Script P&P monogram and matching favicon |
 | `src/components/Footer.astro` | Shared footer, navigation and creator credit |
 | `.github/preview.png`, `.github/templates.webp`, `.github/mcp-guide.webp`, `.github/experimental.webp` | README screenshots of the current gallery, templates, MCP guide and Experimental collection |
 
@@ -132,7 +133,7 @@ Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocke
 
 **A template:** add an entry to `src/content.ts`, its film to `public/films`, the section times to `src/films.json` and one picture per section to `src/assets/sections`. For application templates, set `app: true`, use screen route keys and screenshots, and provide a live demo. Grove HR and Tunas source live in the templatevibecode repository. After rebuilding an app, regenerate its self-contained preview with `node scripts/sync-app-preview.mjs ../templatevibecode/apps/grove-hris/dist grove-hris` or `node scripts/sync-app-preview.mjs ../templatevibecode/apps/tunas-lms/dist tunas`, respectively. Refresh its poster, tour and section screenshots to match the rebuilt app.
 
-**Branding or gallery changes:** keep the inline SVG mark and favicon geometry in sync, update the favicon version when it changes, and refresh the README screenshots from a current build. Run `npm run mcp:smoke` to check the catalogue, hosted previews and global footer.
+**Branding or gallery changes:** keep the P&P SVG monogram and favicon geometry in sync, update the favicon version when it changes, and refresh the README screenshots from a current build. Run `npm run mcp:smoke` to check the catalogue, hosted previews and global footer.
 
 ## Buy me a coffee
 
