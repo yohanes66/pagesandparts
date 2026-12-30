@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { StatusPill } from "../../parts/status-pill";
-import { control, type Demo } from "../demo-kit";
+import { DemoButton, control, type Demo } from "../demo-kit";
 
 const labels = { idle: "Ready to publish", loading: "Publishing", done: "Live on yoursite.com", failed: "Could not connect" };
 function Pill(props: { duration: number; bounce: number }) {
@@ -10,7 +10,7 @@ function Pill(props: { duration: number; bounce: number }) {
     // Every third try fails, so you get to see that one too.
     setTimeout(() => set([(tries + 1) % 3 ? "done" : "failed", tries + 1]), 1500);
   };
-  return <div className="demo-col"><StatusPill state={state} labels={labels} {...props} /><button type="button" className="demo-btn" disabled={state === "loading"} onClick={run}>{state === "failed" ? "Try again" : "Publish"}</button></div>;
+  return <div className="demo-col"><StatusPill state={state} labels={labels} {...props} /><DemoButton disabled={state === "loading"} onClick={run}>{state === "failed" ? "Try again" : "Publish"}</DemoButton></div>;
 }
 
 export const demo: Demo = {

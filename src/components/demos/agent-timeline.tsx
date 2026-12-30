@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { AgentTimeline } from "../../parts/agent-timeline";
-import { control, useTicks, type Demo } from "../demo-kit";
+import { DemoButton, control, useTicks, type Demo } from "../demo-kit";
 
 const calls = [
   { name: "Read the brief", from: 0, to: 1.1, color: "#a9d4ff", text: "Two pages, one deadline, no budget" },
@@ -12,7 +12,7 @@ const calls = [
 function Agent(props: { glide: number; gap: number }) {
   const [run, setRun] = useState(0);
   const now = useTicks(Math.ceil(6400 / props.glide), props.glide, run) * props.glide / 1000;
-  return <div className="demo-col"><AgentTimeline label="Weekend trip" calls={calls} now={Math.min(6.4, now)} {...props} /><button type="button" className="demo-btn" onClick={() => setRun(run + 1)}>Run again</button></div>;
+  return <div className="demo-col"><AgentTimeline label="Weekend trip" calls={calls} now={Math.min(6.4, now)} {...props} /><DemoButton onClick={() => setRun(run + 1)}>Run again</DemoButton></div>;
 }
 
 export const demo: Demo = {

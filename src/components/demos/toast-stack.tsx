@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ToastStack } from "../../parts/toast-stack";
-import { control, icon, type Demo } from "../demo-kit";
+import { DemoButton, control, icon, type Demo } from "../demo-kit";
 
 const news = [
   ["Order placed", "Arrives on Friday", "#9be8c4", "M5 8h14l-1 12H6zM9 8V7a3 3 0 016 0v1"],
@@ -15,7 +15,7 @@ function Toasts(props: { peek: number; gap: number }) {
   return (
     <div className="demo-toasts">
       <ToastStack toasts={list} onDismiss={(id) => setList((now) => now.filter((t) => t.id !== id))} {...props} />
-      <button type="button" className="demo-btn" onClick={() => { setList([...list, toast(next)].slice(-3)); setNext(next + 1); }}>Notify me</button>
+      <DemoButton onClick={() => { setList([...list, toast(next)].slice(-3)); setNext(next + 1); }}>Notify me</DemoButton>
     </div>
   );
 }

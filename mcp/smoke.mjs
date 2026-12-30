@@ -72,6 +72,12 @@ const modelPicker = await tool("get_component", {slug:"model-switcher"});
 assert(modelPicker.prompt.includes("GPT-6.3 Astra") && modelPicker.prompt.includes("Claude Opus 5.6"));
 assert(modelPicker.files[0].content.includes("closeOnSelect") && modelPicker.files[0].content.includes("onAddModel") && modelPicker.files[0].content.includes("ModelComposer") && modelPicker.files[0].content.includes("EffortTrack") && modelPicker.files[1].content.includes("flex-direction:column") && modelPicker.files[1].content.includes("model-effort-axis") && !modelPicker.files[1].content.includes("grid-template-columns:repeat(2"));
 console.log("Developer and AI component source verified.");
+// Labeled gallery actions must not collapse to icon-sized circles on WebKit.
+const demoStyles = await readFile(new URL("../src/components/demos.css", import.meta.url), "utf8");
+const textAction = demoStyles.match(/\.demo-btn\s*\{([^}]*)\}/)?.[1] ?? "";
+for (const rule of ["-webkit-appearance: none", "display: inline-flex", "flex: 0 0 auto", "width: max-content", "min-width: calc(var(--demo-label-text", "white-space: nowrap"]) assert(textAction.includes(rule), "Missing intrinsic demo button sizing: "+rule);
+const kit = await readFile(new URL("../src/components/demo-kit.tsx", import.meta.url), "utf8");
+assert(kit.includes("function DemoButton") && kit.includes("--demo-label-text"), "Missing content-sized label fallback");
 const templates = await tool("list_templates", {});
 assert(templates.total >= 7);
 const grove = await tool("get_template", { slug: "grove-hris" });
