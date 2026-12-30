@@ -1,8 +1,10 @@
 # Pages & Parts
 
-A gallery of website and app templates and animated interface components. Try them in the browser, tune them with sliders, copy the code.
+A free, open-source gallery of website and app templates and animated interface components. Preview them in the browser, tune interactions, copy the code, or retrieve it through MCP.
 
-![The gallery feed](.github/preview.png)
+[Browse the gallery](https://pagesandparts.yohanesnico50.workers.dev/) · [Explore templates](https://pagesandparts.yohanesnico50.workers.dev/templates) · [Connect an agent](https://pagesandparts.yohanesnico50.workers.dev/mcp-guide)
+
+[![Pages & Parts gallery with the current Snap mark and component previews](.github/preview.png)](https://pagesandparts.yohanesnico50.workers.dev/)
 
 - **80 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
 - **7 templates.** Standalone websites, a working HR dashboard, and a playful learning app, with visual previews and one-command installation.
@@ -47,6 +49,8 @@ Prices, names and balances in the demos are made up. Experimental previews simul
 
 ## Use a template
 
+[![Website and application templates in the Pages & Parts gallery](.github/templates.webp)](https://pagesandparts.yohanesnico50.workers.dev/templates)
+
 | Template | For | Built with | Get it |
 | --- | --- | --- | --- |
 | [Grove HR](https://pagesandparts.yohanesnico50.workers.dev/previews/grove-hris) | Dashboard | React, Vite, TanStack Router | `npx degit yohanes66/templatevibecode/apps/grove-hris grove-hris` |
@@ -64,6 +68,8 @@ The code of the templates lives in [templatevibecode](https://github.com/yohanes
 The remote MCP server is read-only, public, and uses Streamable HTTP. It serves the same catalogue, React/CSS source files and template metadata as the website. It does not run an AI model, require an API key, or execute installation commands.
 
 [MCP setup guide](https://pagesandparts.yohanesnico50.workers.dev/mcp-guide)
+
+[![MCP quick start with Codex and Claude Code](.github/mcp-guide.webp)](https://pagesandparts.yohanesnico50.workers.dev/mcp-guide)
 
 ```bash
 # Codex
@@ -94,7 +100,7 @@ npm install
 npm run dev
 ```
 
-The site is built with [Astro](https://astro.build), with React only where something moves. There is no database and no backend. `npm run build` writes `registry.json` for the shadcn command, checks the types and builds everything to `dist`.
+The site is built with [Astro](https://astro.build), with React only where something moves. The gallery is static; a read-only Cloudflare Worker exposes the MCP endpoint. There is no database or AI-model runtime. `npm run build` writes `registry.json` for the shadcn command, checks the types and builds everything to `dist`.
 
 Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocked stylesheet requests cannot break a refreshed page. HTML is revalidated; the smoke test checks that all generated pages contain their layout CSS and have no external stylesheet links. The compatibility files in `public/_astro/` are exact output from older releases, retained for open tabs. Do not hand-edit them.
 
@@ -104,7 +110,10 @@ Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocke
 | `src/parts` | The components people install |
 | `src/components/demos.tsx` | How each component plays itself, and its sliders |
 | `src/assets/backdrops` | The patterned backgrounds |
-| `public/films` | Recordings of the templates scrolling |
+| `public/films` | Recordings and posters of the templates |
+| `src/assets/logo.svg` and `public/favicon.svg` | Snap brand mark and matching favicon |
+| `src/components/Footer.astro` | Shared footer, navigation and creator credit |
+| `.github/preview.png`, `.github/templates.webp`, `.github/mcp-guide.webp` | README screenshots of the current gallery, templates and MCP guide |
 
 ## Ask for something
 
@@ -114,7 +123,9 @@ Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocke
 
 **A component:** add `name.tsx` and `name.css` to `src/parts`, a demo to `src/components/demos.tsx` and an entry to `src/content.ts`.
 
-**A template:** add an entry to `src/content.ts`, its film to `public/films`, the section times to `src/films.json` and one picture per section to `src/assets/sections`. For application templates, set `app: true`, use screen route keys and screenshots, and provide a live demo. Grove HR source lives in the templatevibecode repository; after rebuilding it, regenerate the self-contained preview with `node scripts/sync-app-preview.mjs ../templatevibecode/apps/grove-hris/dist grove-hris`.
+**A template:** add an entry to `src/content.ts`, its film to `public/films`, the section times to `src/films.json` and one picture per section to `src/assets/sections`. For application templates, set `app: true`, use screen route keys and screenshots, and provide a live demo. Grove HR and Tunas source live in the templatevibecode repository. After rebuilding an app, regenerate its self-contained preview with `node scripts/sync-app-preview.mjs ../templatevibecode/apps/grove-hris/dist grove-hris` or `node scripts/sync-app-preview.mjs ../templatevibecode/apps/tunas-lms/dist tunas`, respectively. Refresh its poster, tour and section screenshots to match the rebuilt app.
+
+**Branding or gallery changes:** keep the inline SVG mark and favicon geometry in sync, update the favicon version when it changes, and refresh the README screenshots from a current build. Run `npm run mcp:smoke` to check the catalogue, hosted previews and global footer.
 
 ## Buy me a coffee
 
