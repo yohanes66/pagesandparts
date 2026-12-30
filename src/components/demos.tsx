@@ -40,6 +40,9 @@ import { InventoryGrid } from "../parts/inventory-grid";
 import { InviteField } from "../parts/invite-field";
 import { Joystick } from "../parts/joystick";
 import { HoopUpload } from "../parts/hoop-upload";
+import { HourglassLoader } from "../parts/hourglass-loader";
+import { ToiletDelete } from "../parts/toilet-delete";
+import { CoinFlip } from "../parts/coin-flip";
 import { VinylScrubber } from "../parts/vinyl-scrubber";
 import { PaperShredder } from "../parts/paper-shredder";
 import { PatchBay } from "../parts/patch-bay";
@@ -480,6 +483,35 @@ function Pal(props: { pace: number; bounce: number }) {
 
 /** To make a part tunable, list its number props in `controls`. The sliders and the copied code both come from that. */
 export const demos: Record<string, Demo> = {
+  "hourglass-loader": {
+    tag: "HourglassLoader", fixed: ['label="Loading"'], size: [21, 24],
+    controls: { duration: control("Pour time", 2500, 12000, 500, 6500, "ms") },
+    auto: async (h, v) => {
+      await h.click(".hg-action"); await h.wait(v.duration * 0.35);
+      await h.click(".hg-action"); await h.wait(750);
+      await h.click(".hg-action"); await h.wait(v.duration * 0.85 + 600);
+      await h.click(".hg-action"); await h.wait(1800); h.restart(); await h.wait(500);
+    },
+    render: (v) => <HourglassLoader label="Loading" duration={v.duration} />,
+  },
+  "toilet-delete": {
+    tag: "ToiletDelete", fixed: ['files={[{ name: "Draft.pdf", size: "840 KB" }, { name: "Old-layout.png", size: "2.4 MB" }, { name: "Notes.txt", size: "12 KB" }]}'], size: [24, 33],
+    controls: { duration: control("Flush", 900, 2800, 100, 1700, "ms") },
+    auto: async (h, v) => {
+      await h.drag(".td-queue li:nth-child(1) .td-file-stage", 1, 16.2, 850); await h.wait(550);
+      await h.click(".td-queue li:nth-child(2) .td-file-stage"); await h.wait(550);
+      await h.click(".td-flush"); await h.wait(v.duration + 800);
+      await h.click(".td-undo"); await h.wait(1200); h.restart(); await h.wait(500);
+    },
+    render: (v) => <ToiletDelete files={[{ name: "Draft.pdf", size: "840 KB" }, { name: "Old-layout.png", size: "2.4 MB" }, { name: "Notes.txt", size: "12 KB" }]} duration={v.duration} />,
+  },
+  "coin-flip": {
+    tag: "CoinFlip", fixed: ['metal="gold"', 'initialSide="heads"'], size: [20, 22],
+    controls: { duration: control("Flip time", 600, 2000, 50, 1150, "ms"), turns: control("Turns", 1, 6, 1, 3, "") },
+    auto: async (h, v) => { await h.click(".coin-flip-button"); await h.wait(v.duration + 600); await h.drag(".coin-stage", 4.5, 1, 750); await h.wait(500); await h.click(".coin-spin-button"); await h.wait(1800); await h.click(".coin-spin-button"); await h.wait(700); h.restart(); await h.wait(500); },
+    render: (v) => <CoinFlip metal="gold" initialSide="heads" duration={v.duration} turns={v.turns} />,
+  },
+
   "hoop-upload": {
     tag: "HoopUpload", fixed: ['files={[{ name: "Court-side.png", size: "2.4 MB" }, { name: "Match-notes.pdf", size: "840 KB" }]}'], size: [25, 29], easing: [.3, .1, .5, .9],
     controls: { flightDuration: control("Flight", 250, 1200, 10, 540, "ms"), duration: control("Upload", 600, 2200, 100, 1400, "ms") },

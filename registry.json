@@ -4,6 +4,24 @@
   "homepage": "https://github.com/yohanes66/pagesandparts",
   "items": [
     {
+      "name": "hourglass-loader",
+      "type": "registry:item",
+      "title": "Hourglass loader",
+      "description": "A real-looking hourglass turns waiting into a tactile loading indicator. Watch the grains fall, then turn it over.",
+      "files": [
+        {
+          "path": "src/parts/hourglass-loader.tsx",
+          "type": "registry:file",
+          "target": "~/components/hourglass-loader.tsx"
+        },
+        {
+          "path": "src/parts/hourglass-loader.css",
+          "type": "registry:file",
+          "target": "~/components/hourglass-loader.css"
+        }
+      ]
+    },
+    {
       "name": "hoop-upload",
       "type": "registry:item",
       "title": "Hoop upload",
@@ -94,6 +112,24 @@
       ]
     },
     {
+      "name": "toilet-delete",
+      "type": "registry:item",
+      "title": "File flush",
+      "description": "Drop multiple files into a porcelain toilet and flush the selected queue. Undo restores the removed items.",
+      "files": [
+        {
+          "path": "src/parts/toilet-delete.tsx",
+          "type": "registry:file",
+          "target": "~/components/toilet-delete.tsx"
+        },
+        {
+          "path": "src/parts/toilet-delete.css",
+          "type": "registry:file",
+          "target": "~/components/toilet-delete.css"
+        }
+      ]
+    },
+    {
       "name": "loot-chest",
       "type": "registry:item",
       "title": "Loot chest",
@@ -180,6 +216,24 @@
           "path": "src/parts/agent-timeline.css",
           "type": "registry:file",
           "target": "~/components/agent-timeline.css"
+        }
+      ]
+    },
+    {
+      "name": "coin-flip",
+      "type": "registry:item",
+      "title": "Coin flip",
+      "description": "A dimensional metallic coin you can turn in your hand. Drag it to inspect both sides, then flip it.",
+      "files": [
+        {
+          "path": "src/parts/coin-flip.tsx",
+          "type": "registry:file",
+          "target": "~/components/coin-flip.tsx"
+        },
+        {
+          "path": "src/parts/coin-flip.css",
+          "type": "registry:file",
+          "target": "~/components/coin-flip.css"
         }
       ]
     },

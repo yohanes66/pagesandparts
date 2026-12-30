@@ -41,5 +41,8 @@
 @media (max-width: 760px) {
   /* This queue is taller than the small standalone parts. Give its actual names and controls room to read and tap. */
   .stage[data-part="hoop-upload"] { height: clamp(380px, 115vw, 480px); }
+  .stage[data-part="toilet-delete"] { height: clamp(430px, 136vw, 550px); }
+  .stage[data-part="toilet-delete"] .part, .stage[data-part="hourglass-loader"] .part, .stage[data-part="coin-flip"] .part { font-size: min(calc(92cqw / var(--w)), calc(90cqh / var(--h)), 26px); }
+  .stage[data-part="hourglass-loader"], .stage[data-part="coin-flip"] { height: clamp(340px, 95vw, 420px); }
   .states { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 }

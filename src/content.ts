@@ -71,6 +71,13 @@ export const items: Item[] = [
     sections: [["overview", "Home"], ["learn", "Adventure map"], ["lesson", "Interactive lesson"], ["missions", "Daily missions"], ["collection", "Collection"], ["profile", "Profile"]],
   }),
   component({
+    slug: "hourglass-loader", name: "Hourglass loader", type: "Experimental", topic: "SaaS", backdrop: "sky-steps", height: 360, file: "hourglass-loader",
+    description: "A real-looking hourglass turns waiting into a tactile loading indicator. Watch the grains fall, then turn it over.",
+    motion: "Sand drains through the narrow glass neck and accumulates in the lower chamber; the whole hourglass turns over for another cycle.",
+    input: "Start or pause the timer, and turn over the hourglass to run it again.",
+    prompt: "Build a genuinely dimensional hourglass loader in React with plain CSS and inline SVG. Use a recognizable transparent hourglass with curved bulbs, a narrow waist, realistic glass reflections, caps with depth, granular sand and a small moving stream. Show the top sand level decreasing and a pile accumulating below in sync with progress. Flip the whole object through 180 degrees when starting a new cycle. Communicate percentage and completion through clear typography and a status region. Offer start/pause and flip/reset controls, expose a numeric duration, optional controlled progress from 0 to 1, and a completion callback, cancel animation on unmount, and respect reduced motion. Use em-based sizing and no external assets or libraries.",
+  }),
+  component({
     slug: "hoop-upload", name: "Hoop upload", type: "Experimental", topic: "SaaS", backdrop: "sky-clouds", height: 380, file: "hoop-upload",
     description: "Throw files through a basketball hoop. Choose multiple files, see their names and progress, then send each one through the net.",
     motion: "The file follows an arc or snaps toward the ring on a direct drop. Its shadow moves below it, and the swish only completes when upload succeeds.",
@@ -104,6 +111,13 @@ export const items: Item[] = [
     motion: "Record grooves rotate as you seek, playback turns the platter and the needle reflects its position.",
     input: "Rotate the record by dragging, use the timeline, or use keyboard controls.",
     prompt: "Build a 23em-wide tactile turntable in React and CSS, with a rounded ivory mechanical chassis, recessed face, beveled edges and soft depth. Put a large black vinyl record on the left, with concentric grooves, warm burnt-orange label, silver spindle and a silver tonearm pivoting from the upper right toward the record. Below the face, align a dark square play/pause button, track title and small subtitle, elapsed/duration text and a slim orange progress slider. Rotate around the disc with pointer gestures to seek continuously by unwrapped angle; dragging from its center also scrubs. Animate the record during playback and let the tonearm track position. Accept duration, controlled position/playback and callbacks, include keyboard seeking and the range input, and respect pointer cancel and reduced motion. Demonstrate a silent timeline, without a music recording.",
+  }),
+  component({
+    slug: "toilet-delete", name: "File flush", type: "Experimental", topic: "SaaS", backdrop: "mint-leaf", height: 400, file: "toilet-delete",
+    description: "Drop multiple files into a porcelain toilet and flush the selected queue. Undo restores the removed items.",
+    motion: "File cards travel toward the bowl, then spiral into a swirling flush. The water settles and removed files can be restored.",
+    input: "Drag or tap files to stage them, use Flush explicitly, and Undo to restore the batch.",
+    prompt: "Build a playful but clear multi-file deletion interaction in React with plain CSS and inline SVG. Render a recognizable seated white porcelain toilet with a cistern, flush handle, oval rim, recessed bowl and blue water. Show a compact named file queue, with full filenames and individual staged states. Drag files into the bowl or select them via a tap and keyboard-accessible controls. Show a convincing staged preview; do not remove any file until the explicit Flush button is pressed. Animate water swirling down into the bowl and documents following the spiral, then show the removed count and an Undo action to restore the last batch. Allow a native multiple-file picker and external file drop to add local file descriptors, and preserve removed filenames until Undo or the next flush. Expose files, flush duration and callbacks. Respect reduced motion and pointer cancellation, keep controls clear and responsive, and never delete or transfer actual files in the demo.",
   }),
   component({
     slug: "loot-chest", name: "Loot chest", type: "Feedback", topic: "Game", backdrop: "ink-orbits", height: 360, file: "loot-chest",
@@ -146,6 +160,13 @@ export const items: Item[] = [
     demo: `${site.url}/previews/grove-hris`, folder: "grove-hris", stack: "React 19, TypeScript, Vite, TanStack Router", app: true,
     appGuidance: "Replace the fictional workspace and demo records, and connect a secure backend before processing real employee data.",
     sections: [["overview", "Overview"], ["people", "People"], ["time-off", "Time off"], ["attendance", "Attendance"], ["payroll", "Payroll"], ["documents", "Documents"], ["settings", "Settings"]],
+  }),
+  component({
+    slug: "coin-flip", name: "Coin flip", type: "Experimental", topic: "Game", backdrop: "lilac-ribbon", height: 350, file: "coin-flip",
+    description: "A dimensional metallic coin you can turn in your hand. Drag it to inspect both sides, then flip it.",
+    motion: "The engraved faces, beveled rim, thick edge and changing highlights rotate together; a flip arcs upward and settles onto one face.",
+    input: "Drag horizontally or vertically to rotate, or use the flip and rotation controls.",
+    prompt: "Build a fully dimensional original coin in React using CSS 3D transforms and inline SVG, without external assets. Show two distinct engraved faces, a beveled metal rim and a visible layered/reeded edge instead of a flat disc. Let mouse or touch drags rotate the coin around both axes with responsive highlights; add keyboard or button controls for turning. Flip the coin on an eased airborne trajectory with multiple full rotations, a changing grounded shadow and a convincing landing. Clearly announce the resulting face, expose numeric timing and rotation controls with callbacks, and support reduced motion and timer cleanup. No monetary wagering or real-world trademark.",
   }),
   component({
     slug: "paper-shredder", name: "Paper shredder", type: "Experimental", topic: "SaaS", backdrop: "sun-weave", height: 370, file: "paper-shredder",
