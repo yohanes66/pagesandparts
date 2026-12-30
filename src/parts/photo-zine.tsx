@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import "./photo-zine.css";
 
 export type ZinePage = {
@@ -31,15 +31,212 @@ const Print = memo(function Print({ page, number }: { page: ZinePage; number: nu
   </div>;
 });
 
-type Turn = { direction: 1 | -1; progress: number };
+// Page textures are made from the same editorial layout, then used for the
+// flat spread and for the moving, double-sided mesh. No external renderer.
+const pageW = 14, pageH = 18.5;
+type Paper = { canvas: HTMLCanvasElement; url: string };
+async function makePaper(page: ZinePage, number: number): Promise<Paper> {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 1024;
+  const ctx = c.getContext("2d")!; ctx.scale(c.width / pageW, c.height / pageH);
+  const cover = page.layout === "cover";
+  const ink = cover ? "#f5eed8" : "#272b24";
+  ctx.fillStyle = cover ? "#34413b" : "#f4f0e5"; ctx.fillRect(0, 0, pageW, pageH);
+  ctx.fillStyle = ink; ctx.textBaseline = "top";
+  const left = .94, width = pageW - left * 2;
+  let top = 1;
+  const text = (value: string, font: string, height: number, x: number, y: number, max: number, spacing = 0) => {
+    ctx.font = font; if ("letterSpacing" in ctx) ctx.letterSpacing = spacing + "px";
+    let lines: string[] = [];
+    for (const paragraph of value.split("\n")) {
+      let line = "";
+      for (const word of paragraph.split(" ")) {
+        const next = line ? line + " " + word : word;
+        if (line && ctx.measureText(next).width > max) { lines.push(line); line = word; } else line = next;
+      }
+      lines.push(line);
+    }
+    lines.forEach((line, i) => ctx.fillText(line, x, y + i * height));
+    if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
+    return lines.length * height;
+  };
+  if (page.kicker) top += text(page.kicker.toUpperCase(), "600 .49px system-ui", .735, left, top, width, .0784) + .37;
+  if (page.title) {
+    const size = cover ? 2.55 : page.layout === "editorial" ? 1.85 : 2.1;
+    top += text(page.title, `${size}px Georgia`, size * .92, left, top, width, -.055 * size) + size * .25;
+  }
+  // Reserve the caption's exact wrapped height, then fill the photo crop.
+  let captionHeight = 0;
+  if (page.caption) {
+    ctx.save(); ctx.globalAlpha = 0;
+    captionHeight = text(page.caption, "400 .58px system-ui", .84, left, 0, width);
+    ctx.restore();
+  }
+  const bottom = pageH - 1.55;
+  const photoBottom = bottom - (page.caption ? captionHeight + .44 : 0);
+  if (page.image) {
+    const img = new Image(); img.crossOrigin = "anonymous";
+    await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = () => reject(Error("Image unavailable")); img.src = page.image!; });
+    const h = Math.max(.1, photoBottom - top), scale = Math.max(width / img.width, h / img.height);
+    const sw = width / scale, sh = h / scale;
+    ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, left, top, width, h);
+  }
+  if (page.caption) text(page.caption, "400 .58px system-ui", .84, left, photoBottom + .44, width);
+  ctx.font = ".5px monospace"; ctx.textAlign = "right"; ctx.fillText(String(number + 1).padStart(2, "0"), pageW - .6, pageH - 1.1);
+  return { canvas: c, url: c.toDataURL("image/png") };
+}
+const columns = 44, rows = 24;
+type Grip = { y: number; vertical: number; pull: number };
+type Turn = { direction: 1 | -1; progress: number; grip: Grip };
+const restingGrip: Grip = { y: .5, vertical: 0, pull: 0 };
+
+// Integrate the tangent of each horizontal fiber starting at the actual
+// book spine. Fibers share vertices and deform differently near the grip;
+// the far corner stays near the flat spread as the held corner lifts.
+function paperMesh(turn: Turn, curl: number) {
+  const q = turn.direction === 1 ? turn.progress : 1 - turn.progress;
+  const p = turn.progress;
+  const v = turn.grip.vertical;
+  const lift = Math.sin(Math.PI * p);
+  const positions = new Float32Array((columns + 1) * (rows + 1) * 3);
+  const uv = new Float32Array((columns + 1) * (rows + 1) * 2);
+  for (let j = 0; j <= rows; j++) {
+    const t = j / rows, y = (t - .5) * pageH;
+    const dist = Math.abs(t - turn.grip.y);
+    const weight = Math.exp(-dist * dist * 5.5);
+    const corner = clamp(Math.abs(v) * 1.4 + turn.grip.pull * .18) * weight * (1 - p);
+    // The held corner turns before the rest, including when the pointer
+    // moves only vertically. The same sheet can twist in both directions.
+    const local = clamp(q + turn.direction * corner * .38 * Math.sin((1 - p) * Math.PI / 2));
+    const bend = (Math.sin(Math.PI * local) + corner * .6) * curl * Math.PI / 180;
+    let x = 0, z = .06;
+    for (let i = 0; i <= columns; i++) {
+      const u = i / columns;
+      const k = j * (columns + 1) + i;
+      const shift = clamp(v * .68, -.43, .43) * pageH * weight * (1 - p);
+      const deformation = shift * u * u;
+      positions.set([x, y + deformation, z + Math.sin(u * Math.PI / 2) * corner * .35], k * 3);
+      uv.set([u, t], k * 2);
+      if (i < columns) {
+        const next = (i + .5) / columns;
+        const angle = -Math.PI * local + bend * (next - .35);
+        // Reserve fiber length for vertical displacement instead of stretching it.
+        const slope = (2 * shift * next) / pageW;
+        const step = Math.sqrt(Math.max(.22, 1-slope*slope)) * pageW / columns;
+        x += Math.cos(angle) * step;
+        z -= Math.sin(angle) * step;
+      }
+    }
+  }
+  const normal = new Float32Array(positions.length);
+  const stride = columns + 1;
+  for (let j = 0; j <= rows; j++) for (let i = 0; i <= columns; i++) {
+    const k = (j * stride + i) * 3;
+    const a = (j * stride + Math.max(0, i - 1)) * 3, b = (j * stride + Math.min(columns, i + 1)) * 3;
+    const c = (Math.max(0, j - 1) * stride + i) * 3, d = (Math.min(rows, j + 1) * stride + i) * 3;
+    const ax = positions[b] - positions[a], ay = positions[b+1] - positions[a+1], az = positions[b+2] - positions[a+2];
+    const bx = positions[d] - positions[c], by = positions[d+1] - positions[c+1], bz = positions[d+2] - positions[c+2];
+    const nx = ay*bz-az*by, ny = az*bx-ax*bz, nz = ax*by-ay*bx;
+    const norm = Math.hypot(nx,ny,nz) || 1;
+    normal.set([nx/norm,ny/norm,nz/norm], k);
+  }
+  return { positions, uv, normal, lift: Math.max(lift, clamp(Math.abs(v) * 2) * (1 - p)) };
+}
+const triangles = new Uint16Array(columns * rows * 6);
+for (let y = 0, n = 0; y < rows; y++) for (let x = 0; x < columns; x++) {
+  const a = y * (columns + 1) + x, b = a + 1, c = a + columns + 1, d = c + 1;
+  triangles.set([a,c,b,b,c,d], n); n += 6;
+}
+
+type Renderer = { render: (front: Paper, back: Paper, turn: Turn, curl: number) => void; dispose: () => void };
+function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
+  const gl = canvas.getContext("webgl", { alpha: true, antialias: true, premultipliedAlpha: false });
+  if (!gl) return null;
+  const shader = (type: number, source: string) => {
+    const s = gl.createShader(type)!; gl.shaderSource(s,source); gl.compileShader(s);
+    if (!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(s) ?? "Shader error");
+    return s;
+  };
+  const vs = shader(gl.VERTEX_SHADER, `
+    attribute vec3 position, normal; attribute vec2 uv;
+    varying vec2 vUv; varying vec3 vNormal;
+    void main(){vUv=uv;vNormal=normal;
+      float w=1.0-position.z/100.0;
+      gl_Position=vec4(position.x/18.2, -position.y/16.65, -position.z/100.0, w);
+    }`);
+  const fs = shader(gl.FRAGMENT_SHADER, `
+    precision mediump float;
+    uniform sampler2D front, back; uniform float lift;
+    varying vec2 vUv; varying vec3 vNormal;
+    void main(){
+      vec3 n=normalize(vNormal);
+      bool facing=gl_FrontFacing;
+      vec3 rgb=facing?texture2D(front,vUv).rgb:texture2D(back,vec2(1.0-vUv.x,vUv.y)).rgb;
+      if(!facing)n=-n;
+      vec3 light=normalize(vec3(-0.42,-0.50,0.82));
+      float diffuse=abs(dot(n,light));
+      float reflection=pow(max(0.0,abs(dot(n,normalize(vec3(-0.3,-0.26,0.92))))),8.0);
+      float shade=1.0-lift*(0.26*(1.0-diffuse));
+      rgb=rgb*shade+vec3(1.0,0.96,0.85)*reflection*lift*0.19;
+      float edge=1.0-smoothstep(0.0,0.008,min(1.0-vUv.x,min(vUv.y,1.0-vUv.y)));
+      rgb=mix(rgb,vec3(.93,.9,.82),edge*lift*.28);
+      gl_FragColor=vec4(rgb,1.0);
+    }`);
+  const program=gl.createProgram()!;gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);
+  if(!gl.getProgramParameter(program,gl.LINK_STATUS)) throw Error("Could not link mesh");
+  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.clearColor(0,0,0,0);
+  const buffers=[gl.createBuffer()!,gl.createBuffer()!,gl.createBuffer()!];
+  const locations=["position","normal","uv"].map(n=>gl.getAttribLocation(program,n));
+  const index=gl.createBuffer()!;gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,index);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,triangles,gl.STATIC_DRAW);
+  const textures=[gl.createTexture()!,gl.createTexture()!];let previous: Paper[]=[];
+  function setTexture(paper: Paper,i: number) {
+    gl!.activeTexture(gl!.TEXTURE0+i);gl!.bindTexture(gl!.TEXTURE_2D,textures[i]);
+    if(previous[i]===paper)return;
+    gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_WRAP_S,gl!.CLAMP_TO_EDGE);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_WRAP_T,gl!.CLAMP_TO_EDGE);
+    gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MIN_FILTER,gl!.LINEAR_MIPMAP_LINEAR);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MAG_FILTER,gl!.LINEAR);
+    gl!.texImage2D(gl!.TEXTURE_2D,0,gl!.RGBA,gl!.RGBA,gl!.UNSIGNED_BYTE,paper.canvas);gl!.generateMipmap(gl!.TEXTURE_2D);
+  }
+  gl.uniform1i(gl.getUniformLocation(program,"front"),0);gl.uniform1i(gl.getUniformLocation(program,"back"),1);
+  return {
+    render(front,back,turn,curl) {
+      const ratio=Math.min(devicePixelRatio||1,2);
+      const w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
+      if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+      gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+      setTexture(front,0);setTexture(back,1);previous=[front,back];
+      const {positions,normal,uv,lift}=paperMesh(turn,curl);
+      [positions,normal,uv].forEach((data,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,buffers[i]);gl.bufferData(gl.ARRAY_BUFFER,data,gl.DYNAMIC_DRAW);gl.enableVertexAttribArray(locations[i]);gl.vertexAttribPointer(locations[i],i===2?2:3,gl.FLOAT,false,0,0);});
+      gl.uniform1f(gl.getUniformLocation(program,"lift"),lift);gl.drawElements(gl.TRIANGLES,triangles.length,gl.UNSIGNED_SHORT,0);
+    },
+    dispose(){buffers.forEach(b=>gl.deleteBuffer(b));gl.deleteBuffer(index);textures.forEach(t=>gl.deleteTexture(t));gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);}
+  };
+}
+
 export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: Props) {
   const count = Math.max(1, Math.ceil(pages.length / 2));
   const [spread, setSpread] = useState(0);
   const current = Math.min(spread, count - 1);
   const [turn, setTurn] = useState<Turn | null>(null);
   const active = useRef<Turn | null>(null);
+  const surface = useRef<HTMLCanvasElement>(null);
+  const renderer = useRef<Renderer | null>(null);
+  const [meshReady, setMeshReady] = useState(false);
+  const [papers, setPapers] = useState<Paper[]>([]);
+  useEffect(() => {
+    let valid = true;
+    Promise.all(Array.from({length: count * 2}, (_, i) => makePaper(pages[i] ?? blank,i)))
+      .then(result=>{if(valid)setPapers(result);}).catch(()=>{if(valid)setPapers([]);});
+    return ()=>{valid=false;};
+  }, [pages,count]);
+  useEffect(()=>{
+    const canvas=surface.current;
+    if(!canvas)return;
+    try {renderer.current=createRenderer(canvas);setMeshReady(!!renderer.current);} catch {setMeshReady(false);}
+    const lost=(e:Event)=>{e.preventDefault();setMeshReady(false);};
+    canvas.addEventListener("webglcontextlost",lost);
+    return()=>{canvas.removeEventListener("webglcontextlost",lost);renderer.current?.dispose();renderer.current=null;};
+  },[]);
   const frame = useRef(0);
-  const pointer = useRef<{ id: number; x: number; width: number; direction: 1 | -1; last: number; time: number; velocity: number } | null>(null);
+  const pointer = useRef<{ id: number; x: number; y: number; height: number; gripY: number; width: number; direction: 1 | -1; last: number; time: number; velocity: number } | null>(null);
   const reduced = useRef(false);
   const at = (n: number) => pages[n] ?? blank;
   const update = (t: Turn | null) => { active.current = t; setTurn(t); };
@@ -53,20 +250,20 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
     update(null);
     if (complete) { const next = clamp(current + direction, 0, count - 1); setSpread(next); onSpreadChange?.(next); }
   }
-  function settle(direction: 1 | -1, from: number, complete: boolean) {
+  function settle(direction: 1 | -1, from: number, complete: boolean, grip: Grip = restingGrip) {
     cancelAnimationFrame(frame.current);
     const to = complete ? 1 : 0;
-    if (reduced.current || Math.abs(from - to) < .002) { finish(direction, complete); return; }
+    if (reduced.current || (Math.abs(from - to) < .002 && Math.abs(grip.vertical) < .002 && grip.pull < .002)) { finish(direction, complete); return; }
     const start = performance.now();
-    const ms = Math.max(120, clamp(Number.isFinite(duration) ? duration : 780, 180, 5000) * Math.abs(to - from));
+    const ms = Math.max(220, clamp(Number.isFinite(duration) ? duration : 780, 180, 5000) * Math.max(Math.abs(to - from), Math.abs(grip.vertical)*.65, grip.pull*.4));
     const tick = (now: number) => {
       const t = clamp((now - start) / ms);
       const eased = 1 - (1 - t) ** 3;
-      update({ direction, progress: from + (to - from) * eased });
+      update({ direction, progress: from + (to - from) * eased, grip:{ y:grip.y, vertical:grip.vertical*(1-eased), pull:grip.pull*(1-eased) } });
       if (t < 1) frame.current = requestAnimationFrame(tick);
       else finish(direction, complete);
     };
-    update({ direction, progress: from });
+    update({ direction, progress: from, grip });
     frame.current = requestAnimationFrame(tick);
   }
   function navigate(direction: 1 | -1) {
@@ -78,9 +275,9 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
     const bounds = e.currentTarget.getBoundingClientRect();
     const direction = e.clientX >= bounds.left + bounds.width / 2 ? 1 : -1;
     if (current + direction < 0 || current + direction >= count) return;
-    pointer.current = { id: e.pointerId, x: e.clientX, width: bounds.width, direction, last: e.clientX, time: performance.now(), velocity: 0 };
+    pointer.current = { id: e.pointerId, x: e.clientX, y:e.clientY, height:bounds.height, gripY:clamp((e.clientY-bounds.top)/bounds.height), width: bounds.width, direction, last: e.clientX, time: performance.now(), velocity: 0 };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
-    update({ direction, progress: 0 });
+    update({ direction, progress: 0, grip:{y:pointer.current.gripY,vertical:0,pull:0} });
   }
   function move(e: PointerEvent<HTMLDivElement>) {
     const p = pointer.current; if (!p || p.id !== e.pointerId) return;
@@ -88,27 +285,36 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
     p.velocity = (p.last - e.clientX) * p.direction / Math.max(1, now - p.time);
     p.last = e.clientX; p.time = now;
     const progress = clamp((p.x - e.clientX) * p.direction / (p.width * .64));
-    if (!reduced.current) update({ direction: p.direction, progress });
+    const vertical = clamp((e.clientY - p.y) / p.height, -1.2, 1.2);
+    const pull = clamp(Math.hypot(e.clientX-p.x,e.clientY-p.y)/(p.width*.65));
+    if (!reduced.current) update({ direction: p.direction, progress, grip:{y:p.gripY,vertical,pull} });
   }
   function up(e: PointerEvent<HTMLDivElement>, cancel = false) {
     const p = pointer.current; if (!p || p.id !== e.pointerId) return;
     pointer.current = null;
     const distance = (p.x - e.clientX) * p.direction;
     const progress = active.current?.progress ?? 0;
-    const tap = Math.abs(e.clientX - p.x) < 5;
+    const tap = Math.hypot(e.clientX - p.x,e.clientY-p.y) < 5;
     const complete = !cancel && (tap || distance > p.width * .23 || (distance > 12 && performance.now() - p.time < 90 && p.velocity > .3));
-    settle(p.direction, progress, complete);
+    settle(p.direction, progress, complete, active.current?.grip);
   }
   // A developable sheet: integrate tangent angles along the paper from the
   // bound spine. Each narrow strip has a front, reverse and local illumination.
   // At both endpoints it becomes a perfectly flat page (no image cross-fade).
   const turning = turn ? current + (turn.direction === -1 ? -1 : 0) : current;
   const q = turn ? (turn.direction === 1 ? turn.progress : 1 - turn.progress) : 0;
+  const useMesh = meshReady && papers.length === count * 2;
+  const flex = clamp(Number.isFinite(curl) ? curl : 65, 0, 95);
+  useLayoutEffect(()=>{
+    if(useMesh && turn && papers[turning*2+1] && papers[turning*2+2]){
+      renderer.current?.render(papers[turning*2+1],papers[turning*2+2],turn,flex);
+    }
+  },[turn,turning,flex,useMesh,papers]);
   let x = 0, z = 0;
   const bend = Math.sin(Math.PI * q) * clamp(Number.isFinite(curl) ? curl : 65, 0, 95) * Math.PI / 180;
   const leaf = Array.from({ length: strips }, (_, i) => {
     const u = (i + .5) / strips;
-    const a = -Math.PI * q + bend * (u - .4);
+    const a = -Math.PI * q + bend * (u - .4) - (turn?.direction ?? 1) * Math.abs(turn?.grip.vertical ?? 0) * u * .8;
     const angle = a * 180 / Math.PI;
     const highlight = Math.exp(-Math.pow((Math.abs(angle + 33) - 7) / 35, 2)) * Math.sin(q * Math.PI) * .40;
     const shadow = Math.sin(q * Math.PI) * (.08 + .24 * Math.abs(Math.sin(a)));
@@ -119,7 +325,7 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
       "--slice-shadow": shadow,
       "--slice-count": strips,
       "--slice-index": i,
-      transform: `translate3d(${x * strips * 100}%,0,${(z * 14 + .055)}em) rotateY(${angle}deg)`,
+      transform: `translate3d(${x * strips * 100}%,${(turn?.grip.vertical ?? 0)*u*u*4}em,${(z * 14 + .055)}em) rotateY(${angle}deg)`,
     } as CSSProperties;
     x += Math.cos(a) / strips; z -= Math.sin(a) / strips;
     return style;
@@ -129,24 +335,24 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
   return <div className="photo-zine" role="region" aria-label="Photo zine" onKeyDown={e => {
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); navigate(e.key === "ArrowRight" ? 1 : -1); }
   }}>
-    <div className="zine-book" tabIndex={0} aria-label="Open book. Drag either page or use left and right arrow keys." onPointerDown={down} onPointerMove={move} onPointerUp={e => up(e)} onPointerCancel={e => up(e, true)} onLostPointerCapture={e => { if (pointer.current) up(e, true); }}>
+    <div className="zine-book" tabIndex={0} aria-label="Open book. Hold a corner and pull in any direction, or use left and right arrow keys." onPointerDown={down} onPointerMove={move} onPointerUp={e => up(e)} onPointerCancel={e => up(e, true)} onLostPointerCapture={e => { if (pointer.current) up(e, true); }}>
       <div className="zine-cover-edge" aria-hidden="true"/>
       <div className="zine-stack zine-stack-left" aria-hidden="true"/>
       <div className="zine-stack zine-stack-right" aria-hidden="true"/>
-      <div className="zine-static zine-left"><Print page={at(left * 2)} number={left * 2}/></div>
-      <div className="zine-static zine-right"><Print page={at(right * 2 + 1)} number={right * 2 + 1}/></div>
-      <div className="zine-gutter" aria-hidden="true"/>
-      {turn && <><div className="zine-cast-shadow" aria-hidden="true" style={{ "--lift": Math.sin(Math.PI * q), "--shadow-x": `${(1 - q) * 50}%` } as CSSProperties}/>
-        <div className="zine-leaf" aria-hidden="true">
+      <div className="zine-static zine-left"><Print page={at(left * 2)} number={left * 2}/>{useMesh && <img className="zine-texture" src={papers[left*2].url} alt="" aria-hidden="true" draggable={false}/>}</div>
+      <div className="zine-static zine-right"><Print page={at(right * 2 + 1)} number={right * 2 + 1}/>{useMesh && <img className="zine-texture" src={papers[right*2+1].url} alt="" aria-hidden="true" draggable={false}/>}</div>
+      <div className="zine-gutter" aria-hidden="true"/><canvas ref={surface} className="zine-mesh" aria-hidden="true" style={{visibility:useMesh&&turn?"visible":"hidden"}}/>
+      {turn && <><div className="zine-cast-shadow" aria-hidden="true" style={{ "--lift": Math.max(Math.sin(Math.PI * q), Math.abs(turn.grip.vertical)*.7), "--shadow-x": `${(1-q)*70+15}%`, "--shadow-y": `${turn.grip.y*100}%` } as CSSProperties}/>
+        {!useMesh && <div className="zine-leaf" aria-hidden="true">
           {leaf.map((style, i) => <div className="zine-strip" style={style} key={i}>
             <div className="zine-face zine-front"><div className="zine-slice-print"><Print page={at(turning * 2 + 1)} number={turning * 2 + 1}/></div><div className="zine-paper-light"/></div>
             <div className="zine-face zine-back"><div className="zine-slice-print"><Print page={at(turning * 2 + 2)} number={turning * 2 + 2}/></div><div className="zine-paper-light"/></div>
           </div>)}
-        </div></>}
+        </div>}</>}
     </div>
     <div className="zine-controls">
       <button type="button" className="zine-prev" aria-label="Previous spread" disabled={current === 0 || !!turn} onClick={() => navigate(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
-      <div className="zine-counter" aria-live="polite"><strong>{String(current + 1).padStart(2,"0")} / {String(count).padStart(2,"0")}</strong><span>Drag to turn a page</span></div>
+      <div className="zine-counter" aria-live="polite"><strong>{String(current + 1).padStart(2,"0")} / {String(count).padStart(2,"0")}</strong><span>Hold & pull a corner</span></div>
       <button type="button" className="zine-next" aria-label="Next spread" disabled={current === count - 1 || !!turn} onClick={() => navigate(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
     </div>
   </div>;

@@ -13,7 +13,8 @@ export const demo: Demo = {
   tag: "PhotoZine", fixed: ["pages={pages}"], size: [28, 23],
   controls: { duration: control("Turn time", 300, 1600, 50, 780, "ms"), curl: control("Paper flex", 20, 95, 5, 65, "deg") },
   auto: async (h, v) => {
-    await h.drag(".zine-right", -19, 0, 1000); await h.wait(v.duration + 1100);
+    await h.drag(".zine-right", -3, -5, 850); await h.wait(v.duration + 500);
+    await h.drag(".zine-right", -19, 3, 1000); await h.wait(v.duration + 1100);
     await h.click(".zine-next"); await h.wait(v.duration + 1400);
     await h.click(".zine-prev"); await h.wait(v.duration + 800);
     await h.click(".zine-prev"); await h.wait(v.duration + 1300);

@@ -56,6 +56,9 @@ for (const part of experimental.results) {
   assert(source.files.every((file) => file.content.length > 0));
 }
 console.log("Experimental: all eight components discoverable with complete source.");
+const zine = await tool("get_component", {slug:"photo-zine"});
+assert(zine.files[0].content.includes("paperMesh") && zine.files[0].content.includes("grip.vertical"));
+assert(zine.input.includes("vertically or diagonally"));
 const templates = await tool("list_templates", {});
 assert(templates.total >= 7);
 const grove = await tool("get_template", { slug: "grove-hris" });
