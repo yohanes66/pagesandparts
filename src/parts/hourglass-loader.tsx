@@ -165,9 +165,8 @@ export function HourglassLoader({
 
   // The grains form a widening angle-of-repose mound, then the whole sand bed rises.
   const spread = Math.min(77, 83 * Math.sqrt(p));
-  // The visible inner floor sits at the top of the lower ferrule, not behind it.
-  // Align the pile’s toe to this plane from its very first grains.
-  const floor = 216;
+  // Sand rests on the inside face of the glass foot seated in the wooden base.
+  const floor = 220;
   const bed = floor - Math.max(0, p - 0.16) * 51;
   const apex = bed - (6 + 16 * Math.min(1, p / 0.25)) * Math.min(1, Math.sqrt(p) * 4);
   const lowerPoints = Array.from({ length: 51 }, (_, i) => {
@@ -244,6 +243,12 @@ export function HourglassLoader({
             </g>
           </defs>
           <g className="hg-turn">
+            {/* Draw the bottom cap behind the vessel: its top face supports the glass,
+                rather than masking the bulb like a floating disk in front of it. */}
+            <use href={`#${id}-cap`} transform="translate(0 214)"/>
+            <ellipse cx="90" cy="225.8" rx="52" ry="6.5" fill="#39291e" opacity=".8"/>
+            <ellipse cx="90" cy="225.2" rx="49.4" ry="5.1" fill="#ad8a60" stroke="#e0bd84" strokeWidth=".75"/>
+            <ellipse cx="90" cy="224" rx="47" ry="5.35" fill="#b0c5c7" fillOpacity=".57" stroke="#667e80" strokeOpacity=".64" strokeWidth=".9"/>
             <path d={glass} fill={url("glass")} stroke={url("edge")} strokeWidth="2"/>
             <path d={chamber} stroke="#5c7c88" strokeWidth=".66" opacity=".36"/>
             <g clipPath={url("inside")}>
@@ -275,8 +280,10 @@ export function HourglassLoader({
               <path d="M138 42C144 55 140 72 135 81M138 210C144 197 140 180 135 171" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" opacity=".51"/>
             </g>
             <ellipse cx="90" cy="32" rx="47" ry="5" stroke="#e8f3f4" strokeWidth="1" opacity=".48"/>
+            {/* The lower glass flange projects onto the centre of the exposed cap. */}
+            <path d="M43 223.8C43 228.5 64 230.5 90 230.5S137 228.5 137 223.8" fill="none" stroke="#647b7e" strokeOpacity=".7" strokeWidth="1.2" strokeLinecap="round"/>
+            <path d="M45 223.8C57 227.8 75 228.7 90 228.7S123 227.8 135 223.8" fill="none" stroke="#e9f8f8" strokeOpacity=".83" strokeWidth="1.15" strokeLinecap="round"/>
             <use href={`#${id}-cap`}/>
-            <use href={`#${id}-cap`} transform="translate(0 214)"/>
           </g>
         </svg>
       </div>
