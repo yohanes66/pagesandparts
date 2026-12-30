@@ -148,7 +148,7 @@ for (const page of pages.filter((page) => !page.startsWith("previews/"))) {
   assert(/<header\b[^>]*id="top"/.test(html), `${page} missing global header target`);
   assert(!footer.includes('href="#top"'), `${page} redundant footer back-to-top link`);
   assert(footer.includes("footer-signature") && footer.includes("Request a template or part"), `${page} missing editorial footer signature or request action`);
-  assert(html.includes('href="/favicon.svg?v=4"'), `${page} missing updated favicon URL`);
+  assert(html.includes('href="/favicon.svg?v=5"'), `${page} missing updated favicon URL`);
 }
 console.log("Global footer navigation and anchors verified.");
 

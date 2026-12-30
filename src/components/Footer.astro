@@ -6,7 +6,7 @@ const repo = `https://github.com/${site.components}`;
 ---
 <footer class="site-footer" id="end">
   <div class="footer-intro">
-    <p>Small parts.<br />Better pages.</p>
+    <p><span>Small parts.</span> <span>Better pages.</span></p>
     <a class="footer-request" href={requests.ask}>Request a template or part</a>
   </div>
   <nav class="footer-nav" aria-label="Footer">
@@ -35,53 +35,63 @@ const repo = `https://github.com/${site.components}`;
 </footer>
 <style>
   .site-footer {
-    --footer-text: #152145;
-    --footer-muted: #334977;
-    --footer-line: rgb(27 53 105 / .17);
+    --footer-text: var(--text);
+    --footer-muted: var(--muted);
     position: relative;
     isolation: isolate;
     margin-top: 64px;
-    padding: 42px var(--gutter) 22px;
+    padding: 46px var(--gutter) 18px;
     color: var(--footer-text);
-    background: linear-gradient(164deg, #fff 0%, #f6f9ff 20%, #e2ebff 43%, #b7ceff 69%, #83a6f9 100%);
+    background: linear-gradient(180deg, var(--page) 0%, light-dark(#fafaf8, #101118) 100%);
   }
-  /* Fine, static mineral-like grain across the gradient. Keep it below the
-     content so it never reduces the letterforms' clarity or traps clicks. */
+  /* The only texture is a fine neutral grain below the navigation, behind
+     the oversized lettering. No visible divider or decorative panel. */
   .site-footer::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: 42% 0 0;
     z-index: -1;
     pointer-events: none;
-    opacity: .15;
+    opacity: .085;
+    mask-image: linear-gradient(180deg, transparent, #000 55%, #000);
     mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='176' viewBox='0 0 176 176'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='176' height='176'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)'/%3E%3C/svg%3E");
     background-size: 176px 176px;
   }
-  .site-footer :global(a:focus-visible) { outline-color: #284cc5; }
-  .footer-intro { display: flex; justify-content: space-between; align-items: center; gap: 26px; padding-bottom: 32px; border-bottom: 1px solid var(--footer-line); }
-  .footer-intro p { font-size: clamp(29px, 4vw, 56px); line-height: 1.02; letter-spacing: -.045em; font-weight: 560; }
-  .footer-request { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; padding: 0 18px; border-radius: 9px; background: #274acb; color: #fff; font-size: 14px; font-weight: 600; }
-  .footer-request:hover { background: #203eaf; }
-  .footer-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 18px; padding: 28px 0 38px; }
-  .footer-group { display: grid; justify-items: start; align-content: start; min-width: 0; }
-  .footer-group h2 { color: var(--footer-muted); font: 500 11px/1.4 var(--mono); letter-spacing: .03em; text-transform: uppercase; margin: 0 0 9px; }
-  .footer-group a { display: inline-flex; align-items: center; min-height: 42px; font-size: 15px; font-weight: 450; letter-spacing: -.01em; max-width: 100%; }
+  :global([data-theme="dark"]) .site-footer::before { mix-blend-mode: soft-light; opacity: .15; }
+  .footer-intro { display: grid; justify-items: center; text-align: center; gap: 20px; padding-block: 6px 0; }
+  .footer-intro p { max-width: 100%; font-size: clamp(29px, 3.4vw, 49px); line-height: 1.08; letter-spacing: -.045em; font-weight: 560; }
+  .footer-request { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 19px; border-radius: 999px; background: var(--action); color: var(--action-text); font-size: 14px; font-weight: 580; }
+  .footer-request:hover { opacity: .86; }
+  .footer-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 24px; padding: 42px 0 30px; max-width: 670px; margin-inline: auto; text-align: center; }
+  .footer-group { display: grid; justify-items: center; align-content: start; min-width: 0; }
+  .footer-group h2 { color: var(--footer-muted); font: 500 11px/1.4 var(--mono); letter-spacing: .04em; text-transform: uppercase; margin: 0 0 5px; }
+  .footer-group a { display: inline-flex; align-items: center; min-height: 40px; font-size: 15px; font-weight: 450; letter-spacing: -.01em; max-width: 100%; }
   .footer-group a:hover, .by:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .footer-signature { container-type: inline-size; display: flex; align-items: center; justify-content: center; padding-block: 12px 10px; }
-  .footer-signature :global(.signature-name) { display: block; width: 100%; max-width: 100%; height: auto; color: #172d71; }
-  .footer-bottom { display: flex; justify-content: center; align-items: center; padding-top: 16px; }
+  .footer-signature { display: flex; align-items: center; justify-content: center; margin-inline: auto; padding-block: 12px 0; max-width: 1440px; }
+  /* The wordmark remains crisp along its top edge and fades into the neutral
+     surface at the bottom, rather than coloring the entire footer. */
+  .footer-signature :global(.signature-name) {
+    display: block;
+    width: 100%;
+    height: auto;
+    color: light-dark(#5a5a57, #c0c0c3);
+    opacity: .38;
+    mask-image: linear-gradient(180deg, #000 0%, #000 24%, rgb(0 0 0 / .68) 58%, transparent 100%);
+  }
+  .footer-bottom { display: flex; justify-content: center; align-items: center; padding-top: 5px; }
   .by { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; padding-block: 3px; color: var(--footer-muted); font-size: 12px; line-height: 1.15; font-weight: 450; }
   .by :global(svg) { display: block; color: var(--footer-text); }
   @media (max-width: 760px) {
-    .site-footer { margin-top: 44px; padding-block: 26px 16px; }
-    .footer-intro { align-items: start; flex-direction: column; gap: 18px; padding-bottom: 24px; }
-    .footer-intro p { font-size: 34px; }
-    .footer-request { min-height: 44px; padding-inline: 14px; font-size: 13px; }
-    .footer-nav { gap: 12px; padding: 22px 0 25px; }
-    .footer-group h2 { margin-bottom: 6px; font-size: 10px; }
+    .site-footer { margin-top: 44px; padding-block: 28px 13px; }
+    .footer-intro { gap: 17px; }
+    .footer-intro p { max-width: 300px; font-size: 31px; }
+    .footer-intro p span { display: block; }
+    .footer-request { font-size: 13px; min-height: 44px; }
+    .footer-nav { gap: 10px; padding: 24px 0 10px; }
+    .footer-group h2 { font-size: 10px; }
     .footer-group a { min-height: 44px; font-size: 13px; }
-    .footer-signature { padding-block: 12px 8px; }
-    .footer-bottom { padding-top: 10px; }
+    .footer-signature { padding-block: 8px 0; }
+    .footer-bottom { padding-top: 4px; }
   }
 </style>
