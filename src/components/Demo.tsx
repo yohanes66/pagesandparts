@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { demos } from "./demos";
+import { Suspense, use, useEffect, useRef, useState, type CSSProperties } from "react";
+import type { Demo as Spec } from "./demo-kit";
 import "./demos.css";
 
 /** What a demo script can do. Every action is a normal DOM event, so the parts need no demo code of their own. */
@@ -23,13 +23,28 @@ export type Hands = {
 const pick = ({ clientX, clientY, pointerType, pointerId }: PointerEvent) => ({ clientX, clientY, pointerType, pointerId });
 const ease = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2);
 
+// One small file per demo, so a page only loads the ones you get to see.
+const files = import.meta.glob<Spec>("./demos/*.tsx", { import: "demo" });
+const loading: Record<string, Promise<Spec>> = {};
+const load = (slug: string) => {
+  const file = files[`./demos/${slug}.tsx`]();
+  // After a new release the old file can be gone. Waiting forever leaves the part from the server in its place.
+  return import.meta.env.SSR ? file : file.catch(() => new Promise<Spec>(() => {}));
+};
+/** Needs a <Suspense> above it. */
+export const useDemo = (slug: string) => use((loading[slug] ??= load(slug)));
+export const defaults = (demo: Spec) => Object.fromEntries(Object.entries(demo.controls).map(([k, c]) => [k, c.value]));
+
 type Props = { slug: string; values?: Record<string, number>; auto?: boolean };
 
 /** Shows one part at the size of its container. With `auto` it plays itself until someone takes over. */
-export function Demo({ slug, values, auto }: Props) {
-  const demo = demos[slug];
-  const currentValues = useRef(values ?? defaults(slug));
-  currentValues.current = values ?? defaults(slug);
+export const Demo = (props: Props) => <Suspense><Stage {...props} /></Suspense>;
+
+function Stage({ slug, values, auto }: Props) {
+  const demo = useDemo(slug);
+  const now = values ?? defaults(demo);
+  const currentValues = useRef(now);
+  currentValues.current = now;
   const root = useRef<HTMLDivElement>(null);
   const cursor = useRef<SVGSVGElement>(null);
   const [run, setRun] = useState(0);
@@ -204,15 +219,16 @@ export function Demo({ slug, values, auto }: Props) {
     };
   }, [auto, taken, demo]);
 
+  // On screen now, so the pictures that are still hidden (another pose, the next slide) should be ready too.
+  useEffect(() => root.current!.querySelectorAll<HTMLImageElement>("img[loading]").forEach((img) => { img.loading = "eager"; }), []);
+
   const [w, h] = demo.size;
   return (
     <div className="fit">
       <div className="part" ref={root} style={{ "--w": w, "--h": h } as CSSProperties}>
-        <div key={run} className="part-inner">{demo.render(values ?? defaults(slug), !!auto && !taken)}</div>
+        <div key={run} className="part-inner">{demo.render(now, !!auto && !taken)}</div>
         {auto && <svg className="part-cursor" ref={cursor} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8.2-6.3 1.6L9.4 19z" /></svg>}
       </div>
     </div>
   );
 }
-
-export const defaults = (slug: string) => Object.fromEntries(Object.entries(demos[slug].controls).map(([k, c]) => [k, c.value]));

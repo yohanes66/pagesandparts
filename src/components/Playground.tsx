@@ -1,7 +1,6 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { Suspense, useState, type CSSProperties, type ReactNode } from "react";
 import icons from "./icons.json";
-import { Demo, defaults } from "./Demo";
-import { demos } from "./demos";
+import { Demo, defaults, useDemo } from "./Demo";
 
 const backdrops = Object.entries(import.meta.glob<{ src: string }>("../assets/backdrops/*.webp", { eager: true, import: "default" }))
   .map(([path, image]) => ({ name: path.split("/").pop()!.replace(".webp", ""), src: image.src }));
@@ -27,9 +26,11 @@ type Props = {
   children?: ReactNode;
 };
 
-export function Playground({ slug, file, backdrop, prompt, files, head, states, tsx, css, children }: Props) {
-  const part = demos[slug];
-  const [values, setValues] = useState(() => defaults(slug));
+export const Playground = (props: Props) => <Suspense><Board {...props} /></Suspense>;
+
+function Board({ slug, file, backdrop, prompt, files, head, states, tsx, css, children }: Props) {
+  const part = useDemo(slug);
+  const [values, setValues] = useState(() => defaults(part));
   const [run, setRun] = useState(0);
   const [slow, setSlow] = useState(false);
   const [bg, setBg] = useState(() => backdrops.findIndex((b) => b.name === backdrop));
