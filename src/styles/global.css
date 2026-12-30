@@ -16,6 +16,13 @@
   --action-text: light-dark(#fff, #0c0d1c);
   --cobalt: #2b3bff;
   --focus: light-dark(#2b3bff, #a9d4ff);
+  /* Restrained tactile finish for selected navigation and primary actions.
+     Inputs, utility buttons and inactive controls intentionally stay flat. */
+  --tab-track: light-dark(#ecedf2, #1b1d2b);
+  --tab-selected: linear-gradient(180deg, light-dark(#fff, #2b2e40), light-dark(#f8f8fb, #242638));
+  --tab-highlight: inset 0 1px light-dark(rgb(255 255 255 / .85), rgb(255 255 255 / .08));
+  --action-finish: linear-gradient(180deg, light-dark(#26293b, #fff), light-dark(#101221, #eef0f6));
+
 
   --sans: "Geist Variable", system-ui, sans-serif;
   --mono: "Geist Mono Variable", ui-monospace, monospace;
@@ -68,12 +75,12 @@ code, pre { font: 400 13px/1.7 var(--mono); letter-spacing: -0.01em; }
   height: 40px;
   padding: 0 16px;
   border-radius: 12px;
-  background: var(--action);
+  background: var(--action-finish);
   color: var(--action-text);
   transition: opacity 0.15s;
 }
 .btn:hover { opacity: 0.86; }
-.btn.secondary { border: 1px solid var(--hairline); background: var(--page); color: var(--text); }
+.btn.secondary { border: 1px solid var(--hairline); background: var(--page); color: var(--text); box-shadow: none; }
 .btn.secondary:hover { opacity: 1; background: var(--sunken); }
 
 /* Moving around. Everything that reacts to you does so with the same short, soft timing.

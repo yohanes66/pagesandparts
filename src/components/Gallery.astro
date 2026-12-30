@@ -268,10 +268,11 @@ const tally = (of: typeof topicOf) => {
   .step[data-step="1"] { left: auto; right: 0; }
   .step[data-step="1"] :global(svg) { rotate: -90deg; }
   [data-before] > .step[data-step="-1"], [data-after] > .step[data-step="1"] { display: grid; }
-  .chips button { flex: none; height: 38px; padding: 0 16px; border-radius: 10px; background: var(--sunken); white-space: nowrap; }
-  .chips span { margin-left: 3px; font-weight: 400; opacity: 0.7; font-variant-numeric: tabular-nums; }
+  .chips button { flex: none; height: 38px; padding: 0 16px; border-radius: 10px; background: var(--sunken); white-space: nowrap; font-weight: 400; color: var(--muted); }
+  .chips span { margin-left: 3px; font-weight: 400; font-variant-numeric: tabular-nums; }
   @media (hover: hover) { .chips button:hover { background: var(--hairline); } }
-  .chips button[aria-pressed="true"] { background: var(--action); color: var(--action-text); }
+  .chips button[aria-pressed="true"] { background: var(--action-finish); color: var(--action-text); font-weight: 500; }
+  .chips button[aria-pressed="true"] span { opacity: .8; }
   .total { margin-right: auto; color: var(--muted); }
   /* Next to the chips the number is already in the chosen chip. */
   @media (min-width: 761px) { .filter:not([hidden]) + .total { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
