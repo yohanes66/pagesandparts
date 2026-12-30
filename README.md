@@ -118,7 +118,7 @@ Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocke
 | `src/components/demos` | One file per component: how it plays itself, and its sliders. A page only loads the ones on screen |
 | `src/assets/backdrops` | The patterned backgrounds |
 | `public/films` | Recordings and posters of the templates |
-| `src/assets/wordmark.svg` | Pages & Parts script wordmark, shared by header and footer (Playball, SIL OFL; see `src/assets/wordmark-license.txt`) |
+| `src/assets/wordmark.svg` | Custom Pages & Parts lettering, shared by header and footer, vector-traced from original generated artwork |
 | `src/assets/logo.svg` and `public/favicon.svg` | Script P&P monogram and matching favicon |
 | `src/components/Footer.astro` | Shared footer, navigation and creator credit |
 | `.github/preview.png`, `.github/templates.webp`, `.github/mcp-guide.webp`, `.github/experimental.webp` | README screenshots of the current gallery, templates, MCP guide and Experimental collection |
