@@ -52,6 +52,7 @@ export function HourglassLoader({
   const [phase, setPhase] = useState<Phase>(auto ? "running" : "ready");
   const [amount, setAmount] = useState(0);
   const [settle, setSettle] = useState(1);
+  const [turns, setTurns] = useState(0);
   const [manual, setManual] = useState(false);
   const [visible, setVisible] = useState(true);
   const [reduced, setReduced] = useState(false);
@@ -114,15 +115,16 @@ export function HourglassLoader({
   }, [phase, auto, manual, visible, controlled, reduced]);
 
   useEffect(() => {
-    if (controlled || phase !== "turning" || !visible) return;
+    if (controlled || phase !== "turning") return;
     const timer = setTimeout(() => {
       value.current = 0;
+      setTurns((n) => n + 1);
       setAmount(0);
       setSettle(reduced ? 1 : 0);
       setPhase(reduced ? "running" : "settling");
-    }, reduced ? 0 : 790);
+    }, reduced ? 0 : 940);
     return () => clearTimeout(timer);
-  }, [phase, visible, controlled, reduced]);
+  }, [phase, controlled, reduced]);
 
   // The inverted pile briefly redistributes under gravity before the new pour begins.
   useEffect(() => {
@@ -132,7 +134,7 @@ export function HourglassLoader({
     let start = 0;
     const tick = (now: number) => {
       if (!start) start = now;
-      const t = clamp((now - start) / 230);
+      const t = clamp((now - start) / 420);
       setSettle(1 - Math.pow(1 - t, 2.4));
       if (t === 1) setPhase("running");
       else frame = requestAnimationFrame(tick);
@@ -151,17 +153,18 @@ export function HourglassLoader({
 
   // Sand drops faster near the narrow neck than in the wide shoulder.
   const restingSurface = 125 - 70 * Math.sqrt(1 - p);
-  const surface = !controlled && phase === "settling" ? 76 + (restingSurface - 76) * settle : restingSurface;
+  const surface = restingSurface;
   const restingDip = Math.min(8, (124 - surface) * 0.45) * (flowing ? 1 : 0.64);
-  const dip = !controlled && phase === "settling" ? 22 + (restingDip - 22) * settle : restingDip;
+  const dip = restingDip;
   // A dry pile has a slightly rough boundary and a shallow funnel, not a glossy meniscus.
-  const upperPoints = Array.from({ length: 48 }, (_, i) => {
-    const x = 20 + i * (140 / 47);
+  const upperPoints = Array.from({ length: 51 }, (_, i) => {
+    const x = 20 + i * (140 / 50);
     const depression = Math.max(0, 1 - Math.abs(x - 90) / 23) * dip * 1.18;
     const y = Math.min(126, surface + depression + (noise(i + 501) - .5) * 2.1);
-    return `${x.toFixed(2)} ${y.toFixed(2)}`;
+    return { x, y };
   });
-  const upper = `M${upperPoints.join("L")}V126H20Z`;
+  const point = ({x, y}: {x: number; y: number}) => `${x.toFixed(2)} ${y.toFixed(2)}`;
+  const upper = `M${upperPoints.map(point).join("L")}V126H20Z`;
 
   // The grains form a widening angle-of-repose mound, then the whole sand bed rises.
   const spread = Math.min(77, 83 * Math.sqrt(p));
@@ -169,13 +172,27 @@ export function HourglassLoader({
   const floor = 220;
   const bed = floor - Math.max(0, p - 0.16) * 51;
   const apex = bed - (6 + 16 * Math.min(1, p / 0.25)) * Math.min(1, Math.sqrt(p) * 4);
-  const lowerPoints = Array.from({ length: 51 }, (_, i) => {
-    const t = i / 50, x = 90 - spread + 2 * spread * t;
-    const slope = Math.abs(t - .5) * 2;
-    const y = Math.min(floor, apex + (bed - apex) * slope + (noise(i + 801) - .5) * 2.1 * Math.min(1, p * 15));
-    return `${x.toFixed(2)} ${y.toFixed(2)}`;
-  });
-  const lower = `M${90 - spread} 226L${lowerPoints.join("L")}V226Z`;
+  const pilePoints = (fraction: number) => {
+    const width = Math.min(77, 83 * Math.sqrt(fraction));
+    const base = floor - Math.max(0, fraction - 0.16) * 51;
+    const tip = base - (6 + 16 * Math.min(1, fraction / 0.25)) * Math.min(1, Math.sqrt(fraction) * 4);
+    return Array.from({ length: 51 }, (_, i) => {
+      const t = i / 50, x = 90 - width + 2 * width * t;
+      const slope = Math.abs(t - .5) * 2;
+      const y = Math.min(floor, tip + (base - tip) * slope + (noise(i + 801) - .5) * 2.1 * Math.min(1, fraction * 15));
+      return {x, y};
+    });
+  };
+  const lowerPoints = pilePoints(p);
+  const lower = `M${90 - spread} 226L${lowerPoints.map(point).join("L")}V226Z`;
+  // At 180° the old pile is still attached to the same cap. Its outline
+  // continuously falls and redistributes into the upper reservoir, with no swap.
+  const settling = !controlled && phase === "settling";
+  const lerp = (a: number, b: number) => a + (b - a) * settle;
+  const inverted = settling ? pilePoints(1).reverse().map(({x,y}) => ({x:180-x,y:252-y})) : [];
+  const settlingUpper = settling ? `M${upperPoints.map((target,i) => point({x:lerp(inverted[i].x,target.x),y:lerp(26,target.y)})).join("L")}L${upperPoints.map((target,i) => point({x:lerp(inverted[i].x,target.x),y:lerp(inverted[i].y,126)})).reverse().join("L")}Z` : upper;
+  const angle = controlled ? 0 : turns * 180 + (phase === "turning" ? 180 : 0);
+
   const url = (name: string) => `url(#${id}-${name})`;
   const grains = Array.from({ length: 32 }, (_, i) => i / 32);
   const caption = phase === "ready" ? "Start" : phase === "running" ? "Pause" : phase === "paused" ? "Resume" : phase === "done" ? "Turn over" : "Turning…";
@@ -183,7 +200,7 @@ export function HourglassLoader({
     <div ref={root} className="hg-loader" data-state={controlled ? (p === 1 ? "done" : "running") : phase} data-controlled={controlled || undefined}>
       <div className="hg-stage" aria-hidden="true">
         <div className="hg-shadow" />
-        <svg className="hg-body" viewBox="0 0 180 252" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+        <svg className="hg-body" style={{ transform: `rotate(${angle}deg)` }} viewBox="0 0 180 252" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
           <defs>
             <clipPath id={`${id}-inside`}><path d={chamber}/></clipPath>
             <linearGradient id={`${id}-glass`} x1="30" y1="80" x2="151" y2="105" gradientUnits="userSpaceOnUse">
@@ -241,24 +258,34 @@ export function HourglassLoader({
               <path d="M20 27C44 36 136 36 160 27" stroke="#3d2b22" strokeWidth="1.1" strokeOpacity=".74"/>
               <path d="M25 17C43 22 72 23.7 97 23.7C124 23.7 141 21 155 17" stroke="#c39d7e" strokeWidth=".6" strokeOpacity=".42"/>
             </g>
+            <g id={`${id}-seat`}>
+              <use href={`#${id}-cap`} transform="translate(0 214)"/>
+              <ellipse cx="90" cy="225.8" rx="52" ry="6.5" fill="#39291e" opacity=".8"/>
+              <ellipse cx="90" cy="225.2" rx="49.4" ry="5.1" fill="#ad8a60" stroke="#e0bd84" strokeWidth=".75"/>
+              <ellipse cx="90" cy="224" rx="47" ry="5.35" fill="#b0c5c7" fillOpacity=".57" stroke="#667e80" strokeOpacity=".64" strokeWidth=".9"/>
+            </g>
+            <g id={`${id}-flange`}>
+              <path d="M43 223.8C43 228.5 64 230.5 90 230.5S137 228.5 137 223.8" fill="none" stroke="#647b7e" strokeOpacity=".7" strokeWidth="1.2" strokeLinecap="round"/>
+              <path d="M45 223.8C57 227.8 75 228.7 90 228.7S123 227.8 135 223.8" fill="none" stroke="#e9f8f8" strokeOpacity=".83" strokeWidth="1.15" strokeLinecap="round"/>
+            </g>
           </defs>
           <g className="hg-turn">
             {/* Draw the bottom cap behind the vessel: its top face supports the glass,
                 rather than masking the bulb like a floating disk in front of it. */}
-            <use href={`#${id}-cap`} transform="translate(0 214)"/>
-            <ellipse cx="90" cy="225.8" rx="52" ry="6.5" fill="#39291e" opacity=".8"/>
-            <ellipse cx="90" cy="225.2" rx="49.4" ry="5.1" fill="#ad8a60" stroke="#e0bd84" strokeWidth=".75"/>
-            <ellipse cx="90" cy="224" rx="47" ry="5.35" fill="#b0c5c7" fillOpacity=".57" stroke="#667e80" strokeOpacity=".64" strokeWidth=".9"/>
+            <use href={`#${id}-seat`}/>
+            <use href={`#${id}-seat`} transform="rotate(180 90 126)"/>
             <path d={glass} fill={url("glass")} stroke={url("edge")} strokeWidth="2"/>
             <path d={chamber} stroke="#5c7c88" strokeWidth=".66" opacity=".36"/>
             <g clipPath={url("inside")}>
+              <ellipse cx="90" cy={floor-.4} rx="47" ry="3.2" fill="#69848b" fillOpacity=".12" stroke="#edf7f9" strokeOpacity=".52" strokeWidth=".75"/>
+              <ellipse cx="90" cy={252-floor+.4} rx="47" ry="3.2" fill="#69848b" fillOpacity=".12" stroke="#edf7f9" strokeOpacity=".52" strokeWidth=".75"/>
+              {/* Keep the physical shell rotated; only swap the sand coordinate system. */}
+              <g className="hg-sand" transform={turns % 2 && !controlled ? "rotate(180 90 126)" : undefined}>
               {/* Each bowl has its own physically bounded reservoir. */}
               {p < 0.999 && <g>
-                <path d={upper} fill={url("sand")}/>
-                <path d={upper} fill={url("texture")}/>
+                <path d={settlingUpper} fill={url("sand")}/>
+                <path d={settlingUpper} fill={url("texture")}/>
               </g>}
-              {/* The glass seat and its contact shadow remain under the dry pile. */}
-              <ellipse cx="90" cy={floor-.4} rx="47" ry="3.2" fill="#69848b" fillOpacity=".12" stroke="#edf7f9" strokeOpacity=".52" strokeWidth=".75"/>
               {p > 0.0001 && <g>
                 <ellipse cx="90" cy={floor-.25} rx={Math.min(49, spread * .92)} ry={Math.min(2.6, 1 + p * 5)} fill="#80522b" opacity=".4"/>
                 <path d={lower} fill={url("sand")}/>
@@ -273,17 +300,17 @@ export function HourglassLoader({
                   return <ellipse key={i} cx={cx} cy={cy} rx={i % 5 === 0 ? ".92" : ".58"} ry={i % 3 === 0 ? ".85" : ".52"} fill={grainTone[i % grainTone.length]} opacity={.75 + noise(i + 660) * .25}/>;
                 })}
               </g>}
+              </g>
               {/* Curved reflections belong to the glass only; the sand stays matte and granular. */}
               <path d="M47 37C37 53 41 71 48 85S69 103 83 116M47 215C37 199 41 181 48 167S69 149 83 136" stroke="#f7ffff" strokeWidth="4.4" strokeLinecap="round" opacity=".53"/>
               <path d="M54 36C47 49 47 60 51 70M54 216C47 203 47 192 51 182" stroke="#fff" strokeWidth="1.3" strokeLinecap="round" opacity=".79"/>
               <path d="M134 37C144 53 140 74 130 89S108 110 98 119M134 215C144 199 140 178 130 163S108 142 98 133" stroke="#7194a3" strokeWidth="2.2" strokeLinecap="round" opacity=".24"/>
               <path d="M138 42C144 55 140 72 135 81M138 210C144 197 140 180 135 171" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" opacity=".51"/>
             </g>
-            <ellipse cx="90" cy="32" rx="47" ry="5" stroke="#e8f3f4" strokeWidth="1" opacity=".48"/>
-            {/* The lower glass flange projects onto the centre of the exposed cap. */}
-            <path d="M43 223.8C43 228.5 64 230.5 90 230.5S137 228.5 137 223.8" fill="none" stroke="#647b7e" strokeOpacity=".7" strokeWidth="1.2" strokeLinecap="round"/>
-            <path d="M45 223.8C57 227.8 75 228.7 90 228.7S123 227.8 135 223.8" fill="none" stroke="#e9f8f8" strokeOpacity=".83" strokeWidth="1.15" strokeLinecap="round"/>
-            <use href={`#${id}-cap`}/>
+            {/* Both ends have the same seated glass flange, preserving the
+                lower glass flange when the shell turns through 180 degrees. */}
+            <use href={`#${id}-flange`}/>
+            <use href={`#${id}-flange`} transform="rotate(180 90 126)"/>
           </g>
         </svg>
       </div>
