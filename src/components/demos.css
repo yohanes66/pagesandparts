@@ -10,14 +10,15 @@
 .demo-btn {
   -webkit-appearance: none;
   appearance: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: block;
   flex: 0 0 auto;
-  width: max-content;
+  width: calc(var(--demo-label-text, 5em) + 2.6em);
   min-width: calc(var(--demo-label-text, 5em) + 2.6em);
+  box-sizing: border-box;
+  text-align: center;
+  line-height: 2.7em;
   height: 2.7em;
-  padding: 0 1.3em;
+  padding: 0;
   white-space: nowrap;
   border-radius: 9em;
   background: #0c0d1c;
@@ -25,7 +26,7 @@
   font-weight: 600;
   transition: scale 0.3s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
-.demo-btn > span { display: inline-block; min-width: var(--demo-label-text, 0em); text-align: center; white-space: nowrap; }
+.demo-btn > span { display: block; width: 100%; text-align: center; white-space: nowrap; }
 .demo-btn:active { scale: 0.94; }
 .demo-toasts { display: grid; align-content: end; justify-items: center; gap: 1.4em; height: 18em; }
 .demo-total { display: grid; place-items: center; width: 19em; padding: 1.3em 1em; border-radius: 1.6em; background: #fff; box-shadow: 0 1.2em 2.4em rgb(12 13 28 / 0.16); }

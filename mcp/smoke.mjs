@@ -75,8 +75,9 @@ console.log("Developer and AI component source verified.");
 // Labeled gallery actions must not collapse to icon-sized circles on WebKit.
 const demoStyles = await readFile(new URL("../src/components/demos.css", import.meta.url), "utf8");
 const textAction = demoStyles.match(/\.demo-btn\s*\{([^}]*)\}/)?.[1] ?? "";
-for (const rule of ["-webkit-appearance: none", "display: inline-flex", "flex: 0 0 auto", "width: max-content", "min-width: calc(var(--demo-label-text", "white-space: nowrap"]) assert(textAction.includes(rule), "Missing intrinsic demo button sizing: "+rule);
+for (const rule of ["-webkit-appearance: none", "display: block", "flex: 0 0 auto", "width: calc(var(--demo-label-text", "text-align: center", "min-width: calc(var(--demo-label-text", "white-space: nowrap"]) assert(textAction.includes(rule), "Missing intrinsic demo button sizing: "+rule);
 const kit = await readFile(new URL("../src/components/demo-kit.tsx", import.meta.url), "utf8");
+assert(!(await readFile(new URL("../src/components/Tile.astro", import.meta.url), "utf8")).includes("content-visibility: auto"), "Gallery must not skip layout of preview art");
 assert(kit.includes("function DemoButton") && kit.includes("--demo-label-text"), "Missing content-sized label fallback");
 const templates = await tool("list_templates", {});
 assert(templates.total >= 7);
