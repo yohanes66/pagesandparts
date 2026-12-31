@@ -54,7 +54,7 @@ export function CommandMenu({ items, placeholder = "What do you want to do?", on
       <div className="palette-list">
         <ul role="listbox" id={id} aria-label="Commands">
           {found.map((item, i) => (
-            <li key={item.label} id={`${id}-${i}`} role="option" aria-selected={i === at} onPointerMove={() => setAt(i)} onClick={() => onRun?.(item.label)}>
+            <li key={item.label} id={`${id}-${i}`} role="option" aria-selected={i === at} onPointerMove={() => setAt(i)} onClick={() => { setAt(i); onRun?.(item.label); }}>
               <i aria-hidden="true">{item.icon}</i>{mark(item.label)}{item.keys && <kbd>{item.keys}</kbd>}
             </li>
           ))}
