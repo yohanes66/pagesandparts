@@ -1,0 +1,54 @@
+---
+import Base from "../layouts/Base.astro";
+import Crumbs from "../components/Crumbs.astro";
+import { components, templates, site } from "../content";
+const repo = `https://github.com/${site.components}`;
+---
+<Base title="About & Usage" description="Learn what Pages & Parts is, how to use its free React components and templates, and how to connect your AI coding agent via MCP.">
+  <Crumbs page="About" />
+  <article class="about">
+    <header>
+      <h1>About Pages &amp; Parts</h1>
+      <p>Pages &amp; Parts is a free, open-source library of interactive React UI components and complete website and app templates. Built for designers, design engineers and developers who want to explore an interaction, try it in the browser, and bring the working code into a real project.</p>
+      <p class="meta">{components.length} components · {templates.length} templates · Made by <a href={site.portfolio}>Yohanes Nico Kristiawan</a></p>
+    </header>
+    <section>
+      <h2>What can I build with it?</h2>
+      <p>The library covers AI chat interfaces, game UI, dashboards and data visualization, developer tools, forms, navigation, media and experimental interactions. Templates go further, from landing pages to a working HR dashboard and a playful elementary-school learning app.</p>
+      <ul class="examples">
+        <li><a href="/components/model-switcher">Model switcher</a> — AI chat composer with grouped providers and adjustable reasoning effort.</li>
+        <li><a href="/components/inventory-grid">Inventory</a> — game inventory with drag-and-drop item management.</li>
+        <li><a href="/components/activity-heatmap">Activity heatmap</a> — dashboard activity visualization.</li>
+        <li><a href="/templates/scalar">Scalar</a> — SaaS landing page with an interactive product simulator.</li>
+        <li><a href="/templates/grove-hris">Grove HR</a> — a working HR dashboard with fictional data.</li>
+      </ul>
+      <p><a href="/components">Explore components</a> · <a href="/templates">Explore templates</a></p>
+    </section>
+    <section>
+      <h2>How do I use a component?</h2>
+      <p>Open a component, try its interactive preview, adjust its behavior, then use the install command or copy the React and CSS source. The code uses plain CSS without a separate animation library. Individual component pages describe the motion, input and available controls.</p>
+      <p>For a full template, use its install command and follow the project's README. Replace demo branding, imagery and data with your own.</p>
+    </section>
+    <section>
+      <h2>Can my coding agent use it?</h2>
+      <p>Yes. Pages &amp; Parts provides a read-only Model Context Protocol (MCP) server that lets compatible coding agents search the catalog and retrieve source code and template setup instructions. No API key is needed.</p>
+      <p><a href="/mcp-guide">Connect your coding agent</a></p>
+    </section>
+    <section>
+      <h2>Is it free for my projects?</h2>
+      <p>The source code is available under the MIT license. Third-party brand marks and demo imagery may have separate usage terms. Some interactions simulate uploads, payments or other actions locally; they are UI examples, not production integrations.</p>
+      <p><a href={`${repo}/blob/main/LICENSE`}>Read the license</a> · <a href={repo}>View source on GitHub</a></p>
+    </section>
+  </article>
+</Base>
+<style>
+  .about { max-width: 740px; margin: 28px auto 0; padding-inline: var(--gutter); display: grid; gap: 34px; }
+  .about header, .about section { display: grid; gap: 12px; }
+  .about h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 580; letter-spacing: -.045em; line-height: 1.05; }
+  .about h2 { font-size: 21px; font-weight: 560; letter-spacing: -.025em; }
+  .about p { font-size: 16px; line-height: 1.65; color: var(--muted); max-width: 68ch; }
+  .about .meta { font-size: 13px; }
+  .examples { display: grid; gap: 8px; list-style: disc; padding-left: 20px; color: var(--muted); line-height: 1.5; }
+  .about a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+  @media(max-width: 760px) { .about { margin-top: 20px; gap: 28px; } }
+</style>

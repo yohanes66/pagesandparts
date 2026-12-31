@@ -7,6 +7,7 @@ const repo = `https://github.com/${site.components}`;
 <footer class="site-footer" id="end">
   <div class="footer-intro">
     <p><span>Small parts.</span> <span>Better pages.</span></p>
+    <div class="footer-context">Free, open-source React UI components and website templates. <a href="/about">Learn how to use them.</a></div>
     <a class="footer-request" href={requests.ask}>Request a template or part</a>
   </div>
   <nav class="footer-nav" aria-label="Footer">
@@ -61,6 +62,8 @@ const repo = `https://github.com/${site.components}`;
   :global([data-theme="dark"]) .site-footer::before { mix-blend-mode: soft-light; opacity: .15; }
   .footer-intro { display: grid; justify-items: center; text-align: center; gap: 20px; padding-block: 6px 0; }
   .footer-intro p { max-width: 100%; font-size: clamp(29px, 3.4vw, 49px); line-height: 1.08; letter-spacing: -.045em; font-weight: 560; }
+  .footer-context { font-size: 14px; color: var(--muted); line-height: 1.5; max-width: 430px; }
+  .footer-context a { text-decoration: underline; text-underline-offset: 3px; }
   .footer-request { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0 19px; border-radius: 999px; background: var(--action-finish); color: var(--action-text); font-size: 14px; font-weight: 580; }
   .footer-request:hover { opacity: .86; }
   .footer-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 24px; padding: 42px 0 30px; max-width: 670px; margin-inline: auto; text-align: center; }

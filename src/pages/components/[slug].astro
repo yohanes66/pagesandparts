@@ -3,6 +3,7 @@ import { Code } from "astro:components";
 import "../../styles/detail.css";
 import "../../styles/playground.css";
 import Base from "../../layouts/Base.astro";
+import { itemTitle } from "../../seo";
 import CoffeeCard from "../../components/CoffeeCard.astro";
 import Crumbs from "../../components/Crumbs.astro";
 import Command from "../../components/Command.astro";
@@ -18,7 +19,7 @@ const files = [`${item.file}.tsx`, `${item.file}.css`].map((name) => ({ name, co
 const get = command(item);
 const states = [["Idle", "sky", "Hold to buy", 0], ["Holding", "sun", "Keep holding", 64], ["Let go early", "pink", "Hold to buy", 17], ["Confirmed", "mint", "Order placed", 100]] as const;
 ---
-<Base title={item.name} description={item.description} active="component">
+<Base title={itemTitle(item)} description={item.description} active="component" {item}>
   <Crumbs item={item} />
   <Playground client:load slug={item.slug} file={item.file} backdrop={item.backdrop} prompt={item.prompt} files={files}>
     <Fragment slot="head">

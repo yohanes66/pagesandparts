@@ -2,7 +2,7 @@
 
 A free, open-source gallery of website and app templates and animated interface components. Preview them in the browser, tune interactions, copy the code, or retrieve it through MCP.
 
-[Browse the gallery](https://pagesandparts.web.id/) · [Explore templates](https://pagesandparts.web.id/templates) · [Connect an agent](https://pagesandparts.web.id/mcp-guide)
+[Browse the gallery](https://pagesandparts.web.id/) · [Explore templates](https://pagesandparts.web.id/templates) · [Connect an agent](https://pagesandparts.web.id/mcp-guide) · [About & usage](https://pagesandparts.web.id/about)
 
 [![Pages & Parts gallery with the current script wordmark and component previews](.github/preview.png)](https://pagesandparts.web.id/)
 
@@ -163,3 +163,7 @@ Everything here is free. If it saved you some time, you can [buy me a coffee on 
 The photos, backdrops, game pictures and the robot are AI-generated and only here to show the layout. Replace them with your own.
 
 The Ethereum and USDC logos belong to their owners and are only here to name the tokens. The files come from [cryptocurrency-icons](https://github.com/spothq/cryptocurrency-icons) (CC0).
+
+## Search and sharing
+
+The static HTML includes self-canonical titles and descriptions, Open Graph/X metadata, and JSON-LD. The [sitemap](https://pagesandparts.web.id/sitemap.xml) and [llms.txt](https://pagesandparts.web.id/llms.txt) derive from the catalog on each build. Embedded template previews and API code responses are not indexable; the gallery detail pages remain indexable. The social cover lives in `public/social/`; use a new versioned filename when changing it to avoid stale social previews.

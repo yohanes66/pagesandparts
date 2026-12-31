@@ -2,6 +2,7 @@ import { defineConfig } from "astro/config";
 import react from "@astrojs/react";
 
 export default defineConfig({
+  site: "https://pagesandparts.web.id",
   integrations: [react()],
   // Astro pages are revalidated on navigation so a deployment cannot mix a
   // prefetched HTML document with the next release’s hashed assets.

@@ -1,14 +1,15 @@
 // The one file to edit when you add a template or a component.
+import { origin, brand, galleryMeta } from "./seo.ts";
 
 export const site = {
-  name: "Pages & Parts",
-  description: "Free website and app templates and interface components. Try them, copy them, use them.",
+  name: brand,
+  description: galleryMeta.all.description,
   // Repo that holds the templates.
   templates: "yohanes66/templatevibecode",
   // Repo that will hold this site. The component install commands read registry.json from it.
   components: "yohanes66/pagesandparts",
   // Canonical public URL. If the site moves to a custom domain, change this URL.
-  url: "https://pagesandparts.web.id",
+  url: origin,
   // Preserve previously shared MCP endpoints when adding a custom domain.
   mcpLegacyUrls: ["https://pagesandparts.yohanesnico50.workers.dev"],
   portfolio: "https://yohanesnick.site/",
