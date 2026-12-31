@@ -197,3 +197,24 @@ radio/checkbox controls, model selection, playground controls, and card drops
 at tablet and phone dimensions in both engines. Append `?touchdebug=1` to a
 component page to see a short, local-only input trace for physical-device
 troubleshooting; the trace is not collected or uploaded.
+
+For catalogue-wide mobile interaction smoke coverage, run the built site and
+execute the two commands below with the same Playwright environment. Each
+catalogue entry has a dedicated action sequence, including repeated inputs
+after a native touch cancellation; intentionally autonomous loaders validate
+motion and shared controls instead. The smoke gate stops the self-playing
+cursor before the sequence for deterministic state comparisons. Set
+`AUDIT_STABILIZE=0` to exercise takeover during autoplay, `AUDIT_SLUGS` for
+comma-separated component slugs, and `AUDIT_SCREENSHOTS` to save failed
+cases. JSON lines contain the component, tested actions, native-event
+observations, state changes and failures; a failing case exits nonzero.
+
+```sh
+node scripts/check-all-interactions.cjs webkit 1194
+node scripts/check-all-interactions.cjs chromium 393
+```
+
+These checks use WebKit and Chromium at representative tablet/phone
+viewports, not actual iPadOS or Android browser installations. They complement
+rather than replace the more specific `check-repeat-taps.cjs` and
+`check-pointer-recovery.cjs` suites.

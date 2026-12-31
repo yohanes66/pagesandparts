@@ -43,18 +43,24 @@ function asElement(target: EventTarget | null): Element | null {
 }
 
 /** Restrict click normalization to local, ordinary controls. Text fields,
- * range sliders, links and submit buttons keep their browser behavior. */
+ * range sliders, links and external form submissions keep their browser behavior. */
 function actionFor(target: EventTarget | null, scope: HTMLElement): HTMLElement | null {
   const node = asElement(target);
   if (!node || !scope.contains(node)) return null;
   const button = node.closest("button");
-  if (button instanceof HTMLButtonElement && (!button.form || button.type === "button" || !!button.closest(".model-add-form"))) {
+  if (button instanceof HTMLButtonElement && (!button.form || button.type === "button" || !!button.closest(".model-add-form, .dev-terminal-form"))) {
     return isEnabled(button, scope) ? button : null;
   }
   const input = node.closest("input") ?? node.closest("label")?.control;
   if (input instanceof HTMLInputElement && (input.type === "checkbox" || input.type === "radio")) {
     return isEnabled(input, scope) ? input : null;
   }
+  // A few parts use non-button interaction surfaces (tree rows, command
+  // options, editable phrases). They must recover the same lost tap as
+  // buttons, without intercepting text input, selection, or arbitrary divs.
+  const surface = node.closest<HTMLElement>(".fx-row, .palette [role=option], .edits-one");
+  if (surface && isEnabled(surface, scope)) return surface;
+  if (node instanceof HTMLElement && node.matches(".invite-box") && isEnabled(node, scope)) return node;
   return null;
 }
 
