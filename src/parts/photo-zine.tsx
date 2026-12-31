@@ -87,6 +87,7 @@ async function makePaper(page: ZinePage, number: number): Promise<Paper> {
 const columns = 44, rows = 24;
 type Grip = { y: number; vertical: number; pull: number };
 type Turn = { direction: 1 | -1; progress: number; grip: Grip };
+type Contact = Pick<PointerEvent, "pointerId" | "clientX" | "clientY">;
 const restingGrip: Grip = { y: .5, vertical: 0, pull: 0 };
 
 // Integrate the tangent of each horizontal fiber starting at the actual
@@ -215,9 +216,14 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
   const count = Math.max(1, Math.ceil(pages.length / 2));
   const [spread, setSpread] = useState(0);
   const current = Math.min(spread, count - 1);
+  // The committed spread is also available synchronously when an incoming
+  // touch interrupts the settling animation before React paints the next state.
+  const committed = useRef(current);
+  committed.current = current;
   const [turn, setTurn] = useState<Turn | null>(null);
   const active = useRef<Turn | null>(null);
   const surface = useRef<HTMLCanvasElement>(null);
+  const book = useRef<HTMLDivElement>(null);
   const renderer = useRef<Renderer | null>(null);
   const [meshReady, setMeshReady] = useState(false);
   const [papers, setPapers] = useState<Paper[]>([]);
@@ -231,12 +237,16 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
     const canvas=surface.current;
     if(!canvas)return;
     try {renderer.current=createRenderer(canvas);setMeshReady(!!renderer.current);} catch {setMeshReady(false);}
-    const lost=(e:Event)=>{e.preventDefault();setMeshReady(false);};
+    const lost=(e:Event)=>{e.preventDefault();renderer.current=null;setMeshReady(false);};
+    const restored=()=>{try {renderer.current=createRenderer(canvas);setMeshReady(!!renderer.current);} catch {setMeshReady(false);}};
     canvas.addEventListener("webglcontextlost",lost);
-    return()=>{canvas.removeEventListener("webglcontextlost",lost);renderer.current?.dispose();renderer.current=null;};
+    canvas.addEventListener("webglcontextrestored",restored);
+    return()=>{canvas.removeEventListener("webglcontextlost",lost);canvas.removeEventListener("webglcontextrestored",restored);renderer.current?.dispose();renderer.current=null;};
   },[]);
   const frame = useRef(0);
-  const pointer = useRef<{ id: number; x: number; y: number; height: number; gripY: number; width: number; direction: 1 | -1; last: number; time: number; velocity: number } | null>(null);
+  const settleTimer = useRef(0);
+  const settling = useRef<{ direction: 1 | -1; complete: boolean } | null>(null);
+  const pointer = useRef<{ id: number; type: string; x: number; y: number; height: number; gripY: number; width: number; direction: 1 | -1; last: number; time: number; velocity: number } | null>(null);
   const reduced = useRef(false);
   const at = (n: number) => pages[n] ?? blank;
   const update = (t: Turn | null) => { active.current = t; setTurn(t); };
@@ -244,14 +254,26 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
     const media = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => { reduced.current = media.matches; };
     sync(); media.addEventListener("change", sync);
-    return () => { media.removeEventListener("change", sync); cancelAnimationFrame(frame.current); };
+    return () => { media.removeEventListener("change", sync); cancelAnimationFrame(frame.current); window.clearTimeout(settleTimer.current); };
   }, []);
   function finish(direction: 1 | -1, complete: boolean) {
+    cancelAnimationFrame(frame.current);
+    window.clearTimeout(settleTimer.current);
+    frame.current = 0;
+    settleTimer.current = 0;
+    settling.current = null;
     update(null);
-    if (complete) { const next = clamp(current + direction, 0, count - 1); setSpread(next); onSpreadChange?.(next); }
+    if (complete) {
+      const next = clamp(committed.current + direction, 0, count - 1);
+      committed.current = next;
+      setSpread(next);
+      onSpreadChange?.(next);
+    }
   }
   function settle(direction: 1 | -1, from: number, complete: boolean, grip: Grip = restingGrip) {
     cancelAnimationFrame(frame.current);
+    window.clearTimeout(settleTimer.current);
+    settling.current = { direction, complete };
     const to = complete ? 1 : 0;
     if (reduced.current || (Math.abs(from - to) < .002 && Math.abs(grip.vertical) < .002 && grip.pull < .002)) { finish(direction, complete); return; }
     const start = performance.now();
@@ -265,21 +287,36 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
     };
     update({ direction, progress: from, grip });
     frame.current = requestAnimationFrame(tick);
+    // An animation frame may be heavily delayed after a WebGL layer is composed
+    // or a tab goes offscreen. Never require a final frame to unlock input.
+    settleTimer.current = window.setTimeout(() => finish(direction, complete), ms + 100);
   }
   function navigate(direction: 1 | -1) {
     if (active.current || current + direction < 0 || current + direction >= count) return;
     settle(direction, 0, true);
   }
   function down(e: PointerEvent<HTMLDivElement>) {
-    if (active.current || (e.pointerType === "mouse" && e.button !== 0)) return;
+    if ((e.pointerType === "mouse" && e.button !== 0) || (e.isTrusted && !e.isPrimary)) return;
+    // A primary contact must be able to start again even if the browser lost
+    // the preceding pointerup/cancel. A secondary finger must never steal it.
+    if (pointer.current) {
+      if (!e.isTrusted || pointer.current.id === e.pointerId) return;
+      pointer.current = null;
+      update(null);
+    }
+    // Commit the preceding turn immediately if the reader already wants the
+    // next one. In particular, a very slow render cannot swallow that touch.
+    const pending = settling.current;
+    if (pending && e.isTrusted) finish(pending.direction, pending.complete);
+    if (active.current) return;
     const bounds = e.currentTarget.getBoundingClientRect();
     const direction = e.clientX >= bounds.left + bounds.width / 2 ? 1 : -1;
-    if (current + direction < 0 || current + direction >= count) return;
-    pointer.current = { id: e.pointerId, x: e.clientX, y:e.clientY, height:bounds.height, gripY:clamp((e.clientY-bounds.top)/bounds.height), width: bounds.width, direction, last: e.clientX, time: performance.now(), velocity: 0 };
+    if (committed.current + direction < 0 || committed.current + direction >= count) return;
+    pointer.current = { id: e.pointerId, type: e.pointerType, x: e.clientX, y:e.clientY, height:bounds.height, gripY:clamp((e.clientY-bounds.top)/bounds.height), width: bounds.width, direction, last: e.clientX, time: performance.now(), velocity: 0 };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
     update({ direction, progress: 0, grip:{y:pointer.current.gripY,vertical:0,pull:0} });
   }
-  function move(e: PointerEvent<HTMLDivElement>) {
+  function move(e: Contact) {
     const p = pointer.current; if (!p || p.id !== e.pointerId) return;
     const now = performance.now();
     p.velocity = (p.last - e.clientX) * p.direction / Math.max(1, now - p.time);
@@ -289,7 +326,7 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
     const pull = clamp(Math.hypot(e.clientX-p.x,e.clientY-p.y)/(p.width*.65));
     if (!reduced.current) update({ direction: p.direction, progress, grip:{y:p.gripY,vertical,pull} });
   }
-  function up(e: PointerEvent<HTMLDivElement>, cancel = false) {
+  function up(e: Contact, cancel = false) {
     const p = pointer.current; if (!p || p.id !== e.pointerId) return;
     pointer.current = null;
     const distance = (p.x - e.clientX) * p.direction;
@@ -298,6 +335,53 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
     const complete = !cancel && (tap || distance > p.width * .23 || (distance > 12 && performance.now() - p.time < 90 && p.velocity > .3));
     settle(p.direction, progress, complete, active.current?.grip);
   }
+  // Safari can dispatch the touch end outside the captured element, or
+  // cancel a gesture when a tab loses focus. Native fallback listeners only
+  // act while this book owns a contact, so normal page scrolling is untouched.
+  const recover = useRef({ move, up, interrupt: () => {} });
+  recover.current = { move, up, interrupt: () => {
+    if (pointer.current) {
+      pointer.current = null;
+      finish(active.current?.direction ?? 1, false);
+    } else if (settling.current) {
+      const { direction, complete } = settling.current;
+      finish(direction, complete);
+    }
+  }};
+  useEffect(() => {
+    const outsideMove = (event: globalThis.PointerEvent) => {
+      if (pointer.current && (!(event.target instanceof Node) || !book.current?.contains(event.target))) recover.current.move(event);
+    };
+    const released = (event: globalThis.PointerEvent) => recover.current.up(event);
+    const cancelled = (event: globalThis.PointerEvent) => recover.current.up(event, true);
+    const touchFinished = (event: TouchEvent) => {
+      const p = pointer.current;
+      if (!p || p.type !== "touch" || event.touches.length !== 0) return;
+      const touch = event.changedTouches[0];
+      if (touch) recover.current.up({ pointerId: p.id, clientX: touch.clientX, clientY: touch.clientY }, event.type === "touchcancel");
+      else recover.current.interrupt();
+    };
+    const interrupted = () => recover.current.interrupt();
+    const hidden = () => { if (document.hidden) interrupted(); };
+    window.addEventListener("pointermove", outsideMove);
+    window.addEventListener("pointerup", released);
+    window.addEventListener("pointercancel", cancelled);
+    window.addEventListener("touchend", touchFinished);
+    window.addEventListener("touchcancel", touchFinished);
+    window.addEventListener("blur", interrupted);
+    window.addEventListener("pagehide", interrupted);
+    document.addEventListener("visibilitychange", hidden);
+    return () => {
+      window.removeEventListener("pointermove", outsideMove);
+      window.removeEventListener("pointerup", released);
+      window.removeEventListener("pointercancel", cancelled);
+      window.removeEventListener("touchend", touchFinished);
+      window.removeEventListener("touchcancel", touchFinished);
+      window.removeEventListener("blur", interrupted);
+      window.removeEventListener("pagehide", interrupted);
+      document.removeEventListener("visibilitychange", hidden);
+    };
+  }, []);
   // A developable sheet: integrate tangent angles along the paper from the
   // bound spine. Each narrow strip has a front, reverse and local illumination.
   // At both endpoints it becomes a perfectly flat page (no image cross-fade).
@@ -335,7 +419,7 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
   return <div className="photo-zine" role="region" aria-label="Photo zine" onKeyDown={e => {
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); navigate(e.key === "ArrowRight" ? 1 : -1); }
   }}>
-    <div className="zine-book" tabIndex={0} aria-label="Open book. Hold a corner and pull in any direction, or use left and right arrow keys." onPointerDown={down} onPointerMove={move} onPointerUp={e => up(e)} onPointerCancel={e => up(e, true)} onLostPointerCapture={e => { if (pointer.current) up(e, true); }}>
+    <div ref={book} className="zine-book" tabIndex={0} aria-label="Open book. Hold a corner and pull in any direction, or use left and right arrow keys." onPointerDown={down} onPointerMove={move} onPointerUp={e => up(e)} onPointerCancel={e => up(e, true)} onLostPointerCapture={e => { if (e.target === e.currentTarget && pointer.current) up(e, true); }}>
       <div className="zine-cover-edge" aria-hidden="true"/>
       <div className="zine-stack zine-stack-left" aria-hidden="true"/>
       <div className="zine-stack zine-stack-right" aria-hidden="true"/>

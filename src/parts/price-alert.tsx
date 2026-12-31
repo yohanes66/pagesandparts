@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type PointerEvent, type CSSProperties } from "react";
 import "./price-alert.css";
 
 type Props = {
@@ -20,6 +20,7 @@ export function PriceAlert({ label, prices, format = String, onSet, snap = 5, sw
   const [price, setPrice] = useState(Math.round((now + spread * 0.4) / snap) * snap);
   const [held, setHeld] = useState(false);
   const [rings, setRings] = useState(0);
+  const contact = useRef<number | null>(null);
   const from = useRef({ y: 0, price: 0, tall: 1 });
 
   const y = (v: number) => ((high - v) / (high - low)) * 100;
@@ -31,7 +32,8 @@ export function PriceAlert({ label, prices, format = String, onSet, snap = 5, sw
     return next;
   };
   const ring = (v: number) => { setRings((n) => n + 1); onSet?.(v); };
-  const drop = () => { if (held) { setHeld(false); ring(price); } };
+  const drop = (e: PointerEvent) => { if (contact.current !== e.pointerId) return; contact.current = null; if (held) { setHeld(false); ring(price); } };
+  const cancel = (e: PointerEvent) => { if (contact.current === e.pointerId) { contact.current = null; setHeld(false); } };
   const away = (price / now - 1) * 100;
   const text = price === now ? "At the price now" : price > now ? "When it rises to" : "When it falls to";
 
@@ -56,14 +58,16 @@ export function PriceAlert({ label, prices, format = String, onSet, snap = 5, sw
           aria-valuenow={price}
           aria-valuetext={`${text} ${format(price)}`}
           onPointerDown={(e) => {
-            if (e.button) return;
-            e.currentTarget.setPointerCapture(e.pointerId);
+            if (e.button || (e.isTrusted && !e.isPrimary)) return;
+            contact.current = e.pointerId;
+            try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* The native touch may already be implicitly captured. */ }
             from.current = { y: e.clientY, price, tall: e.currentTarget.parentElement!.clientHeight };
             setHeld(true);
           }}
-          onPointerMove={(e) => held && set(from.current.price - ((e.clientY - from.current.y) / from.current.tall) * (high - low))}
+          onPointerMove={(e) => held && contact.current === e.pointerId && set(from.current.price - ((e.clientY - from.current.y) / from.current.tall) * (high - low))}
           onPointerUp={drop}
-          onPointerCancel={() => setHeld(false)}
+          onPointerCancel={cancel}
+          onLostPointerCapture={e => { if (e.target === e.currentTarget) cancel(e); }}
           onKeyDown={(e) => {
             const by = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
             if (!by) return;

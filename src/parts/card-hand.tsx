@@ -16,6 +16,7 @@ export function CardHand({ cards, onPlay, fan = 8, lift = 2.6 }: Props) {
   const [over, setOver] = useState<string | null>(null);
   const [held, setHeld] = useState<{ id: string; x: number; y: number } | null>(null);
   const root = useRef<HTMLDivElement>(null);
+  const contact = useRef<number | null>(null);
   const from = useRef({ x: 0, y: 0, em: 16, moved: false });
   const hand = cards.filter((c) => !played.includes(c.id));
   const focus = hand.findIndex((c) => c.id === (held?.id ?? over));
@@ -24,19 +25,21 @@ export function CardHand({ cards, onPlay, fan = 8, lift = 2.6 }: Props) {
   /** The button you pressed is about to go. If it had the focus, the next one gets it. */
   const passFocus = (from: Element) => { if (document.activeElement === from) requestAnimationFrame(() => root.current?.querySelector<HTMLElement>("button:enabled")?.focus({ preventScroll: true })); };
   const down = (e: PointerEvent<HTMLElement>, id: string) => {
-    if (e.button) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    if (e.button || (e.isTrusted && !e.isPrimary)) return;
+    contact.current = e.pointerId;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* The native touch may already be implicitly captured. */ }
     from.current = { x: e.clientX, y: e.clientY, em: parseFloat(getComputedStyle(e.currentTarget).fontSize), moved: false };
     setHeld({ id, x: 0, y: 0 });
   };
   const move = (e: PointerEvent) => {
-    if (!held) return;
+    if (!held || contact.current !== e.pointerId) return;
     const x = (e.clientX - from.current.x) / from.current.em, y = (e.clientY - from.current.y) / from.current.em;
     if (Math.hypot(x, y) > 0.4) from.current.moved = true;
     setHeld({ ...held, x, y });
   };
   // Let go high enough and it is played, otherwise it goes back into the hand.
-  const up = () => { if (held && held.y < -4) play(held.id); else setHeld(null); };
+  const up = (e: PointerEvent) => { if (contact.current !== e.pointerId) return; contact.current = null; if (held && held.y < -4) play(held.id); else setHeld(null); };
+  const cancel = (e: PointerEvent) => { if (contact.current === e.pointerId) { contact.current = null; from.current.moved = true; setHeld(null); setOver(null); } };
 
   return (
     <div className="hand" ref={root} style={{ "--lift": `${lift}em` } as CSSProperties}>
@@ -68,7 +71,8 @@ export function CardHand({ cards, onPlay, fan = 8, lift = 2.6 }: Props) {
             onPointerDown={(e) => down(e, card.id)}
             onPointerMove={move}
             onPointerUp={up}
-            onPointerCancel={() => setHeld(null)}
+            onPointerCancel={cancel}
+            onLostPointerCapture={e => { if (e.target === e.currentTarget) cancel(e); }}
             // A click also follows a drag, and that one does not count. From the keyboard detail is 0.
             onClick={(e) => { if ((!from.current.moved || !e.detail) && !out) { passFocus(e.currentTarget); play(card.id); } from.current.moved = false; }}
           >

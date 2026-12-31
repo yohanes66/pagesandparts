@@ -23,7 +23,8 @@ export function DateRange({ month, value, onChange, locale = "en-GB", duration =
   // The day that stays put while the other end is being chosen.
   const [anchor, setAnchor] = useState<number | null>(null);
   const [focus, setFocus] = useState(1);
-  const pressed = useRef<{ day: number; moved: boolean } | null>(null);
+  const pressed = useRef<{ day: number; moved: boolean; id: number } | null>(null);
+  const handledClick = useRef(false);
   const grid = useRef<HTMLDivElement>(null);
 
   const date = new Date(first);
@@ -47,9 +48,19 @@ export function DateRange({ month, value, onChange, locale = "en-GB", duration =
     const col = Math.floor(((e.clientX - box.left) / box.width) * 7), row = Math.floor(((e.clientY - box.top) / box.height) * 6);
     return start + Math.max(0, Math.min(length - 1, row * 7 + Math.max(0, Math.min(6, col)) - lead));
   };
-  const drop = () => {
-    if (pressed.current?.moved && range) done(range);
+  const drop = (e: PointerEvent, leaving = false) => {
+    const from = pressed.current;
+    if (!from || from.id !== e.pointerId) return;
     pressed.current = null;
+    if (from.moved) {
+      done(pick(from.day, under(e)));
+      handledClick.current = true;
+    } else if (!leaving && e.pointerType === "touch") {
+      // A compatibility click is sometimes omitted after a cancelled touch
+      // on WebKit. A real touch release is sufficient to select this day.
+      tap(from.day);
+      handledClick.current = true;
+    }
   };
   const turn = (by: number) => { setFirst(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + by, 1)); setFocus(1); };
   const key = (e: KeyboardEvent) => {
@@ -76,16 +87,22 @@ export function DateRange({ month, value, onChange, locale = "en-GB", duration =
         role="group"
         aria-label="Days"
         onKeyDown={key}
-        onPointerDown={(e) => { if (!e.button && (e.target as Element).closest("button")) pressed.current = { day: under(e), moved: false }; }}
+        onPointerDown={(e) => {
+          if (e.button || (e.isTrusted && !e.isPrimary) || !(e.target as Element).closest("button")) return;
+          handledClick.current = false;
+          pressed.current = { day: under(e), moved: false, id: e.pointerId };
+        }}
         onPointerMove={(e) => {
           const from = pressed.current, day = under(e);
-          if (from) {
+          if (from?.id === e.pointerId) {
             if (day !== from.day) from.moved = true;
             if (from.moved) pick(from.day, day);
           } else if (anchor !== null && e.pointerType === "mouse") pick(anchor, day);
         }}
-        onPointerUp={drop}
-        onPointerLeave={drop}
+        onPointerUp={e => drop(e)}
+        onPointerLeave={e => { if (e.pointerType === "mouse") drop(e, true); }}
+        onPointerCancel={e => { if (pressed.current?.id === e.pointerId) pressed.current = null; }}
+        onLostPointerCapture={e => { if (pressed.current?.id === e.pointerId) pressed.current = null; }}
       >
         {/* One bar per week. Its two ends move on their own, so it stretches towards the day you reach. */}
         {Array.from({ length: 6 }, (_, week) => {
@@ -105,7 +122,12 @@ export function DateRange({ month, value, onChange, locale = "en-GB", duration =
               aria-label={text({ weekday: "long", day: "numeric", month: "long" }, day)}
               data-end={end || undefined}
               style={i ? undefined : { gridColumnStart: lead + 1 }}
-              onClick={() => tap(day)}
+              onClick={e => {
+                // Pointer-up handled touch selection (or a drag); the
+                // subsequent native click must not select the day twice.
+                if (!handledClick.current || e.detail === 0) tap(day);
+                handledClick.current = false;
+              }}
             >{i + 1}</button>
           );
         })}

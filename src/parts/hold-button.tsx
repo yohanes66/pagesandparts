@@ -40,6 +40,7 @@ export function HoldButton({
       onPointerUp={release}
       onPointerLeave={release}
       onPointerCancel={release}
+      onLostPointerCapture={e => { if (e.target === e.currentTarget) release(); }}
       onBlur={release}
       onKeyDown={(e) => {
         if (e.key !== " " && e.key !== "Enter") return;

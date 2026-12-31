@@ -15,6 +15,7 @@ export function ReorderList({ items, onChange, lift = 1.05, tilt = -2 }: Props) 
   const [order, setOrder] = useState(() => items.map((i) => i.id));
   const [held, setHeld] = useState<{ id: string; y: number } | null>(null);
   const [said, setSaid] = useState("");
+  const contact = useRef<number | null>(null);
   const from = useRef({ y: 0, index: 0, row: 1 });
 
   const place = (id: string, to: number) => {
@@ -26,17 +27,19 @@ export function ReorderList({ items, onChange, lift = 1.05, tilt = -2 }: Props) 
     onChange?.(next);
   };
   const down = (e: PointerEvent<HTMLElement>, id: string) => {
-    if (e.button) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    if (e.button || (e.isTrusted && !e.isPrimary)) return;
+    contact.current = e.pointerId;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* The native touch may already be implicitly captured. */ }
     from.current = { y: e.clientY, index: order.indexOf(id), row: e.currentTarget.offsetHeight };
     setHeld({ id, y: 0 });
   };
   const move = (e: PointerEvent) => {
-    if (!held) return;
+    if (!held || contact.current !== e.pointerId) return;
     const y = e.clientY - from.current.y;
     setHeld({ ...held, y });
     place(held.id, from.current.index + Math.round(y / from.current.row));
   };
+  const release = (e: PointerEvent) => { if (contact.current === e.pointerId) { contact.current = null; setHeld(null); } };
   const key = (e: KeyboardEvent, item: Item) => {
     const by = { ArrowUp: -1, ArrowDown: 1 }[e.key];
     if (!by) return;
@@ -60,8 +63,9 @@ export function ReorderList({ items, onChange, lift = 1.05, tilt = -2 }: Props) 
               style={{ "--at": on ? from.current.index : index, "--drag": `${on ? held.y : 0}px` } as CSSProperties}
               onPointerDown={(e) => down(e, item.id)}
               onPointerMove={move}
-              onPointerUp={() => setHeld(null)}
-              onPointerCancel={() => setHeld(null)}
+              onPointerUp={release}
+              onPointerCancel={release}
+              onLostPointerCapture={e => { if (e.target === e.currentTarget) release(e); }}
             >
               <div>
                 <i style={{ background: item.color }} aria-hidden="true">{item.icon}</i>

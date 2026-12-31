@@ -16,14 +16,19 @@ export function ToastStack({ toasts, onDismiss, peek = 0.8, gap = 0.6 }: Props) 
   const [open, setOpen] = useState(false);
   const [drag, setDrag] = useState<{ id: number; x: number } | null>(null);
   const [gone, setGone] = useState<number[]>([]);
+  const contact = useRef<number | null>(null);
   const from = useRef(0);
   const live = toasts.filter((t) => !gone.includes(t.id));
 
-  const move = (e: PointerEvent) => drag && setDrag({ ...drag, x: Math.max(0, e.clientX - from.current) });
-  const drop = () => {
+  const move = (e: PointerEvent) => contact.current === e.pointerId && drag && setDrag({ ...drag, x: Math.max(0, e.clientX - from.current) });
+  const drop = (e: PointerEvent) => {
+    if (contact.current !== e.pointerId) return;
+    contact.current = null;
     if (drag && drag.x > 80) setGone([...gone, drag.id]);
     setDrag(null);
   };
+
+  const cancel = (e: PointerEvent) => { if (contact.current === e.pointerId) { contact.current = null; setDrag(null); } };
 
   return (
     <ol
@@ -47,14 +52,16 @@ export function ToastStack({ toasts, onDismiss, peek = 0.8, gap = 0.6 }: Props) 
             data-held={drag?.id === toast.id || undefined}
             style={{ "--back": back, "--drag": drag?.id === toast.id ? `${drag.x}px` : "0px" } as CSSProperties}
             onPointerDown={(e) => {
-              if ((e.target as Element).closest("button")) return;
-              e.currentTarget.setPointerCapture(e.pointerId);
+              if (e.button || (e.isTrusted && !e.isPrimary) || (e.target as Element).closest("button")) return;
+              contact.current = e.pointerId;
+              try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* The native touch may already be implicitly captured. */ }
               from.current = e.clientX;
               setDrag({ id: toast.id, x: 0 });
             }}
             onPointerMove={move}
             onPointerUp={drop}
-            onPointerCancel={() => setDrag(null)}
+            onPointerCancel={cancel}
+            onLostPointerCapture={e => { if (e.target === e.currentTarget) cancel(e); }}
             onTransitionEnd={(e) => {
               if (!leaving || e.propertyName !== "transform") return;
               setGone(gone.filter((id) => id !== toast.id));

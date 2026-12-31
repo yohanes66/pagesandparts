@@ -167,3 +167,20 @@ The Ethereum and USDC logos belong to their owners and are only here to name the
 ## Search and sharing
 
 The static HTML includes self-canonical titles and descriptions, Open Graph/X metadata, and JSON-LD. The [sitemap](https://pagesandparts.web.id/sitemap.xml) and [llms.txt](https://pagesandparts.web.id/llms.txt) derive from the catalog on each build. Embedded template previews and API code responses are not indexable; the gallery detail pages remain indexable. The social cover lives in `public/social/`; use a new versioned filename when changing it to avoid stale social previews.
+
+### Touch regression checks
+
+The preview controller keeps the demo pointer separate from real input. Drag
+components release their held state if pointer capture is lost; the photo zine
+also recovers interrupted contacts and a page turn that has not finished
+painting. Use a real iPad for final physical-device validation.
+
+Run the built site locally, then run `node scripts/check-pointer-recovery.cjs`
+with an installed Playwright core bundle, WebKit and Chromium. Set
+`AUDIT_BASE` to the local preview URL (default `http://127.0.0.1:4321`).
+For environments that bundle Playwright separately, set
+`PLAYWRIGHT_CORE_BUNDLE` to that bundle and optionally `AUDIT_CHROMIUM` to
+a Chromium executable. The script uses browser-level touch events in both
+engines at an iPad-size viewport; WebKit's raw touch protocol is only exposed
+through Playwright's in-process implementation. It also deliberately injects a
+missing terminal pointer event to verify recovery.
