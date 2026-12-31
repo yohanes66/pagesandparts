@@ -16,6 +16,7 @@ export function CardCarousel({ items, spread = 72, angle = 34, onChange }: Props
   // Not wrapped, so it can keep counting in either direction. Whole numbers are resting places.
   const [at, setAt] = useState(0);
   const [held, setHeld] = useState(false);
+  const contact = useRef<number | null>(null);
   const from = useRef({ x: 0, at: 0, width: 1, moved: false });
   const current = ((Math.round(at) % n) + n) % n;
 
@@ -24,20 +25,23 @@ export function CardCarousel({ items, spread = 72, angle = 34, onChange }: Props
     onChange?.(((to % n) + n) % n);
   };
   const down = (e: PointerEvent<HTMLElement>) => {
-    if (e.button) return;
+    if (e.button || (e.isTrusted && !e.isPrimary)) return;
+    contact.current = e.pointerId;
     const card = e.currentTarget.firstElementChild as HTMLElement;
     from.current = { x: e.clientX, at, width: card.offsetWidth * (spread / 100), moved: false };
     setHeld(true);
   };
   const move = (e: PointerEvent<HTMLElement>) => {
-    if (!held) return;
+    if (!held || contact.current !== e.pointerId) return;
     const f = from.current;
     if (!f.moved && Math.abs(e.clientX - f.x) < 4) return;
-    if (!f.moved) e.currentTarget.setPointerCapture(e.pointerId);
+    if (!f.moved) { try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* The native touch may already be implicitly captured. */ } }
     f.moved = true;
     setAt(f.at - (e.clientX - f.x) / f.width);
   };
-  const up = () => {
+  const up = (e: PointerEvent) => {
+    if (contact.current !== e.pointerId) return;
+    contact.current = null;
     if (!held) return;
     setHeld(false);
     // A short drag still moves one card.
@@ -53,7 +57,7 @@ export function CardCarousel({ items, spread = 72, angle = 34, onChange }: Props
 
   return (
     <div className="carousel" role="group" aria-roledescription="carousel" aria-label="Photos" tabIndex={0} onKeyDown={key}>
-      <div className="carousel-stage" data-held={held || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      <div className="carousel-stage" data-held={held || undefined} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={e => { if (e.target === e.currentTarget) up(e); }}>
         {items.map((item, i) => {
           const turns = Math.round((i - at) / n);
           const o = i - at - turns * n;

@@ -20,6 +20,7 @@ export function InventoryGrid({ label, items, columns = 4, rows = 3, onChange, l
   const [held, setHeld] = useState<{ id: string; x: number; y: number } | null>(null);
   const [picked, setPicked] = useState(items[0]?.id);
   const [said, setSaid] = useState("");
+  const contact = useRef<number | null>(null);
   const from = useRef({ x: 0, y: 0, cell: 1 });
 
   /** The slot at some distance in slots from another one, or nothing when that is outside the bag. */
@@ -39,13 +40,15 @@ export function InventoryGrid({ label, items, columns = 4, rows = 3, onChange, l
 
   const target = held ? near(slots.indexOf(held.id), Math.round(held.x / from.current.cell), Math.round(held.y / from.current.cell)) : -1;
   const down = (e: PointerEvent<HTMLElement>, id: string) => {
-    if (e.button) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    if (e.button || (e.isTrusted && !e.isPrimary)) return;
+    contact.current = e.pointerId;
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* The native touch may already be implicitly captured. */ }
     from.current = { x: e.clientX, y: e.clientY, cell: e.currentTarget.parentElement!.offsetWidth / columns };
     setPicked(id);
     setHeld({ id, x: 0, y: 0 });
   };
-  const drop = () => { if (held) move(held.id, target); setHeld(null); };
+  const cancel = (e: PointerEvent) => { if (contact.current === e.pointerId) { contact.current = null; setHeld(null); } };
+  const drop = (e: PointerEvent) => { if (contact.current !== e.pointerId) return; contact.current = null; if (held) move(held.id, target); setHeld(null); };
   const key = (e: KeyboardEvent, id: string) => {
     const way = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
     if (!way) return;
@@ -71,9 +74,10 @@ export function InventoryGrid({ label, items, columns = 4, rows = 3, onChange, l
               style={{ "--col": slot % columns, "--row": Math.floor(slot / columns), "--x": `${on ? held.x : 0}px`, "--y": `${on ? held.y : 0}px`, "--rare": item.color } as CSSProperties}
               onFocus={() => setPicked(item.id)}
               onPointerDown={(e) => down(e, item.id)}
-              onPointerMove={(e) => on && setHeld({ id: item.id, x: e.clientX - from.current.x, y: e.clientY - from.current.y })}
+              onPointerMove={(e) => on && contact.current === e.pointerId && setHeld({ id: item.id, x: e.clientX - from.current.x, y: e.clientY - from.current.y })}
               onPointerUp={drop}
-              onPointerCancel={() => setHeld(null)}
+              onPointerCancel={cancel}
+              onLostPointerCapture={e => { if (e.target === e.currentTarget) cancel(e); }}
               onKeyDown={(e) => key(e, item.id)}
             >
               <span><img src={item.image} alt="" draggable={false} />{item.count && <b>{item.count}</b>}</span>

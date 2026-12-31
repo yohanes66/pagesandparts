@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties } from "react";
+import { useRef, useState, type PointerEvent, type CSSProperties } from "react";
 import "./slide-to-send.css";
 
 type Props = {
@@ -14,15 +14,20 @@ type Props = {
 export function SlideToSend({ children = "Slide to send $250", done = "Sent to Laras", threshold = 85, springBack = 520, onSend }: Props) {
   const [at, setAt] = useState(0);
   const [state, setState] = useState<"idle" | "held" | "sent">("idle");
+  const contact = useRef<number | null>(null);
   const from = useRef({ x: 0, room: 1 });
 
   const send = () => { setAt(1); setState("sent"); onSend?.(); };
-  const drop = () => {
+  const drop = (e: PointerEvent) => {
+    if (contact.current !== e.pointerId) return;
+    contact.current = null;
     if (state !== "held") return;
     if (at * 100 >= threshold) return send();
     setState("idle");
     setAt(0);
   };
+
+  const cancel = (e: PointerEvent) => { if (contact.current === e.pointerId) { contact.current = null; if (state === "held") { setState("idle"); setAt(0); } } };
 
   return (
     <div className="send" data-state={state} style={{ "--at": at, "--send-back": `${springBack}ms` } as CSSProperties}>
@@ -37,15 +42,17 @@ export function SlideToSend({ children = "Slide to send $250", done = "Sent to L
         aria-valuemax={100}
         aria-valuenow={Math.round(at * 100)}
         onPointerDown={(e) => {
-          if (e.button || state === "sent") return;
-          e.currentTarget.setPointerCapture(e.pointerId);
+          if (e.button || state === "sent" || (e.isTrusted && !e.isPrimary)) return;
+          contact.current = e.pointerId;
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* The native touch may already be implicitly captured. */ }
           const { offsetWidth: thumb, offsetLeft: left, parentElement: track } = e.currentTarget;
           from.current = { x: e.clientX, room: track!.clientWidth - thumb - 2 * left };
           setState("held");
         }}
-        onPointerMove={(e) => state === "held" && setAt(Math.max(0, Math.min(1, (e.clientX - from.current.x) / from.current.room)))}
+        onPointerMove={(e) => state === "held" && contact.current === e.pointerId && setAt(Math.max(0, Math.min(1, (e.clientX - from.current.x) / from.current.room)))}
         onPointerUp={drop}
-        onPointerCancel={() => { if (state === "held") { setState("idle"); setAt(0); } }}
+        onPointerCancel={cancel}
+        onLostPointerCapture={e => { if (e.target === e.currentTarget) cancel(e); }}
         onKeyDown={(e) => {
           const by = { ArrowRight: 0.2, ArrowLeft: -0.2 }[e.key];
           if (!by || state === "sent") return;

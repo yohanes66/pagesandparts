@@ -20,7 +20,6 @@ export type Hands = {
   restart: () => void;
 };
 
-const pick = ({ clientX, clientY, pointerType, pointerId }: PointerEvent) => ({ clientX, clientY, pointerType, pointerId });
 const ease = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2);
 
 // One small file per demo, so a page only loads the ones you get to see.
@@ -49,6 +48,7 @@ function Stage({ slug, values, auto }: Props) {
   const cursor = useRef<SVGSVGElement>(null);
   const [run, setRun] = useState(0);
   const [taken, setTaken] = useState(false);
+  const takenRef = useRef(false);
 
   useEffect(() => {
     const el = root.current!;
@@ -82,7 +82,13 @@ function Stage({ slug, values, auto }: Props) {
         Object.assign(cursor.current!.style, { opacity: "1", transition: ms ? `translate ${ms}ms cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s` : "none", translate: `${x - box.x}px ${y - box.y}px` });
       };
       const send = (target: Element, type: string, x = 0, y = 0) =>
-        target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: "mouse", buttons: 1 }));
+        target.dispatchEvent(new PointerEvent(type, {
+          bubbles: true, cancelable: true, clientX: x, clientY: y,
+          // Never collide with a real mouse or touch pointer during takeover.
+          pointerId: 0x7ffffffe, pointerType: "mouse", isPrimary: true,
+          button: type === "pointerdown" || type === "pointerup" ? 0 : -1,
+          buttons: type === "pointerdown" || type === "pointermove" ? 1 : 0,
+        }));
       const aim = async (target: Element) => {
         // Off centre, so the cursor does not cover the label.
         const { x, y, box } = center(target);
@@ -204,10 +210,11 @@ function Stage({ slug, values, auto }: Props) {
     seen.observe(el);
 
     const take = (e: Event) => {
-      if (!e.isTrusted) return;
+      if (!e.isTrusted || takenRef.current) return;
+      takenRef.current = true;
       stop();
-      // Letting go of the script also ends the hover the visitor just started, so start that again.
-      if (e.type === "pointerover") e.target!.dispatchEvent(new PointerEvent("pointerover", { ...pick(e as PointerEvent), bubbles: true }));
+      // The original trusted event continues down to the component. Do not
+      // manufacture a second pointerover or cancel a real contact.
       setTaken(true);
     };
     const kinds = ["pointerover", "pointerdown", "keydown"];

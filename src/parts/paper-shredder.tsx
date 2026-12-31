@@ -73,7 +73,7 @@ export function PaperShredder({ filename = "Project brief.pdf", duration = 1450,
   const down = (e: PointerEvent<HTMLButtonElement>) => {
     if (e.button || phaseRef.current !== "ready") return;
     suppressClick.current = false;
-    e.currentTarget.setPointerCapture(e.pointerId);
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* The native touch may already be implicitly captured. */ }
     drag.current = {
       id: e.pointerId,
       x: e.clientX,
