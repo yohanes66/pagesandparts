@@ -51,11 +51,15 @@ async function run(name,browser){
  await runTest('inventory repeated and cancel',async()=>{
   await open('inventory-grid','.bag-grid button');let s='.bag-grid button';for(let i=0;i<3;i++){const b=await box(s),old=await page.locator(s).first().getAttribute('style');await gesture(s,(i===1?-1:1)*b.width,0,i===2?'cancel':'end');await wait('drop inventory',async()=>(await page.locator(s).first().getAttribute('data-held'))===null);await delay(400);if(i<2)assert.notEqual(await page.locator(s).first().getAttribute('style'),old)}
  });
- await runTest('card hand repeated',async()=>{
+ await runTest('card hand repeated to table',async()=>{
   await open('card-hand','.hand > button:not([disabled])');const s='.hand > button:not([disabled])';
-  const first=await page.locator('.hand > button[data-out]').count();let b=await box(s,true);await gesture(s,0,-b.height*.85,'end',{last:true,frac:.7,yfrac:.3});
-  await wait('a card played',async()=>(await page.locator('.hand > button[data-out]').count())>first);
-  const before=await page.locator('.hand > button[data-out]').count();b=await box(s,true);await gesture(s,0,-b.height*.9,'end',{last:true,frac:.7,yfrac:.3});await wait('second card played',async()=>(await page.locator('.hand > button[data-out]').count())>before);
+  for(let i=0;i<2;i++){
+   const before=await page.locator('.hand > button[data-out]').count();
+   const b=await box(s,true),table=await box('.hand-table');
+   const x=b.x+b.width*.7,y=b.y+b.height*.3;
+   await gesture(s,table.x+table.width/2-x,table.y+table.height/2-y,'end',{last:true,frac:.7,yfrac:.3});
+   await wait('card played',async()=>(await page.locator('.hand > button[data-out]').count())===before+1);
+  }
  });
  await runTest('calendar range after cancellation',async()=>{
   await open('date-range','.dates-days button');let s='.dates-days button:nth-of-type(7)',b=await box(s);await gesture(s,b.width*2,0,'cancel');

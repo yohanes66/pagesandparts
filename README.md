@@ -184,3 +184,16 @@ a Chromium executable. The script uses browser-level touch events in both
 engines at an iPad-size viewport; WebKit's raw touch protocol is only exposed
 through Playwright's in-process implementation. It also deliberately injects a
 missing terminal pointer event to verify recovery.
+
+The playground also normalizes completed primary touch taps when an engine
+fails to deliver its compatibility click, and recovers missing pointer
+events from the raw touch stream. Dragging, scrolling and cancellation
+do not become button activations. Hand of Cards separates touch dragging
+from desktop hover so a released card does not keep its neighbors displaced.
+
+Run `node scripts/check-repeat-taps.cjs` with the same environment variables
+to verify repeated touch, keyboard and mouse activation after cancellation,
+radio/checkbox controls, model selection, playground controls, and card drops
+at tablet and phone dimensions in both engines. Append `?touchdebug=1` to a
+component page to see a short, local-only input trace for physical-device
+troubleshooting; the trace is not collected or uploaded.
