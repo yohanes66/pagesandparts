@@ -296,18 +296,21 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
     settle(direction, 0, true);
   }
   function down(e: PointerEvent<HTMLDivElement>) {
-    if ((e.pointerType === "mouse" && e.button !== 0) || (e.isTrusted && !e.isPrimary)) return;
+    // A recovered touch is still direct user input; the autoplay pointer
+    // is mouse-type and must never interrupt a settled reader gesture.
+    const userInput = e.isTrusted || e.pointerType === "touch";
+    if ((e.pointerType === "mouse" && e.button !== 0) || (userInput && !e.isPrimary)) return;
     // A primary contact must be able to start again even if the browser lost
     // the preceding pointerup/cancel. A secondary finger must never steal it.
     if (pointer.current) {
-      if (!e.isTrusted || pointer.current.id === e.pointerId) return;
+      if (!userInput || pointer.current.id === e.pointerId) return;
       pointer.current = null;
       update(null);
     }
     // Commit the preceding turn immediately if the reader already wants the
     // next one. In particular, a very slow render cannot swallow that touch.
     const pending = settling.current;
-    if (pending && e.isTrusted) finish(pending.direction, pending.complete);
+    if (pending && userInput) finish(pending.direction, pending.complete);
     if (active.current) return;
     const bounds = e.currentTarget.getBoundingClientRect();
     const direction = e.clientX >= bounds.left + bounds.width / 2 ? 1 : -1;

@@ -217,7 +217,7 @@ function Stage({ slug, values, auto }: Props) {
       // manufacture a second pointerover or cancel a real contact.
       setTaken(true);
     };
-    const kinds = ["pointerover", "pointerdown", "keydown"];
+    const kinds = ["pointerover", "pointerdown", "touchstart", "mousedown", "click", "keydown"];
     for (const kind of kinds) el.addEventListener(kind, take, true);
     return () => {
       seen.disconnect();

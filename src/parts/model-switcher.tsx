@@ -202,7 +202,7 @@ export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel
           if (visible) close();
           else {
             // The autoplay choreography never steals the visitor's focus.
-            focusOnOpen.current = event.nativeEvent.isTrusted;
+            focusOnOpen.current = (event.nativeEvent.isTrusted || event.detail > 0);
             setOpen(true);
           }
         }}>
@@ -220,7 +220,7 @@ export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel
           <ProviderField id={`${optionsId}-provider`} value={provider} onChange={setProvider} choices={groups} inputRef={addProviderInput}/>
           <label>Model name<input value={modelName} onChange={e=>setModelName(e.target.value)} placeholder="Enter model name" required maxLength={50}/></label>
           <label>Description <small>Optional</small><input value={description} onChange={e=>setDescription(e.target.value)} placeholder="What is it best for?" maxLength={60}/></label>
-          <div className="model-form-actions"><button type="button" onClick={e=>{setAdding(false);if(e.nativeEvent.isTrusted)requestAnimationFrame(()=>addButton.current?.focus({preventScroll:true}));}}>Cancel</button><button type="submit" disabled={!provider.trim()||!modelName.trim()}>Add model</button></div>
+          <div className="model-form-actions"><button type="button" onClick={e=>{setAdding(false);if(e.nativeEvent.isTrusted || e.detail > 0)requestAnimationFrame(()=>addButton.current?.focus({preventScroll:true}));}}>Cancel</button><button type="submit" disabled={!provider.trim()||!modelName.trim()}>Add model</button></div>
         </form> : <>
         <div id={optionsId} className="model-options" role="listbox" aria-labelledby={`${optionsId}-label`}>
           {groups.map(([label,models],g) => <div key={label} className="model-group" role="group" aria-label={label}>
@@ -235,7 +235,7 @@ export function ModelSwitcher({ items, value, defaultValue, onChange, onAddModel
             </button>)}
           </div>)}
         </div>
-        {onAddModel && <button className="model-add-button" ref={addButton} type="button" onClick={e=>{focusAdd.current=e.nativeEvent.isTrusted;setAdding(true);}}><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12"/></svg> Add another model</button>}
+        {onAddModel && <button className="model-add-button" ref={addButton} type="button" onClick={e=>{focusAdd.current=(e.nativeEvent.isTrusted || e.detail > 0);setAdding(true);}}><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M10 4v12M4 10h12"/></svg> Add another model</button>}
         </> }
       </div>
     </div>
@@ -305,7 +305,7 @@ export function ModelComposer({items,value,defaultValue,onChange,onAddModel,init
       <div className="model-chat-tools">
         <ModelSwitcher items={items} value={current?.id} onChange={select} onAddModel={onAddModel} open={panel==="models"} onOpenChange={v=>setPanel(prev=>v?"models":prev==="models"?null:prev)} variant="composer" closeOnSelect menuLabel={menuLabel} duration={duration} stagger={stagger}/>
         <div className="model-effort-control">
-          <button ref={sliderButton} type="button" className="model-effort-trigger" aria-label={`Reasoning effort: ${selected}`} aria-expanded={panel==="effort"} aria-controls={effortId} disabled={!current} onClick={e=>{effortFocus.current=e.nativeEvent.isTrusted;setPanel(prev=>prev==="effort"?null:"effort");}}>
+          <button ref={sliderButton} type="button" className="model-effort-trigger" aria-label={`Reasoning effort: ${selected}`} aria-expanded={panel==="effort"} aria-controls={effortId} disabled={!current} onClick={e=>{effortFocus.current=(e.nativeEvent.isTrusted || e.detail > 0);setPanel(prev=>prev==="effort"?null:"effort");}}>
             <span className="model-effort-label">Effort</span><span className="model-effort-value">{selected}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" aria-hidden="true"><path d="m8 10 4 4 4-4"/></svg>
           </button>
         </div>

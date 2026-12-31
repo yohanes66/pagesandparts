@@ -1,4 +1,5 @@
-import { Suspense, useState, type CSSProperties, type ReactNode } from "react";
+import { Suspense, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { installPreviewTouchInput } from "./touch-input";
 import icons from "./icons.json";
 import { Demo, defaults, useDemo } from "./Demo";
 
@@ -36,6 +37,16 @@ function Board({ slug, file, backdrop, prompt, files, head, states, tsx, css, ch
   const [bg, setBg] = useState(() => backdrops.findIndex((b) => b.name === backdrop));
   const [was, setWas] = useState(bg);
   const [tab, setTab] = useState("Usage");
+  const board = useRef<HTMLDivElement>(null);
+  const [debug, setDebug] = useState<string[] | null>(null);
+  useEffect(() => {
+    const root = board.current!;
+    // Optional local-only recorder for the owner's physical iPad. Nothing is
+    // sent to a server and there is no UI change on normal URLs.
+    const tracing = new URLSearchParams(location.search).has("touchdebug");
+    if (tracing) setDebug(["Touch trace ready"]);
+    return installPreviewTouchInput(root, tracing ? line => setDebug(previous => [...(previous ?? []), line].slice(-14)) : undefined);
+  }, []);
 
   const timed = Object.values(part.controls).some((c) => c.unit === "ms");
   const played = Object.fromEntries(Object.entries(values).map(([k, v]) => [k, slow && part.controls[k].unit === "ms" ? v * 4 : v]));
@@ -51,7 +62,7 @@ function Board({ slug, file, backdrop, prompt, files, head, states, tsx, css, ch
   };
 
   return (
-    <div className="detail">
+    <div className="detail" ref={board}>
       <div className="left">
         <div className={`stage c-${backdrops[bg].name.split("-")[0]}`} data-part={slug}>
           {/* The old one stays underneath until the new one has faded in. */}
@@ -65,6 +76,10 @@ function Board({ slug, file, backdrop, prompt, files, head, states, tsx, css, ch
             <button type="button" onClick={() => setBg((bg + 1) % backdrops.length)}><Icon name="sun" size={16} />Background</button>
           </div>
         </div>
+        {debug && <aside aria-label="Local touch diagnostics" style={{ padding: 12, borderRadius: 10, background: "var(--sunken)", fontSize: 12 }}>
+          <strong>Local touch trace (last 14 events)</strong>
+          <pre style={{ marginTop: 8, overflowWrap: "anywhere", whiteSpace: "pre-wrap", fontFamily: "monospace", lineHeight: 1.5 }}>{debug.join("\n")}</pre>
+        </aside>}
         {states}
         <div className="code">
           <div className="code-bar">
