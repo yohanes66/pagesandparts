@@ -4,10 +4,10 @@ import type { Item } from "./content";
 export const origin = "https://pagesandparts.web.id";
 export const brand = "Pages & Parts";
 export const cover = {
-  path: "/social/pages-and-parts-v1.jpg",
+  path: "/social/pages-and-parts-v2.jpg",
   width: 1200,
   height: 630,
-  alt: "Pages & Parts — free, open-source interactive UI components and templates, showcasing a landing page, AI companion, game interface, and HR dashboard.",
+  alt: "Pages & Parts — free, open-source interactive UI components and templates, with layered landing-page and HR dashboard previews, an AI reasoning control, and playful character artwork.",
 };
 export const galleryMeta = {
   all: {
