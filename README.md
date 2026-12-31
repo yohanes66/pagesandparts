@@ -52,7 +52,7 @@ You can also copy the two files by hand. Sizes are in `em`, so a component grows
 
 </details>
 
-The Photo zine uses six original generated editorial photo assets in the gallery demo. Pass your own image URLs, titles and captions to the reusable component. Hold a paper corner and pull vertically or diagonally to twist the continuous double-sided mesh; the sheet returns on partial release or turns when pulled across the spine. The source includes a CSS fallback and reduced-motion navigation.
+The Photo zine uses six original generated editorial photo assets in the gallery demo. Pass your own image URLs, titles and captions to the reusable component. Hold a paper corner and pull vertically or diagonally to twist the continuous double-sided mesh; the sheet returns on partial release or turns when pulled across the spine. The source includes a CSS fallback and reduced-motion navigation. The book itself is the visible control: tap either page, pull a corner, or use left/right keyboard navigation; the centered hint and spread counter replace visible arrow buttons. Screen readers retain previous/next controls.
 
 [![Developer tools: terminal, code diff and file explorer](.github/developer-tools.webp)](https://pagesandparts.web.id/components?topic=Developer%20tools)
 

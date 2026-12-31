@@ -55,7 +55,7 @@ const plan={
 'order-book':[b(),b(),b()],
 'paper-shredder':[d('.ps-sheet',0,.8,2000),c('.ps-action',400),reset,d('.ps-sheet',0,.8,2000)],
 'patch-bay':[c('.patch-source[data-port="forms"]'),['reselect-patch','forms'],c('.patch-destination[data-port="sheets"]'),c('.patch-source[data-port="files"]'),c('.patch-destination[data-port="inbox"]')],
-'photo-zine':[c('.zine-next',1000),c('.zine-next',1000),c('.zine-prev',1000)],
+'photo-zine':[['zine',1],['zine',1],['zine',-1]],
 'pin-input':[t('input','1234'),t('input','4921'),reset,t('input','4921')],
 'plan-picker':[c('.plans-term button:last-child'),c('.plans label:nth-child(3)'),c('.plans-term button:first-child'),c('.plans label:nth-child(2)')],
 'price-alert':[d('.alert-line',0,2,400),d('.alert-line',0,-4,400),d('.alert-line',0,2,400)],

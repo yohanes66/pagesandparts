@@ -69,7 +69,7 @@ async function run(name,browser,viewport){
   await open('photo-zine','.zine-book');await page.evaluate(()=>window.dropPointerEvents=true);
   const b=await main('.zine-book').boundingBox();await swipe(b.x+b.width*.87,b.y+b.height*.45,-b.width*.54,0);
   await wait('missing native stream: Zine did not turn',async()=>(await main('.zine-counter strong').innerText()).includes('02 / 03'),6500);
-  await main('.zine-next').tap();await wait('Zine next button after lost pointer',async()=>(await main('.zine-counter strong').innerText()).includes('03 / 03'),6500);
+  await page.touchscreen.tap(b.x+b.width*.85,b.y+b.height*.5);await wait('Zine next page tap after lost pointer',async()=>(await main('.zine-counter strong').innerText()).includes('03 / 03'),6500);
  });
  await test('card hand: short drags return, no ghost hover; table drop and taps work',async()=>{
   await open('card-hand','.hand > button:not([disabled])');const cards=page.locator('.detail .stage .hand > button:not([disabled])');

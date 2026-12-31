@@ -65,6 +65,13 @@ async function one(browser,slug) {
    const l=locate(s),pt=await point(l),n=++id;await touch('touchStart',pt.x,pt.y,n);await delay(a);await touch('touchEnd',pt.x,pt.y,n);await delay(350);
   } else if(kind==='reset'){
    await tap(page.locator('.detail .toolbar button').first());await delay(180);return {kind,ok:true,note:'explicit reset'};
+   } else if(kind==='zine'){
+   const book=locate('.zine-book'), counter=locate('.zine-counter strong');
+   const before=Number((await counter.innerText()).split('/')[0]);
+   const box=await book.boundingBox();
+   await page.touchscreen.tap(box.x+box.width*(s===1?.86:.14),box.y+box.height*.45);
+   await page.waitForFunction(n=>Number(document.querySelector('.stage .zine-counter strong')?.textContent?.split('/')[0])===n,before+s,{timeout:6500});
+   check=Number((await counter.innerText()).split('/')[0])===before+s;note='spread '+before+' → '+(before+s);
   } else if(kind==='card'){
    const l=root.locator('.hand > button:not([disabled])').last();const before=await root.locator('.hand > button[data-out]').count();await tap(l);await delay(350);check=(await root.locator('.hand > button[data-out]').count())===before+1;note='played '+before+' → '+await root.locator('.hand > button[data-out]').count();
   } else if(kind==='reselect-patch'){const l=locate('.patch-source[data-port="'+s+'"]');if(await l.getAttribute('aria-pressed')!=='true')await tap(l);return {kind,ok:await l.getAttribute('aria-pressed')==='true',note:'source selected'};
