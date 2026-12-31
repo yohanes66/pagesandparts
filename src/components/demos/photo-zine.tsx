@@ -10,14 +10,14 @@ const pages: ZinePage[] = [
   { layout: "photo", kicker: "05 / The way home", image: photo("zine-grass"), alt: "Pampas grass by the sea", caption: "The wind carried the sound of the water." },
 ];
 export const demo: Demo = {
-  tag: "PhotoZine", fixed: ["pages={pages}"], size: [28, 23],
+  tag: "PhotoZine", fixed: ["pages={pages}"], size: [25.5, 20.8],
   controls: { duration: control("Turn time", 300, 1600, 50, 780, "ms"), curl: control("Paper flex", 20, 95, 5, 65, "deg") },
   auto: async (h, v) => {
     await h.drag(".zine-right", -3, -5, 850); await h.wait(v.duration + 500);
     await h.drag(".zine-right", -19, 3, 1000); await h.wait(v.duration + 1100);
-    await h.click(".zine-next"); await h.wait(v.duration + 1400);
-    await h.click(".zine-prev"); await h.wait(v.duration + 800);
-    await h.click(".zine-prev"); await h.wait(v.duration + 1300);
+    await h.drag(".zine-right", -18, -1.8, 850); await h.wait(v.duration + 1400);
+    await h.drag(".zine-left", 18, 1.8, 850); await h.wait(v.duration + 800);
+    await h.drag(".zine-left", 18, 1.8, 850); await h.wait(v.duration + 1300);
   },
   render: (v) => <PhotoZine pages={pages} duration={v.duration} curl={v.curl}/>,
 };

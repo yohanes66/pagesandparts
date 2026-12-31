@@ -422,7 +422,7 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
   return <div className="photo-zine" role="region" aria-label="Photo zine" onKeyDown={e => {
     if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); navigate(e.key === "ArrowRight" ? 1 : -1); }
   }}>
-    <div ref={book} className="zine-book" tabIndex={0} aria-label="Open book. Hold a corner and pull in any direction, or use left and right arrow keys." onPointerDown={down} onPointerMove={move} onPointerUp={e => up(e)} onPointerCancel={e => up(e, true)} onLostPointerCapture={e => { if (e.target === e.currentTarget && pointer.current) up(e, true); }}>
+    <div ref={book} className="zine-book" tabIndex={0} aria-label="Open book. Hold and pull a corner, tap either page, or use the left and right arrow keys." aria-keyshortcuts="ArrowLeft ArrowRight" onPointerDown={down} onPointerMove={move} onPointerUp={e => up(e)} onPointerCancel={e => up(e, true)} onLostPointerCapture={e => { if (e.target === e.currentTarget && pointer.current) up(e, true); }}>
       <div className="zine-cover-edge" aria-hidden="true"/>
       <div className="zine-stack zine-stack-left" aria-hidden="true"/>
       <div className="zine-stack zine-stack-right" aria-hidden="true"/>
@@ -438,9 +438,9 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
         </div>}</>}
     </div>
     <div className="zine-controls">
-      <button type="button" className="zine-prev" aria-label="Previous spread" disabled={current === 0 || !!turn} onClick={() => navigate(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button type="button" className="zine-prev zine-access-nav" disabled={current === 0 || !!turn} onClick={() => navigate(-1)}>Previous spread</button>
       <div className="zine-counter" aria-live="polite"><strong>{String(current + 1).padStart(2,"0")} / {String(count).padStart(2,"0")}</strong><span>Hold & pull a corner</span></div>
-      <button type="button" className="zine-next" aria-label="Next spread" disabled={current === count - 1 || !!turn} onClick={() => navigate(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button type="button" className="zine-next zine-access-nav" disabled={current === count - 1 || !!turn} onClick={() => navigate(1)}>Next spread</button>
     </div>
   </div>;
 }
