@@ -4,6 +4,7 @@ import "../../styles/detail.css";
 import Art from "../../components/Art.astro";
 import Backdrop from "../../components/Backdrop.astro";
 import Base from "../../layouts/Base.astro";
+import { itemTitle } from "../../seo";
 import CoffeeCard from "../../components/CoffeeCard.astro";
 import Crumbs from "../../components/Crumbs.astro";
 import Command from "../../components/Command.astro";
@@ -25,7 +26,7 @@ const added = new Date(item.added).toLocaleDateString("en-GB", { day: "numeric",
 const facts = [["Built with", item.stack], [item.app ? "Screens" : "Sections", item.sections.length], ["Licence", "MIT, free"], ["Added", added]];
 const parts = (item.parts ?? []).map(([slug, where]) => ({ part: components.find((c) => c.slug === slug)!, where }));
 ---
-<Base title={item.name} description={item.description} active="template">
+<Base title={itemTitle(item)} description={item.description} active="template" {item}>
   <Crumbs item={item} />
   <div class="detail">
     <div class="left">

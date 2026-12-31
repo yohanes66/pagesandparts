@@ -30,4 +30,9 @@
 
 # The hosted app is a self-contained Vite preview; revalidate every release.
 /previews/*
+  X-Robots-Tag: noindex, follow
   Cache-Control: no-cache, max-age=0, must-revalidate
+
+# Keep downloadable helper files out of search results. Detail pages are canonical.
+/mcp-code/*
+  X-Robots-Tag: noindex

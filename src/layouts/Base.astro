@@ -4,12 +4,24 @@ import Icon from "../components/Icon.astro";
 import Wordmark from "../assets/wordmark.svg";
 import Footer from "../components/Footer.astro";
 import { tabs, type Tab } from "../components/grid";
-import { site } from "../content";
+import { site, type Item } from "../content";
+import { absolute, cover, galleryMeta, pageSchema } from "../seo";
 
-interface Props { title?: string; description?: string; active?: Tab | "mcp" }
-const { title, description = site.description, active } = Astro.props;
+interface Props {
+  title?: string;
+  description?: string;
+  active?: Tab | "mcp";
+  item?: Item;
+  noindex?: boolean;
+}
+const { title = galleryMeta.all.title, description = galleryMeta.all.description, active, item, noindex = false } = Astro.props;
+const fullTitle = `${title} · ${site.name}`;
 const isMcp = active === "mcp";
-const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", site.url).href;
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const canonical = new URL(path, site.url).href;
+const social = cover;
+const socialUrl = absolute(social.path);
+const structuredData = JSON.stringify(pageSchema(path, fullTitle, description, item)).replace(/</g, "\\u003c");
 const repo = `https://github.com/${site.components}`;
 ---
 <!doctype html>
@@ -17,10 +29,28 @@ const repo = `https://github.com/${site.components}`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <title>{title ? `${title} · ${site.name}` : site.name}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    <meta name="robots" content={noindex ? "noindex, follow" : "index, follow, max-image-preview:large"} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={socialUrl} />
+    <meta property="og:image:secure_url" content={socialUrl} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content={String(social.width)} />
+    <meta property="og:image:height" content={String(social.height)} />
+    <meta property="og:image:alt" content={social.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialUrl} />
+    <meta name="twitter:image:alt" content={social.alt} />
+    {!noindex && <script is:inline id="page-schema" type="application/ld+json" set:html={structuredData} />}
     <link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml" />
     <!-- In the page itself: from a stylesheet the browser can read this too late and skip the transition. -->
     <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>

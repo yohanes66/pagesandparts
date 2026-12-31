@@ -4,12 +4,13 @@ import Base from "../layouts/Base.astro";
 import Feed from "./Feed.astro";
 import Icon from "./Icon.astro";
 import { items, galleryItems, requests, topicOf, typeOf } from "../content";
-import { tabs, type Tab } from "./grid";
+import type { Tab } from "./grid";
+import { galleryMeta } from "../seo";
 
 interface Props { tab: Tab }
 const { tab } = Astro.props;
 const kind = tab === "all" ? undefined : tab;
-const title = tab === "all" ? undefined : tabs[tab].label;
+const meta = galleryMeta[tab];
 const here = items.filter((i) => !kind || i.kind === kind);
 /** Every value with how often it is on this tab, fullest first. */
 const tally = (of: typeof topicOf) => {
@@ -17,8 +18,8 @@ const tally = (of: typeof topicOf) => {
   return [...new Set(items.map(of))].filter((v) => v !== undefined).map((v) => [v, n(v)] as const).sort((a, b) => b[1] - a[1]);
 };
 ---
-<Base title={title} active={tab}>
-  <h1 class="sr-only">{title ?? "All templates and components"}</h1>
+<Base title={meta.title} description={meta.description} active={tab}>
+  <h1 class="sr-only">{meta.heading}</h1>
   <div class="bar">
     <!-- The chips say what a thing is, the topic says what it is for. Templates only have a topic. -->
     <div class="filter" hidden={tab === "template"}>
@@ -59,6 +60,7 @@ const tally = (of: typeof topicOf) => {
 
 <script>
   import { columns, few, tabs, type Tab } from "./grid";
+  import { absolute, brand, galleryMeta, pageSchema } from "../seo";
 
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const feed = document.querySelector<HTMLElement>(".feed")!;
@@ -71,7 +73,7 @@ const tally = (of: typeof topicOf) => {
   const ask = document.querySelector<HTMLAnchorElement>("#ask")!;
   const empty = document.querySelector<HTMLElement>(".empty")!;
   const links = [...document.querySelectorAll<HTMLAnchorElement>(".nav nav a")];
-  const name = document.title.split(" · ").pop()!;
+
   let state = new URLSearchParams(location.search);
   const tabNow = () => (Object.keys(tabs) as Tab[]).find((t) => tabs[t].url === (location.pathname.replace(/\/$/, "") || "/")) ?? "all";
   const inTab = (el: HTMLElement) => tabNow() === "all" || el.dataset.kind === tabNow();
@@ -163,8 +165,22 @@ const tally = (of: typeof topicOf) => {
       if (a.pathname === tabs[tab].url) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
     }
-    document.title = tab === "all" ? name : `${tabs[tab].label} · ${name}`;
-    document.querySelector("h1")!.textContent = tab === "all" ? "All templates and components" : tabs[tab].label;
+    const meta = galleryMeta[tab];
+    const title = `${meta.title} · ${brand}`;
+    const canonical = absolute(meta.path);
+    document.title = title;
+    document.querySelector("h1")!.textContent = meta.heading;
+    document.querySelector<HTMLLinkElement>('link[rel="canonical"]')!.href = canonical;
+    for (const [selector, content] of [
+      ['meta[name="description"]', meta.description],
+      ['meta[property="og:title"]', title],
+      ['meta[property="og:description"]', meta.description],
+      ['meta[property="og:url"]', canonical],
+      ['meta[name="twitter:title"]', title],
+      ['meta[name="twitter:description"]', meta.description],
+    ]) document.querySelector<HTMLMetaElement>(selector)!.content = content;
+    const schema = document.querySelector("#page-schema");
+    if (schema) schema.textContent = JSON.stringify(pageSchema(meta.path, title, meta.description));
   }
 
   function show() {
