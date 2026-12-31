@@ -580,6 +580,60 @@
       ]
     },
     {
+      "name": "slant-panels",
+      "type": "registry:item",
+      "title": "Slanted panels",
+      "description": "Characters share one stage, each on a slanted strip. Point at one and it steps forward while the rest make room.",
+      "files": [
+        {
+          "path": "src/parts/slant-panels.tsx",
+          "type": "registry:file",
+          "target": "~/components/slant-panels.tsx"
+        },
+        {
+          "path": "src/parts/slant-panels.css",
+          "type": "registry:file",
+          "target": "~/components/slant-panels.css"
+        }
+      ]
+    },
+    {
+      "name": "reward-track",
+      "type": "registry:item",
+      "title": "Reward track",
+      "description": "One number everybody pushes up together. Every goal it passes opens a gift you can claim.",
+      "files": [
+        {
+          "path": "src/parts/reward-track.tsx",
+          "type": "registry:file",
+          "target": "~/components/reward-track.tsx"
+        },
+        {
+          "path": "src/parts/reward-track.css",
+          "type": "registry:file",
+          "target": "~/components/reward-track.css"
+        }
+      ]
+    },
+    {
+      "name": "festive-button",
+      "type": "registry:item",
+      "title": "Festive button",
+      "description": "A button from a game menu, with a gold rim and a medal. Loud on the outside, easy to read in the middle.",
+      "files": [
+        {
+          "path": "src/parts/festive-button.tsx",
+          "type": "registry:file",
+          "target": "~/components/festive-button.tsx"
+        },
+        {
+          "path": "src/parts/festive-button.css",
+          "type": "registry:file",
+          "target": "~/components/festive-button.css"
+        }
+      ]
+    },
+    {
       "name": "word-odds",
       "type": "registry:item",
       "title": "Word odds",
