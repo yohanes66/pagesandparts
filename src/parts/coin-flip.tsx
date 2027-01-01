@@ -224,7 +224,7 @@ export function CoinFlip({ duration = 1150, turns = 3, metal = "gold", initialSi
   const label = phase === "flipping" ? "Flipping…" : phase === "spinning" ? "Spinning…" : shown === "edge" ? "Edge" : shown === "heads" ? "Heads" : "Tails";
 
   return <section className="coin-flip" data-metal={metal} data-phase={phase} data-dragging={dragging || undefined} aria-label="3D coin">
-    <header className="coin-header"><div><strong>Coin</strong><small>Collector’s edition</small></div><span className="coin-side"><i aria-hidden="true"/>{label}</span></header>
+    <header className="coin-header"><div><strong>Coin flip</strong></div><span className="coin-side"><i aria-hidden="true"/>{label}</span></header>
     <button className="coin-stage" type="button" aria-label="Flip coin. Drag or use arrow keys to turn it; Home returns to the current face."
       onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={e => release(e, true)}
       onLostPointerCapture={e => release(e, true)} onKeyDown={key} disabled={phase === "flipping"}

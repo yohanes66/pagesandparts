@@ -88,3 +88,31 @@
 .patch-clear:disabled { opacity: .42; cursor: default; }
 @keyframes patch-seat { from { scale: 1.34; } to { scale: 1; } }
 @media (prefers-reduced-motion: reduce) { .patch-bay *, .patch-bay *::before, .patch-bay *::after { animation: none !important; transition: none !important; } }
+/* A routing instrument, not a dark admin panel. White enclosure, graphite socket
+   deck, and three distinct cable colours carry the same visual language as Game. */
+.patch-bay {background:#fff;border:0;border-radius:1.8em;color:#19243d;box-shadow:0 .30em 0 #d9e0ec,0 1.15em 2.5em #253d631f;padding:1em 1.05em .95em;}
+.patch-head strong {color:#172541;font-weight:700;letter-spacing:-.025em;}
+.patch-kicker {color:#66748f;letter-spacing:.09em;font-size:.61em;}
+.patch-meter {color:#2b5a45;background:#e3f5e9;border:0;box-shadow:none;border-radius:9em;padding:.45em .65em;}
+.patch-led {background:#a1b7b0;box-shadow:none}.patch-led[data-live]{background:#31b877;box-shadow:inset 0 .07em 0 #a5f2bd}
+.patch-labels {color:#586988;letter-spacing:.07em;}
+.patch-board {background:#384344;border:0;border-radius:1.15em;box-shadow:inset 0 .12em .25em #141e2266;}
+.patch-board-grid {background:radial-gradient(circle,#d7ded638 0 .035em,transparent .045em) 0 0 / .72em .72em,linear-gradient(90deg,#536062 0 36%,#3e4c4e 36% 64%,#536062 64% 100%);opacity:1;}
+.patch-port{color:#f5f7ff}
+.patch-port-label{font-size:.84em;letter-spacing:-.012em}
+.patch-port:hover:not(:disabled),.patch-port:focus-visible{background:#e1efe220}
+.patch-jack{border:.055em solid #354144;background:radial-gradient(circle at 30% 25%,#f8faff 0,#c0cbc8 36%,#829594 65%,#556868 100%);box-shadow:inset 0 .09em 0 #fff8,0 .13em .2em #1d292d77}
+.patch-source .patch-jack{background:radial-gradient(circle at 30% 25%,#fff8,transparent 40%),var(--patch-port);border-color:#435254}
+.patch-source .patch-jack::after{display:none}
+.patch-jack::before{background:#303b3d;border-color:#303b3d;box-shadow:inset 0 .13em .19em #182426}
+.patch-jack i{background:#182528;border:.055em solid #657b7a}
+.patch-port[data-linked] .patch-jack i {border:.12em solid #435758;background:radial-gradient(circle at 25% 20%,#fff9,transparent 40%),var(--patch-port);box-shadow:0 .1em .18em #202d2f}
+.patch-port[data-linked] .patch-jack::before {background:#4b5e60;}
+.patch-port[aria-pressed=true] .patch-jack,.patch-port[data-target] .patch-jack {box-shadow:0 0 0 .14em white,0 0 0 .25em var(--patch-port),0 .13em .2em #1d292d77}
+.patch-cable-shadow{stroke:#182629;opacity:.46;stroke-width:10}
+.patch-cable-edge{stroke:#34484b;stroke-width:9}
+.patch-cable-body{stroke-width:7.2}
+.patch-cable-glint{stroke-width:1.5;opacity:.55}
+.patch-status{color:#52615f;font-size:.77em}
+.patch-clear{background:#edf0ed;border:0;color:#435a56;font-size:.76em;border-radius:.8em;min-height:2.6em;padding:.5em .9em;}
+.patch-clear:not(:disabled):hover{background:#dfe8e0}

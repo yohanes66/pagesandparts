@@ -15,9 +15,9 @@ type Props = {
 };
 
 const defaultSources: PatchSource[] = [
-  { id: "files", label: "Files", color: "#ffd18b" },
-  { id: "forms", label: "Forms", color: "#9be8c4" },
-  { id: "events", label: "Events", color: "#a9d4ff" },
+  { id: "files", label: "Files", color: "#ffc746" },
+  { id: "forms", label: "Forms", color: "#59e2af" },
+  { id: "events", label: "Events", color: "#83beff" },
 ];
 const defaultDestinations: PatchDestination[] = [
   { id: "storage", label: "Storage" },

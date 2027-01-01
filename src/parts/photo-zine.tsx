@@ -8,6 +8,8 @@ export type ZinePage = {
   kicker?: string;
   caption?: string;
   layout?: "cover" | "photo" | "editorial";
+  /** Optional secondary photographs for a printed contact-sheet layout. */
+  details?: { image: string; alt?: string }[];
 };
 type Props = {
   /** Facing pages in reading order. Odd page counts get a blank last page. */
@@ -21,11 +23,26 @@ const strips = 36;
 const blank: ZinePage = {};
 const clamp = (v: number, min = 0, max = 1) => Math.max(min, Math.min(max, v));
 
+const pageW = 14, pageH = 18.5;
+type Picture = { image: string; alt?: string; x: number; y: number; w: number; h: number };
+// Shared print geometry: the fallback DOM and the WebGL texture use the same
+// photo placements, so a photograph never jumps when its page begins to bend.
+function printPictures(page: ZinePage): Picture[] {
+  if (!page.image) return [];
+  const x = .72, w = pageW - x * 2, y = page.title ? 2.62 : 1.66;
+  const end = pageH - (page.caption ? 1.72 : .84);
+  const h = end - y, gap = .24, more = page.details?.slice(0,2) ?? [];
+  const primary = {image:page.image,alt:page.alt,x,y,w,h};
+  if (!more.length) return [primary];
+  const detailH = h * (page.layout === "cover" ? .24 : .36);
+  const first = {...primary,h:h-detailH-gap};
+  return [first,...more.map((image,i)=>({...image,x:x+i*(w+gap)/more.length,y:end-detailH,w:(w-gap*(more.length-1))/more.length,h:detailH}))];
+}
 const Print = memo(function Print({ page, number }: { page: ZinePage; number: number }) {
   return <div className="zine-print" data-layout={page.layout ?? "photo"}>
     {page.kicker && <span className="zine-kicker">{page.kicker}</span>}
-    {page.title && <h3>{page.title}</h3>}
-    {page.image && <img src={page.image} alt={page.alt ?? ""} draggable={false}/>}
+    {page.title && <h3>{page.title.replace(/\n/g," ")}</h3>}
+    {printPictures(page).map((pic,i)=><img key={i} src={pic.image} alt={pic.alt ?? ""} draggable={false} style={{left:pic.x+"em",top:pic.y+"em",width:pic.w+"em",height:pic.h+"em"}}/>)}
     {page.caption && <p>{page.caption}</p>}
     <span className="zine-folio">{String(number + 1).padStart(2, "0")}</span>
   </div>;
@@ -33,56 +50,40 @@ const Print = memo(function Print({ page, number }: { page: ZinePage; number: nu
 
 // Page textures are made from the same editorial layout, then used for the
 // flat spread and for the moving, double-sided mesh. No external renderer.
-const pageW = 14, pageH = 18.5;
 type Paper = { canvas: HTMLCanvasElement; url: string };
 async function makePaper(page: ZinePage, number: number): Promise<Paper> {
-  const c = document.createElement("canvas"); c.width = 512; c.height = 1024;
+  const c = document.createElement("canvas"); c.width = 640; c.height = 846;
   const ctx = c.getContext("2d")!; ctx.scale(c.width / pageW, c.height / pageH);
   const cover = page.layout === "cover";
   const ink = cover ? "#f5eed8" : "#272b24";
   ctx.fillStyle = cover ? "#34413b" : "#f4f0e5"; ctx.fillRect(0, 0, pageW, pageH);
+  // A subtle print grain, not a large decorative gradient.
+  for(let i=0;i<2200;i++){const x=((i*157.31)%pageW),y=((i*109.73)%pageH);ctx.fillStyle=cover?"#ffffff06":"#5c563609";ctx.fillRect(x,y,.025,.025);}
   ctx.fillStyle = ink; ctx.textBaseline = "top";
-  const left = .94, width = pageW - left * 2;
-  let top = 1;
-  const text = (value: string, font: string, height: number, x: number, y: number, max: number, spacing = 0) => {
+  const left = .72, width = pageW - left * 2;
+  const text = (value: string, font: string, lineHeight: number, x: number, y: number, max: number, spacing = 0) => {
     ctx.font = font; if ("letterSpacing" in ctx) ctx.letterSpacing = spacing + "px";
-    let lines: string[] = [];
-    for (const paragraph of value.split("\n")) {
-      let line = "";
-      for (const word of paragraph.split(" ")) {
-        const next = line ? line + " " + word : word;
-        if (line && ctx.measureText(next).width > max) { lines.push(line); line = word; } else line = next;
-      }
-      lines.push(line);
+    let lines: string[] = [], line = "";
+    for (const word of value.replace(/\n/g," ").split(" ")) {
+      const next = line ? line + " " + word : word;
+      if (line && ctx.measureText(next).width > max) { lines.push(line); line = word; } else line = next;
     }
-    lines.forEach((line, i) => ctx.fillText(line, x, y + i * height));
+    lines.push(line); lines.forEach((line, i) => ctx.fillText(line, x, y + i * lineHeight, max));
     if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";
-    return lines.length * height;
   };
-  if (page.kicker) top += text(page.kicker.toUpperCase(), "600 .49px system-ui", .735, left, top, width, .0784) + .37;
-  if (page.title) {
-    const size = cover ? 2.55 : page.layout === "editorial" ? 1.85 : 2.1;
-    top += text(page.title, `${size}px Georgia`, size * .92, left, top, width, -.055 * size) + size * .25;
-  }
-  // Reserve the caption's exact wrapped height, then fill the photo crop.
-  let captionHeight = 0;
-  if (page.caption) {
-    ctx.save(); ctx.globalAlpha = 0;
-    captionHeight = text(page.caption, "400 .58px system-ui", .84, left, 0, width);
-    ctx.restore();
-  }
-  const bottom = pageH - 1.55;
-  const photoBottom = bottom - (page.caption ? captionHeight + .44 : 0);
-  if (page.image) {
-    const img = new Image(); img.crossOrigin = "anonymous";
-    await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = () => reject(Error("Image unavailable")); img.src = page.image!; });
-    const h = Math.max(.1, photoBottom - top), scale = Math.max(width / img.width, h / img.height);
-    const sw = width / scale, sh = h / scale;
-    ctx.drawImage(img, (img.width - sw) / 2, (img.height - sh) / 2, sw, sh, left, top, width, h);
-  }
-  if (page.caption) text(page.caption, "400 .58px system-ui", .84, left, photoBottom + .44, width);
-  ctx.font = ".5px monospace"; ctx.textAlign = "right"; ctx.fillText(String(number + 1).padStart(2, "0"), pageW - .6, pageH - 1.1);
-  return { canvas: c, url: c.toDataURL("image/png") };
+  if(page.kicker) text(page.kicker.toUpperCase(),"600 .40px system-ui",.52,left,.72,width,.055);
+  if(page.title) text(page.title,"1.08px Georgia",1.15,left,1.31,width,-.025);
+  const pics=printPictures(page);
+  const images=await Promise.all(pics.map(pic=>new Promise<HTMLImageElement>((resolve,reject)=>{
+    const img=new Image();img.crossOrigin="anonymous";img.onload=()=>resolve(img);img.onerror=()=>reject(Error("Image unavailable"));img.src=pic.image;
+  })));
+  pics.forEach((pic,i)=>{const img=images[i],scale=Math.max(pic.w/img.width,pic.h/img.height),sw=pic.w/scale,sh=pic.h/scale;
+    ctx.drawImage(img,(img.width-sw)/2,(img.height-sh)/2,sw,sh,pic.x,pic.y,pic.w,pic.h);
+  });
+  ctx.fillStyle=ink;
+  if(page.caption) text(page.caption,"400 .46px system-ui",.57,left,pageH-1.42,width-.65);
+  ctx.font=".42px monospace";ctx.textAlign="right";ctx.fillText(String(number+1).padStart(2,"0"),pageW-.72,pageH-.67);
+  return { canvas:c,url:c.toDataURL("image/png") };
 }
 const columns = 44, rows = 24;
 type Grip = { y: number; vertical: number; pull: number };
@@ -439,7 +440,7 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
     </div>
     <div className="zine-controls">
       <button type="button" className="zine-prev zine-access-nav" disabled={current === 0 || !!turn} onClick={() => navigate(-1)}>Previous spread</button>
-      <div className="zine-counter" aria-live="polite"><strong>{String(current + 1).padStart(2,"0")} / {String(count).padStart(2,"0")}</strong><span>Hold & pull a corner</span></div>
+      <div className="zine-counter" aria-live="polite"><strong>{String(current + 1).padStart(2,"0")} / {String(count).padStart(2,"0")}</strong></div>
       <button type="button" className="zine-next zine-access-nav" disabled={current === count - 1 || !!turn} onClick={() => navigate(1)}>Next spread</button>
     </div>
   </div>;
