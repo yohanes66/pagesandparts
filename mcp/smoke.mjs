@@ -97,7 +97,7 @@ const kit = await readFile(new URL("../src/components/demo-kit.tsx", import.meta
 assert(!(await readFile(new URL("../src/components/Tile.astro", import.meta.url), "utf8")).includes("content-visibility: auto"), "Gallery must not skip layout of preview art");
 assert(kit.includes("function DemoButton") && kit.includes("--demo-label-text"), "Missing content-sized label fallback");
 const templates = await tool("list_templates", {});
-assert(templates.total >= 7);
+assert(templates.total >= 8);
 const grove = await tool("get_template", { slug: "grove-hris" });
 assert.equal(grove.preview_kind, "application");
 assert.equal(grove.sections.length, 7);
@@ -107,6 +107,10 @@ assert.equal(tunas.preview_kind, "application");
 assert.equal(tunas.sections.length, 6);
 assert(tunas.setup_commands[0].includes("apps/tunas-lms"));
 assert(tunas.integration.includes("privacy"));
+const tricrest = await tool("get_template", { slug: "tricrest" });
+assert.equal(tricrest.preview_kind, "application");
+assert.equal(tricrest.sections.length, 6);
+assert(tricrest.setup_commands[0].includes("apps/tricrest"));
 const education = await tool("list_templates", { topic: "Education" });
 assert(education.results.some((t) => t.slug === "tunas"));
 const lms = await tool("list_templates", { query: "LMS" });
@@ -138,7 +142,7 @@ for (const page of pages) {
   const html = await readFile(new URL(page, dist), "utf8");
   assert(!/<link\b[^>]*rel=["']stylesheet["'][^>]*>/i.test(html), `${page} depends on an external stylesheet`);
   if (page.startsWith("previews/")) {
-    assert(/<style[^>]*>[\s\S]*?--surface:/.test(html), `${page} missing app layout CSS`);
+    assert(/<style[^>]*>[\s\S]*?(--surface|--ink):/.test(html), `${page} missing app layout CSS`);
     assert(!/<script[^>]+src=/i.test(html), `${page} requires a separate JS asset`);
   } else assert(/<style[^>]*>[\s\S]*?--page:/.test(html), `${page} is missing inline layout styles`);
 }
@@ -168,7 +172,7 @@ assert(loader.input.startsWith("None."), "MCP must describe the automatic loader
 
 
 // All gallery film, poster and app iframe URLs carry the actual file content hash.
-for (const slug of ["tunas", "grove-hris"]) {
+for (const slug of ["tricrest", "tunas", "grove-hris"]) {
   const page = await readFile(new URL(`templates/${slug}/index.html`, dist), "utf8");
   for (const asset of [`films/${slug}-s.mp4`, `films/${slug}.webp`, `previews/${slug}/`]) {
     const file = asset.endsWith("/") ? asset + "index.html" : asset;

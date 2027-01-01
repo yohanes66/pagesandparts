@@ -60,10 +60,18 @@ export type Component = Base & {
 };
 export type Item = Template | Component;
 
-const template = (t: Omit<Template, "kind" | "added">): Template => ({ kind: "template", added: "2026-12-29", ...t });
+const template = (t: Omit<Template, "kind" | "added"> & { added?: string }): Template => ({ kind: "template", added: "2026-12-29", ...t });
 const component = (c: Omit<Component, "kind" | "added">): Component => ({ kind: "component", added: "2026-12-29", ...c });
 /** Catalog order, independent of the editorial gallery order below. */
 export const items: Item[] = [
+  template({
+    slug: "tricrest", name: "Tricrest", topic: "Game", backdrop: "sky-steps", height: 360, added: "2027-01-01",
+    description: "A card duel you can play right here. Read the crests your rival holds, pick the card that beats them and go all in with a comic-book ultimate.",
+    demo: `${site.url}/previews/tricrest`, folder: "tricrest", stack: "React 19, TypeScript, Vite, CSS, Web Audio", app: true,
+    appGuidance: "Fighters, cards, items and arenas are plain data in src/content.ts, and the rules are in src/rules.ts. Keep the crest triangle and run npm run check after changing numbers, because it tests the rules and shows the balance. Progress is only stored in the browser, so add your own backend for accounts or multiplayer.",
+    sections: [["overview", "Title screen"], ["choose", "Choose your fighter"], ["camp", "Camp and bag"], ["duel", "Card duel"], ["settings", "Settings"], ["parts", "Components inside"]],
+    parts: [["card-hand", "Your hand in the ring"], ["slant-panels", "Choosing your fighter"], ["health-bar", "Both fighters"], ["inventory-grid", "Your bag"], ["hold-to-confirm", "Going all in"], ["combo-counter", "Hits of an ultimate"], ["loot-chest", "After a win"], ["level-bar", "Camp and results"], ["festive-button", "Every big button"], ["bot-companion", "How to play"], ["elastic-slider", "Volume"], ["copy-button", "The list of components"]],
+  }),
   template({
     slug: "tunas", name: "Tunas", topic: "Education", backdrop: "sun-weave", height: 360,
     description: "A playful elementary-school LMS in Bahasa Indonesia. Explore three worlds with Piko, solve interactive quizzes, earn stars, and collect rewards.",
@@ -757,7 +765,7 @@ export const items: Item[] = [
  *  New entries still appear at the end until they receive an editorial slot. */
 const galleryOrder = [
   "scalar", "bot-companion", "slant-panels", "activity-heatmap", "loot-chest",
-  "voice-orb", "metric-grid", "festive-button", "card-hand", "model-switcher", "thinking-steps", "live-pulse",
+  "voice-orb", "metric-grid", "tricrest", "festive-button", "card-hand", "model-switcher", "thinking-steps", "live-pulse",
   "inventory-grid", "cited-answer", "norte", "agent-timeline", "health-bar",
   "compare-bars", "image-reveal", "reward-track", "date-range", "dot-buddy",
   "data-table", "ability-bar", "approval-card", "gauge", "grove-hris",
