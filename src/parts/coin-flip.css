@@ -158,3 +158,4 @@
 
 .coin-flip[data-metal=silver] .coin-flip-button {background:linear-gradient(180deg,#657079,#3c4953);box-shadow:inset 0 .08em 0 #fff4,0 .16em 0 #293740}
 .coin-flip[data-metal=silver] .coin-side {background:#ebeff0;color:#495963}
+.coin-stage::before { content:""; position:absolute; left:50%; top:calc(49% + 4.51em); width:7.2em; height:.68em; transform:translateX(-50%); border-radius:50%; background:linear-gradient(180deg,#a6b39b,#76876f); box-shadow:0 .12em .22em #41523a50,inset 0 .08em .1em #f0f4e280; pointer-events:none; }

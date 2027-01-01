@@ -112,3 +112,28 @@
 @keyframes hoop-swish { 0% { translate:var(--shot-x) var(--shot-y);scale:.77; } 38% { translate:var(--shot-x) -5.5em;rotate:4deg;scale:.69; } 75% { translate:var(--shot-x) 3.1em;rotate:12deg;scale:.62;opacity:1; } 100% { translate:var(--shot-x) 3.9em;rotate:16deg;opacity:0;scale:.55; } }
 
 .hoop-upload[data-phase=scored] .hoop-reset:enabled:hover {background:linear-gradient(180deg,#258757,#157746)}
+/* The backboard is mounted to a real stand and the file obeys gravity;
+   the upload can finish later, without holding the document in mid-air. */
+.hoop-queue { max-height:8.25em; }
+.hoop-stand { position:absolute; inset:0; pointer-events:none; }
+.hoop-stand i { position:absolute; left:calc(50% - .35em); top:4em; bottom:1.45em; width:.7em; border-radius:.22em; background:linear-gradient(90deg,#5a6479,#d3dce7 42%,#9ba8b9 70%,#5d6c84); }
+.hoop-stand b { position:absolute; left:calc(50% - 2.65em); width:5.3em; height:.85em; bottom:1.05em; border-radius:50% 50% .65em .65em; background:linear-gradient(#6585e4,#2c4187); box-shadow:0 .19em .15em #78572760; }
+.hoop-net-front { background:none; width:6.3em; left:calc(50% - 3.15em); height:3.0em; top:5.95em; }
+.hoop-net-front svg { display:block !important; }
+.hoop-upload[data-phase=flying] .hoop-net-front { animation:hoop-net var(--net-ms) calc(var(--flight-ms)*.48) ease-out; }
+.hoop-upload[data-phase=waiting] .hoop-shot { animation:none; translate:0 1.05em; rotate:0deg; scale:.78 .34; filter:none; }
+.hoop-upload[data-phase=waiting] .hoop-ball-shadow { translate:0 0; scale:.8; opacity:.8; }
+.hoop-upload[data-phase=scored] .hoop-shot { animation:hoop-ground-complete .32s ease both; }
+.hoop-upload[data-phase=scored] .hoop-ball-shadow { animation:hoop-ground-fade .32s ease both; }
+.hoop-upload[data-phase=scored] .hoop-net-front { animation:none; }
+.hoop-upload[data-phase=missed] .hoop-shot { animation:none; translate:0 1.05em; rotate:0deg; scale:.78 .34; }
+.hoop-upload[data-phase=missed] .hoop-ball-shadow { animation:none; translate:0 0; scale:.8; opacity:.8; }
+@keyframes hoop-flight { 0% { translate:var(--dx) var(--dy); rotate:0deg; scale:1; } 36% { translate:0 -9.05em; rotate:-10deg; scale:.89; } 54% { translate:0 -6.2em; rotate:0deg; scale:.77; } 75% { translate:0 -3.3em; rotate:7deg; scale:.7; } 94%,100% { translate:0 1.05em; rotate:0deg; scale:.78 .34; } }
+@keyframes hoop-shadow-flight { 0% { translate:var(--dx) 0; scale:var(--shadow-scale); opacity:var(--shadow-opacity); } 36% { translate:0 0; scale:.35; opacity:.35; } 100% { translate:0 0; scale:.8; opacity:.8; } }
+@keyframes hoop-ground-complete { from { opacity:1; translate:0 1.05em; scale:.78 .34; } to { opacity:0; translate:0 1.05em; scale:.64 .28; } }
+@keyframes hoop-ground-fade { from { opacity:.8; scale:.8; } to { opacity:0; scale:.64; } }
+@media(prefers-reduced-motion:reduce) {.hoop-upload:is([data-phase=flying],[data-phase=waiting]) .hoop-shot { translate:0 1.05em; scale:.78 .34; } }
+.hoop-stand i { bottom:3.1em; }
+.hoop-stand b { bottom:2.7em; }
+.hoop-net-front { width:5.85em; left:calc(50% - 2.925em); }
+.hoop-net-front svg { opacity:1; }

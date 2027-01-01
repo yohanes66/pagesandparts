@@ -124,3 +124,46 @@
 .td-flush:active:enabled { translate:0 .16em; box-shadow:none; }
 .td-flush:disabled { background:#e9eaf1;color:#657184!important;opacity:1;box-shadow:none; }
 .td-undo { background:#d9f3e5;color:#147746!important; }
+
+/* Physical scene: continuous tiled wall, wall-floor junction, and grounded
+   footprint. The object and water share the same SVG coordinate space. */
+.td-queue { height:auto; min-height:2.55em; max-height:7.95em; }
+.td-scene { height:16.25em; background:linear-gradient(145deg,#d8f1ed,#a8dcd3); }
+.td-scene::before {
+  inset:0 0 27.7%;
+  background:repeating-linear-gradient(0deg,transparent 0 3.6em,#6da99f25 3.6em 3.66em),
+             repeating-linear-gradient(90deg,transparent 0 4.4em,#6da99f25 4.4em 4.46em);
+  border-bottom:.15em solid #79a99e;
+}
+.td-scene::after {
+  content:""; position:absolute; inset:72.3% 0 0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,#8dbfb4 0%,#c0e0d4 22%,#cce8df 100%);
+}
+.td-floor-grout { pointer-events:none; }
+.td-toilet { filter:none; }
+.td-handle { top:17.5%;left:69.5%; }
+.td-drop-zone { top:51%; height:17%; }
+.td-drop-zone > span { top:auto; bottom:-.3em; transform:translate(-50%,100%); font-size:.67em; padding:.2em .45em; }
+/* Project the entire sheet, including rotation, into the water's plane.
+   The liquid contour clips the sheet; it never overlays the porcelain rim. */
+.td-paper {
+  transform:translate(var(--td-x),var(--td-y)) scaleY(.36) rotate(var(--td-angle));
+  animation:td-paper-enter .45s ease-out both,td-paper-drift 3.1s ease-in-out .45s infinite;
+}
+@keyframes td-paper-enter {
+  0% { opacity:0; transform:translate(var(--td-x),calc(var(--td-y) - 13px)) scaleY(.74) rotate(var(--td-angle)); }
+  100% { opacity:1; transform:translate(var(--td-x),var(--td-y)) scaleY(.36) rotate(var(--td-angle)); }
+}
+@keyframes td-paper-drift {
+  0%,100% { transform:translate(var(--td-x),var(--td-y)) scaleY(.36) rotate(var(--td-angle)); }
+  50% { transform:translate(calc(var(--td-x) + 1px),calc(var(--td-y) - .5px)) scaleY(.36) rotate(calc(var(--td-angle) + 3deg)); }
+}
+.td-delete[data-phase="flushing"] .td-paper { animation:td-paper-flush var(--td-duration) cubic-bezier(.35,.2,.55,.96) both; }
+@keyframes td-paper-flush {
+  0% { opacity:1; transform:translate(var(--td-x),var(--td-y)) scaleY(.36) rotate(var(--td-angle)); }
+  25% { opacity:1; transform:translate(calc(var(--td-y) * -2.4),calc(var(--td-x) * .27)) scale(.83,.30) rotate(calc(var(--td-angle) + 95deg)); }
+  52% { opacity:.88; transform:translate(calc(var(--td-x) * -.6),calc(var(--td-y) * -.6)) scale(.58,.21) rotate(calc(var(--td-angle) + 225deg)); }
+  88%,100% { opacity:0; transform:translate(0,3px) scale(.02,.01) rotate(calc(var(--td-angle) + 440deg)); }
+}
+@media(prefers-reduced-motion:reduce) { .td-delete[data-phase="flushing"] .td-paper { opacity:0; } }
+.td-floor-grout { position:absolute; inset:0; width:100%; height:100%; }

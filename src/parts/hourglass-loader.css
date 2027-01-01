@@ -77,3 +77,5 @@
 .hg-shadow { background:radial-gradient(ellipse at center,#524c394a,#66583c1f 46%,transparent 73%); }
 .hg-stage { height:20em; }
 .hg-loader { gap:1em; }
+/* Tight occlusion where the wooden cap meets its support. */
+.hg-shadow { background:radial-gradient(ellipse at center,#524c3978 0%,#524c393e 35%,transparent 72%); height:1.1em; filter:blur(.06em); }
