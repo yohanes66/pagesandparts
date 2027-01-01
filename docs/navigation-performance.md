@@ -31,6 +31,6 @@ Local production build, Chromium, 4× CPU slowdown, 60 ms latency, 12 Mbps:
 | Scrolling, phone | 35 fps | 59 fps |
 | Scrolling, desktop | 21 fps | 30 fps |
 
-## Pages are ready before the click
+## Pages come from the Worker
 
-After a release every page is new to Cloudflare. The first request for one took 0.5 to 5 s on the live site, and up to 25 s when many were asked for at once. `Feed.astro` therefore sends a `HEAD` request for the tiles on screen. Against a local server that needs 4 s for the first request of a page, a click six seconds after arrival opens in 157 ms instead of 4,100 ms.
+After a release, or after a quiet day, Cloudflare has no nearby copy of a page. On the live site about 40% of such first requests took 4 to 30 s. Repeated requests for the same page all waited for the same slow read, so trying again does not help. The build therefore writes all pages into `pages.gen.js` and the Worker serves them. Pages share most of their styles and icons, which are stored once: about 0.6 MB compressed for all of them.

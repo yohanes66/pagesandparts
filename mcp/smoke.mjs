@@ -137,6 +137,20 @@ assert.equal(film.status, 206);
 assert.equal((await film.arrayBuffer()).byteLength, 20);
 console.log("All four tools, source files, origin guard, missing slug, setup page, and video range route passed.");
 
+// The Worker carries the pages. Each one must be the built file, byte for byte, with the security headers, and reach the Worker at all.
+const { pages: carried } = await import("../pages.gen.js");
+const first = JSON.parse((await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8")).match(/"run_worker_first": (\[.*?\])/)[1]);
+assert(Object.keys(carried).length > 100);
+for (const path of Object.keys(carried)) {
+  const res = await worker.fetch(new Request(origin + path), { ASSETS: { fetch: () => assert.fail(`${path} was read from the file store`) } });
+  assert.equal(await res.text(), await readFile(new URL(`../dist${path}/index.html`, import.meta.url), "utf8"), `${path} differs from the build`);
+  assert(res.headers.get("Content-Security-Policy")?.includes("default-src 'self'") && res.headers.get("X-Content-Type-Options") === "nosniff", `${path} misses security headers`);
+  const again = await worker.fetch(new Request(origin + path, { headers: { "If-None-Match": `W/${res.headers.get("ETag")}` } }), env);
+  assert.equal(again.status, 304);
+  assert(first.some((rule) => rule.endsWith("*") ? path.startsWith(rule.slice(0, -1)) : path === rule), `${path} does not reach the Worker`);
+}
+console.log(`${Object.keys(carried).length} pages are served by the Worker.`);
+
 // A browser can keep a missing hashed CSS asset in cache across deployments.
 // Every generated page must include layout CSS in the same HTML response.
 const dist = new URL("../dist/", import.meta.url);

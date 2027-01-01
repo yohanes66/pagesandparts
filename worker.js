@@ -1,12 +1,22 @@
 import { handleMcp } from "./mcp/server.ts";
+import { chunks, headers as pageHeaders, pages } from "./pages.gen.js"; // Written by the build, see astro.config.mjs.
 
 // Cloudflare's file hosting always sends a whole file. Videos need parts of it: Safari refuses to play without,
-// and no browser can jump to a section. This runs for /films/*, with /mcp dispatched separately. Everything else is served as a plain file.
+// and no browser can jump to a section. This runs for /films/* and for the pages, with /mcp dispatched separately.
+// Everything else is served as a plain file.
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
     if (path === "/mcp" || path === "/mcp/") return handleMcp(request, env);
+    const page = Object.hasOwn(pages, path) && (request.method === "GET" || request.method === "HEAD") && pages[path];
+    if (page) {
+      const tag = `"${page.tag}"`;
+      const headers = { ...pageHeaders, "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-cache, max-age=0, must-revalidate", ETag: tag };
+      // Compression on the way turns the tag into W/"…".
+      if (request.headers.get("If-None-Match")?.includes(tag)) return new Response(null, { status: 304, headers });
+      return new Response(request.method === "HEAD" ? null : page.parts.map((i) => chunks[i]).join(""), { headers });
+    }
     if (!path.startsWith("/films/")) return env.ASSETS.fetch(request);
     const file = await env.ASSETS.fetch(new Request(request.url, { method: request.method }));
     if (!file.ok) return file;

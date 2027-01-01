@@ -127,7 +127,7 @@ npm run dev
 
 The site is built with [Astro](https://astro.build), with React only where something moves. The gallery is static; a read-only Cloudflare Worker exposes the MCP endpoint. There is no database or AI-model runtime. `npm run build` writes `registry.json` for the shadcn command, checks the types and builds everything to `dist`.
 
-Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocked stylesheet requests cannot break a refreshed page. HTML is revalidated; the smoke test checks that all generated pages contain their layout CSS and have no external stylesheet links. The compatibility files in `public/_astro/` are exact output from older releases, retained for open tabs. Do not hand-edit them.
+Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocked stylesheet requests cannot break a refreshed page. The Worker carries the pages itself (`pages.gen.js`, written by the build), because Cloudflare's file store can take up to 30 seconds for a page it has no nearby copy of. A new top-level page needs its path in `run_worker_first` in `wrangler.jsonc`; the smoke test tells you. HTML is revalidated; the smoke test checks that all generated pages contain their layout CSS and have no external stylesheet links. The compatibility files in `public/_astro/` are exact output from older releases, retained for open tabs. Do not hand-edit them.
 
 | Where | What |
 | --- | --- |

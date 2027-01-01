@@ -6,12 +6,12 @@
   "preview_urls": true,
   "routes": [{ "pattern": "pagesandparts.web.id", "custom_domain": true }],
   "compatibility_date": "2026-12-01",
-  // Static site, with the Worker handling video ranges and the MCP endpoint.
+  // Static site, with the Worker handling the pages, video ranges and the MCP endpoint. Run the build first.
   "main": "worker.js",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "run_worker_first": ["/films/*", "/mcp", "/mcp/"],
+    "run_worker_first": ["/", "/templates", "/templates/*", "/components", "/components/*", "/mcp-guide", "/about", "/films/*", "/mcp", "/mcp/"],
     "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page"
   }

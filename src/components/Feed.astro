@@ -24,33 +24,6 @@ const n = items.filter((i) => !off(i)).length;
     }, { rootMargin: "800px 0px" });
     document.querySelectorAll(".feed .art").forEach((art) => near.observe(art));
   }
-
-  // The first request for a page after a release, or after a quiet day, can take Cloudflare many seconds. So the pages
-  // of the tiles on screen are asked for ahead of the click. HEAD fetches no content, it only puts the page in
-  // Cloudflare's nearby cache. Three at a time, what came on screen last goes first: cold files queue up, and a click must not wait behind them.
-  const waiting: string[] = [];
-  const asked = new Set([location.pathname]);
-  let busy = 0;
-  const next = () => {
-    while (busy < 3 && waiting.length) {
-      const path = waiting.pop()!;
-      if (asked.has(path)) continue;
-      asked.add(path);
-      busy++;
-      fetch(path, { method: "HEAD", priority: "low" }).catch(() => {}).finally(() => { busy--; next(); });
-    }
-  };
-  const seen = new IntersectionObserver((list) => {
-    // Turned around, so the top tile is the first one out.
-    waiting.push(...list.filter((e) => e.isIntersecting).map((e) => e.target.querySelector<HTMLAnchorElement>(".caption a")!.pathname).reverse());
-    next();
-  }, { threshold: 0.3 });
-  const start = () => {
-    document.querySelectorAll<HTMLAnchorElement>('.nav [aria-label="Main"] a').forEach((tab) => waiting.push(tab.pathname));
-    document.querySelectorAll(".feed .tile").forEach((tile) => seen.observe(tile));
-  };
-  if (document.readyState === "complete") start();
-  else addEventListener("load", start);
 </script>
 
 <style>
