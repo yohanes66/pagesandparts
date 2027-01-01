@@ -162,10 +162,9 @@ const repo = `https://github.com/${site.components}`;
   nav { display: flex; gap: 2px; margin-right: auto; transition: background-color 0.18s; }
   nav a { padding: 9px 14px; border-radius: 10px; color: var(--muted); transition: color 0.2s; -webkit-tap-highlight-color: transparent; }
   nav a:hover { color: var(--text); }
-  nav { --pill: var(--tab-selected); }
-  nav.seg::before { box-shadow: var(--tab-highlight); }
+  /* No track behind the desktop tabs, so the pill itself has to differ from the page. */
+  nav { --pill: light-dark(#ecedf2, #2b2e40); }
   nav a[aria-current] { background: var(--pill); color: var(--text); }
-  @supports not (anchor-name: --chosen) { nav a[aria-current] { box-shadow: var(--tab-highlight); } }
   form { display: flex; align-items: center; gap: 10px; flex: 0 1 340px; min-width: 0; height: 42px; padding: 0 8px 0 14px; border-radius: 12px; background: var(--sunken); color: var(--muted); }
   form { outline: 2px solid transparent; transition: flex-basis 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), outline-color 0.2s, background-color 0.2s; }
   form:focus-within { flex-basis: 440px; background: var(--page); outline-color: var(--focus); }
@@ -202,6 +201,7 @@ const repo = `https://github.com/${site.components}`;
     nav { order: 2; width: 100%; margin: 0; padding: 4px; border-radius: 14px; background: var(--tab-track); }
     nav a { flex: 1; min-width: 0; padding-inline: 4px; text-align: center; }
     nav { --pill: var(--tab-selected); }
+    nav.seg::before { box-shadow: var(--tab-highlight); }
     /* A fixed three-column track avoids re-anchoring the pill on each touch. */
     @supports selector(nav:has(a[aria-current])) {
       nav.seg:has(a[aria-current])::before {
