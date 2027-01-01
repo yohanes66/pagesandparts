@@ -124,3 +124,34 @@
 .td-flush:active:enabled { translate:0 .16em; box-shadow:none; }
 .td-flush:disabled { background:#e9eaf1;color:#657184!important;opacity:1;box-shadow:none; }
 .td-undo { background:#d9f3e5;color:#147746!important; }
+
+/* Physical scene: continuous tiled wall, wall-floor junction, and grounded
+   footprint. The object and water share the same SVG coordinate space. */
+.td-queue { height:auto; min-height:2.55em; max-height:7.95em; }
+.td-scene { height:16.25em; background:linear-gradient(145deg,#d8f1ed,#a8dcd3); }
+.td-scene::before {
+  inset:0 0 27.7%;
+  background:repeating-linear-gradient(0deg,transparent 0 3.6em,#6da99f25 3.6em 3.66em),
+             repeating-linear-gradient(90deg,transparent 0 4.4em,#6da99f25 4.4em 4.46em);
+  border-bottom:.15em solid #79a99e;
+}
+.td-scene::after {
+  content:""; position:absolute; inset:72.3% 0 0; z-index:-1; pointer-events:none;
+  background:linear-gradient(180deg,#8dbfb4 0%,#c0e0d4 22%,#cce8df 100%);
+}
+.td-floor-grout { pointer-events:none; }
+.td-toilet { filter:none; }
+.td-handle { top:17.5%;left:69.5%; }
+.td-drop-zone { top:51%; height:17%; }
+.td-drop-zone > span { top:auto; bottom:-.3em; transform:translate(-50%,100%); font-size:.67em; padding:.2em .45em; }
+.td-paper { transform:translate(var(--td-x),var(--td-y)) rotate(var(--td-angle)) scaleY(.72); animation:td-paper-enter .38s ease-out both; }
+@keyframes td-paper-enter { from { opacity:0; transform:translate(var(--td-x),calc(var(--td-y) - 35px)) rotate(var(--td-angle)); } to { opacity:1; } }
+.td-delete[data-phase="flushing"] .td-paper { animation:td-paper-flush var(--td-duration) cubic-bezier(.35,.2,.55,.96) both; }
+@keyframes td-paper-flush {
+  0% { opacity:1; transform:translate(var(--td-x),var(--td-y)) rotate(var(--td-angle)) scaleY(.72); }
+  25% { opacity:1; transform:translate(calc(var(--td-y) * -2.4),calc(var(--td-x) * .45)) rotate(calc(var(--td-angle) + 95deg)) scale(.83,.57); }
+  52% { opacity:1; transform:translate(calc(var(--td-x) * -.6),calc(var(--td-y) * -.6)) rotate(calc(var(--td-angle) + 225deg)) scale(.58,.42); }
+  88%,100% { opacity:0; transform:translate(0,3px) rotate(calc(var(--td-angle) + 440deg)) scale(.02); }
+}
+@media(prefers-reduced-motion:reduce) { .td-delete[data-phase="flushing"] .td-paper { opacity:0; } }
+.td-floor-grout { position:absolute; inset:0; width:100%; height:100%; }
