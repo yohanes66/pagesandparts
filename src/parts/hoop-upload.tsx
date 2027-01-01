@@ -92,13 +92,13 @@ export function HoopUpload({ file: initialFile, files, duration = 1400, flightDu
     onFilesChange?.(next);
   };
 
-  const shoot = async (direct = false) => {
+  const shoot = async (_direct = false) => {
     if (active.current || (phase !== "ready" && phase !== "missed")) return;
     const controller = new AbortController();
     active.current = controller;
     const { signal } = controller;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const launch = calm || direct ? 0 : flightMs;
+    const launch = calm ? 0 : flightMs;
     // Capture the duration at release so tuning mid-flight cannot desynchronise the result.
     setShotMs(flightMs);
     const reportProgress = (fraction: number) => {
@@ -106,9 +106,9 @@ export function HoopUpload({ file: initialFile, files, duration = 1400, flightDu
     };
     setDragging(false);
     setProgress(0);
-    setPhase(direct ? "waiting" : "flying");
+    setPhase(calm ? "waiting" : "flying");
 
-    // Hold just above the hoop until the uploader reports success.
+    // Complete the shot to the court independently of network latency.
     // The flight and the request are independent, and both must finish before scoring.
     const travel = pause(launch, signal).then(() => { if (!signal.aborted) setPhase("waiting"); });
     const request = async () => {
@@ -197,6 +197,7 @@ export function HoopUpload({ file: initialFile, files, duration = 1400, flightDu
           <path d="M0 126H336M70 176a98 98 0 0 1 196 0M128 176v-39h80v39M128 137a40 25 0 0 1 80 0" />
           <path d="M46 176v-14m8-4h4M290 176v-14m-8-4h-4" />
         </svg>
+        <div className="hoop-stand" aria-hidden="true"><i/><b/></div>
         <div className="hoop-backboard" aria-hidden="true">
           <svg viewBox="0 0 160 118">
             <path d="M69 22h13v87H69z" fill="#bbbcc4" stroke="#979aa6" strokeWidth="1.1"/>
@@ -229,7 +230,7 @@ export function HoopUpload({ file: initialFile, files, duration = 1400, flightDu
             <text x="50" y="79" fontSize="12" fontFamily="system-ui,sans-serif" fontWeight="700" textAnchor="middle" fill="#55586b">{extension}</text>
           </svg>
         </button>
-        <span className="hoop-rim-front" aria-hidden="true"/><span className="hoop-net-front" aria-hidden="true"><svg viewBox="0 0 80 40"><path d="M13 5Q40 19 67 5" fill="none" stroke="#f38a49" strokeWidth="5" strokeLinecap="round"/><path d="M16 9l10 23 14-21 14 21 10-23M20 17l34 15M60 17L26 32" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" /></svg></span>
+        <span className="hoop-rim-front" aria-hidden="true"/><span className="hoop-net-front" aria-hidden="true"><svg viewBox="0 0 100 45" fill="none"><path d="M4 1 24 43Q50 49 76 43L96 1M4 1 49 44 96 1M18 1 68 44M82 1 32 44M35 2 79 35M65 2 21 35" stroke="#fff5e5" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M4 1Q50 12 96 1" stroke="#f6b861" strokeWidth="2.5"/></svg></span>
         {phase === "scored" && <span className="hoop-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-8" /></svg></span>}
         {phase === "missed" && <span className="hoop-error" aria-hidden="true">!</span>}
       </div>

@@ -99,3 +99,12 @@
 .ps-action:not([aria-disabled]):hover { background:linear-gradient(180deg,#505c6c,#343d4b); }
 .ps-action:not([aria-disabled]):active { translate:0 .16em;box-shadow:none; }
 .ps-shredder[data-state=shredded] .ps-action { background:#fff;color:#192846;box-shadow:0 .13em 0 #e2d8af; }
+.ps-device { filter:drop-shadow(0 .17em .12em #4b42184a); }
+/* The sheet's lower edge meets the mouth before the feed begins. */
+.ps-sheet { top:.9em; }
+.ps-shredder[data-ready] .ps-sheet { clip-path:inset(0 -.3em max(0em,var(--ps-y)) -.3em); }
+@keyframes ps-feed {
+  0% { transform:translate(var(--ps-x),var(--ps-y)); clip-path:inset(0 -.3em max(0em,var(--ps-y)) -.3em); }
+  17% { transform:translate(0,max(1.15em,var(--ps-y))); clip-path:inset(0 -.3em max(1.15em,var(--ps-y)) -.3em); }
+  100% { transform:translate(0,6.7em); clip-path:inset(0 -.3em 100% -.3em); }
+}

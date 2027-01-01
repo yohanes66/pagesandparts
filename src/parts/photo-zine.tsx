@@ -29,8 +29,8 @@ type Picture = { image: string; alt?: string; x: number; y: number; w: number; h
 // photo placements, so a photograph never jumps when its page begins to bend.
 function printPictures(page: ZinePage): Picture[] {
   if (!page.image) return [];
-  const x = .72, w = pageW - x * 2, y = page.title ? 2.62 : 1.66;
-  const end = pageH - (page.caption ? 1.72 : .84);
+  const x = .72, w = pageW - x * 2, y = page.title ? 2.62 : .72;
+  const end = pageH - (page.caption ? 1.72 : .72);
   const h = end - y, gap = .24, more = page.details?.slice(0,2) ?? [];
   const primary = {image:page.image,alt:page.alt,x,y,w,h};
   if (!more.length) return [primary];
@@ -38,20 +38,20 @@ function printPictures(page: ZinePage): Picture[] {
   const first = {...primary,h:h-detailH-gap};
   return [first,...more.map((image,i)=>({...image,x:x+i*(w+gap)/more.length,y:end-detailH,w:(w-gap*(more.length-1))/more.length,h:detailH}))];
 }
-const Print = memo(function Print({ page, number }: { page: ZinePage; number: number }) {
+const Print = memo(function Print({ page }: { page: ZinePage; number: number }) {
   return <div className="zine-print" data-layout={page.layout ?? "photo"}>
     {page.kicker && <span className="zine-kicker">{page.kicker}</span>}
     {page.title && <h3>{page.title.replace(/\n/g," ")}</h3>}
     {printPictures(page).map((pic,i)=><img key={i} src={pic.image} alt={pic.alt ?? ""} draggable={false} style={{left:pic.x+"em",top:pic.y+"em",width:pic.w+"em",height:pic.h+"em"}}/>)}
     {page.caption && <p>{page.caption}</p>}
-    <span className="zine-folio">{String(number + 1).padStart(2, "0")}</span>
+    
   </div>;
 });
 
 // Page textures are made from the same editorial layout, then used for the
 // flat spread and for the moving, double-sided mesh. No external renderer.
 type Paper = { canvas: HTMLCanvasElement; url: string };
-async function makePaper(page: ZinePage, number: number): Promise<Paper> {
+async function makePaper(page: ZinePage, _number: number): Promise<Paper> {
   const c = document.createElement("canvas"); c.width = 640; c.height = 846;
   const ctx = c.getContext("2d")!; ctx.scale(c.width / pageW, c.height / pageH);
   const cover = page.layout === "cover";
@@ -82,7 +82,7 @@ async function makePaper(page: ZinePage, number: number): Promise<Paper> {
   });
   ctx.fillStyle=ink;
   if(page.caption) text(page.caption,"400 .46px system-ui",.57,left,pageH-1.42,width-.65);
-  ctx.font=".42px monospace";ctx.textAlign="right";ctx.fillText(String(number+1).padStart(2,"0"),pageW-.72,pageH-.67);
+  
   return { canvas:c,url:c.toDataURL("image/png") };
 }
 const columns = 44, rows = 24;
@@ -194,8 +194,8 @@ function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
     gl!.activeTexture(gl!.TEXTURE0+i);gl!.bindTexture(gl!.TEXTURE_2D,textures[i]);
     if(previous[i]===paper)return;
     gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_WRAP_S,gl!.CLAMP_TO_EDGE);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_WRAP_T,gl!.CLAMP_TO_EDGE);
-    gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MIN_FILTER,gl!.LINEAR_MIPMAP_LINEAR);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MAG_FILTER,gl!.LINEAR);
-    gl!.texImage2D(gl!.TEXTURE_2D,0,gl!.RGBA,gl!.RGBA,gl!.UNSIGNED_BYTE,paper.canvas);gl!.generateMipmap(gl!.TEXTURE_2D);
+    gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MIN_FILTER,gl!.LINEAR);gl!.texParameteri(gl!.TEXTURE_2D,gl!.TEXTURE_MAG_FILTER,gl!.LINEAR);
+    gl!.texImage2D(gl!.TEXTURE_2D,0,gl!.RGBA,gl!.RGBA,gl!.UNSIGNED_BYTE,paper.canvas);if(gl!.getError()!==gl!.NO_ERROR)throw Error("Paper texture upload failed");
   }
   gl.uniform1i(gl.getUniformLocation(program,"front"),0);gl.uniform1i(gl.getUniformLocation(program,"back"),1);
   return {
@@ -395,7 +395,7 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: 
   const flex = clamp(Number.isFinite(curl) ? curl : 65, 0, 95);
   useLayoutEffect(()=>{
     if(useMesh && turn && papers[turning*2+1] && papers[turning*2+2]){
-      renderer.current?.render(papers[turning*2+1],papers[turning*2+2],turn,flex);
+      try { renderer.current?.render(papers[turning*2+1],papers[turning*2+2],turn,flex); } catch { setMeshReady(false); }
     }
   },[turn,turning,flex,useMesh,papers]);
   let x = 0, z = 0;
