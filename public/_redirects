@@ -1,3 +1,5 @@
-# The game moved to its own address. Keep the links that were shared before.
+# These apps moved to their own address. Keep the links that were shared before.
 /previews/tricrest https://tricrest.vercel.app 302
 /previews/tricrest/ https://tricrest.vercel.app 302
+/previews/tunas https://tunas-lms.vercel.app 302
+/previews/tunas/ https://tunas-lms.vercel.app 302

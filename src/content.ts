@@ -74,10 +74,11 @@ export const items: Item[] = [
   }),
   template({
     slug: "tunas", name: "Tunas", topic: "Education", backdrop: "sun-weave", height: 360,
-    description: "A playful elementary-school LMS in Bahasa Indonesia. Explore three worlds with Piko, solve interactive quizzes, earn stars, and collect rewards.",
-    demo: `${site.url}/previews/tunas`, folder: "tunas-lms", stack: "React 19, TypeScript, Vite, TanStack Router", app: true,
-    appGuidance: "Adapt the sample curriculum and fictional profile to your learning context. For real children, implement curriculum validation, permission and privacy controls, secure storage and authentication before collecting any student information. Preserve the original mascot artwork, accessible feedback and motion preferences.",
-    sections: [["overview", "Home"], ["learn", "Adventure map"], ["lesson", "Interactive lesson"], ["missions", "Daily missions"], ["collection", "Collection"], ["profile", "Profile"]],
+    description: "A learning game for primary school in Bahasa Indonesia, an LMS that feels like play. Follow Piko through three worlds, answer six kinds of questions and fill a bag with treasures.",
+    demo: "https://tunas-lms.vercel.app", folder: "tunas-lms", stack: "React 19, TypeScript, Vite, TanStack Router", app: true,
+    appGuidance: "Worlds, questions and treasures are plain data in src/content.ts. Run npm run check after changing them, because it tests that every question can be answered and every picture exists. The gallery components keep their behaviour but are redrawn for this world in one block of src/styles.css, so change their shapes there. For real children, add a reviewed curriculum, permission and privacy controls, secure storage and accounts before you collect any student information.",
+    sections: [["overview", "Learning path"], ["questions", "Questions"], ["result", "Result and chest"], ["rewards", "Treasures and bag"], ["profile", "Profile"], ["parts", "Components inside"]],
+    parts: [["swipe-deck", "True or false questions"], ["elastic-slider", "Slide to the answer"], ["reorder-list", "Put in order"], ["combo-counter", "Right answers in a row"], ["reward-track", "Treasures for stars"], ["inventory-grid", "Piko's stitched bag"], ["loot-chest", "The end of every world"], ["level-bar", "Level and result"], ["setup-list", "Missions of today"], ["festive-button", "Start and continue"], ["theme-switch", "The window in the profile"], ["activity-heatmap", "Learning calendar"], ["rolling-number", "Days in a row"], ["toast-stack", "Finished missions"], ["hold-to-confirm", "Start over"], ["copy-button", "The list of components"]],
   }),
   component({
     slug: "hourglass-loader", name: "Hourglass loader", type: "Experimental", topic: "SaaS", backdrop: "sky-steps", height: 360, file: "hourglass-loader",
