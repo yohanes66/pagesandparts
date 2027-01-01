@@ -12,13 +12,19 @@ type Props = {
 
 type Position = { x: number; y: number };
 const zero = { x: 0, y: 0 };
-// Fixed, slightly irregular strips of the sheet: stable across renders and on the server.
-const strips = Array.from({ length: 28 }, (_, i) => {
-  const spread = 20 + (i % 14) * 4.6;
-  const drift = (spread - 50) * .065 + Math.sin(i * 2.17) * .6;
-  const rotation = Math.sin(i * 2.39) * 76;
-  const length = 1.45 + (i % 5) * .28;
-  return [spread, drift, rotation, length] as const;
+// Fixed, slightly irregular ribbons: stable across renders and on the server. One unit is a tenth of an em.
+const wave = (x: number, y: number, length: number, bend: number) =>
+  `M${x.toFixed(1)} ${y.toFixed(1)}q${bend.toFixed(1)} ${(length / 4).toFixed(1)} 0 ${(length / 2).toFixed(1)}t0 ${(length / 2).toFixed(1)}`;
+/** What hangs out of the cutter: the sheet, still side by side but in ribbons. */
+const ribbons = Array.from({ length: 19 }, (_, i) => wave(39.5 + i * 3.7, -4, 46 + Math.sin(i * 2.3) * 5, Math.sin(i * 1.9) * 1.5));
+/** What lies in the bin: the same ribbons, curled up in a heap that is highest in the middle. */
+const curls = Array.from({ length: 46 }, (_, i) => {
+  const x = 14 + ((i * 47) % 118), from = Math.abs(x - 73) / 73;
+  const length = 24 + ((i * 13) % 17);
+  return {
+    d: wave(0, -length / 2, length, (i % 2 ? 1 : -1) * (5 + ((i * 7) % 8))),
+    x, y: 50 - (i / 46) * 24 * (1 - from * from * .8), turn: 90 + Math.sin(i * 2.39) * 48, delay: .12 + (i / 46) * .62,
+  };
 });
 const clamp = (x: number, low: number, high: number) => Math.max(low, Math.min(high, x));
 
@@ -114,13 +120,14 @@ export function PaperShredder({ filename = "Project brief.pdf", duration = 1450,
         <div className="ps-bin">
           <span className="ps-bin-glass" />
           <div className="ps-strips">
-            {strips.map(([left, drift, turn, length], i) => (
-              <i key={i} style={{
-                "--ps-left": `${left}%`, "--ps-drift": `${drift}em`, "--ps-turn": `${turn}deg`,
-                "--ps-length": `${length}em`, "--ps-delay": i * 0.009,
-                "--ps-rest": `${(i % 5) * 0.28}em`,
-              } as CSSProperties} />
-            ))}
+            <svg viewBox="0 0 146 56" preserveAspectRatio="xMidYMax slice" fill="none">
+              <g className="ps-heap">{curls.map((c, i) => (
+                <g key={i} style={{ "--ps-at": `translate(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px) rotate(${c.turn.toFixed(0)}deg)`, "--ps-from": `translate(${(c.x * .5 + 36).toFixed(1)}px,-26px) rotate(${(c.turn * .2).toFixed(0)}deg)`, "--ps-delay": c.delay } as CSSProperties}>
+                  <path d={c.d} /><path d={c.d} />
+                </g>
+              ))}</g>
+              <g className="ps-curtain">{ribbons.map((d, i) => <g key={i} style={{ "--ps-i": i } as CSSProperties}><path d={d} /><path d={d} /></g>)}</g>
+            </svg>
           </div>
           <div className="ps-bin-base" />
         </div>
@@ -144,6 +151,8 @@ export function PaperShredder({ filename = "Project brief.pdf", duration = 1450,
           <span className="ps-paper-mark" aria-hidden="true">PRIVATE</span>
         </span>
       </button>
+      {/* In front of the sheet: the light fades while the paper sinks between the lips of the slot. */}
+      <span className="ps-mouth" aria-hidden="true" />
       <div className="ps-foot">
         <div className="ps-copy" role="status" aria-live="polite">
           <b>{phase === "ready" ? "Ready to shred" : phase === "feeding" ? "Shredding…" : "File removed"}</b>
