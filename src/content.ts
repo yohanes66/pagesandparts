@@ -67,7 +67,7 @@ export const items: Item[] = [
   template({
     slug: "tricrest", name: "Tricrest", topic: "Game", backdrop: "sky-steps", height: 360, added: "2027-01-01",
     description: "A card duel you can play right here. Read the crests your rival holds, pick the card that beats them and go all in with a comic-book ultimate.",
-    demo: `${site.url}/previews/tricrest`, folder: "tricrest", stack: "React 19, TypeScript, Vite, CSS, Web Audio", app: true,
+    demo: "https://tricrest.vercel.app", folder: "tricrest", stack: "React 19, TypeScript, Vite, CSS, Web Audio", app: true,
     appGuidance: "Fighters, cards, items and arenas are plain data in src/content.ts, and the rules are in src/rules.ts. Keep the crest triangle and run npm run check after changing numbers, because it tests the rules and shows the balance. Progress is only stored in the browser, so add your own backend for accounts or multiplayer.",
     sections: [["overview", "Title screen"], ["choose", "Choose your fighter"], ["camp", "Camp and bag"], ["duel", "Card duel"], ["settings", "Settings"], ["parts", "Components inside"]],
     parts: [["card-hand", "Your hand in the ring"], ["slant-panels", "Choosing your fighter"], ["health-bar", "Both fighters"], ["inventory-grid", "Your bag"], ["hold-to-confirm", "Going all in"], ["combo-counter", "Hits of an ultimate"], ["loot-chest", "After a win"], ["level-bar", "Camp and results"], ["festive-button", "Every big button"], ["bot-companion", "How to play"], ["elastic-slider", "Volume"], ["copy-button", "The list of components"]],

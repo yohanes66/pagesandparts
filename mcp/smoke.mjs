@@ -110,6 +110,7 @@ assert(tunas.integration.includes("privacy"));
 const tricrest = await tool("get_template", { slug: "tricrest" });
 assert.equal(tricrest.preview_kind, "application");
 assert.equal(tricrest.sections.length, 6);
+assert.equal(tricrest.live_demo_url, "https://tricrest.vercel.app");
 assert(tricrest.setup_commands[0].includes("apps/tricrest"));
 const education = await tool("list_templates", { topic: "Education" });
 assert(education.results.some((t) => t.slug === "tunas"));
@@ -142,7 +143,7 @@ for (const page of pages) {
   const html = await readFile(new URL(page, dist), "utf8");
   assert(!/<link\b[^>]*rel=["']stylesheet["'][^>]*>/i.test(html), `${page} depends on an external stylesheet`);
   if (page.startsWith("previews/")) {
-    assert(/<style[^>]*>[\s\S]*?(--surface|--ink):/.test(html), `${page} missing app layout CSS`);
+    assert(/<style[^>]*>[\s\S]*?--surface:/.test(html), `${page} missing app layout CSS`);
     assert(!/<script[^>]+src=/i.test(html), `${page} requires a separate JS asset`);
   } else assert(/<style[^>]*>[\s\S]*?--page:/.test(html), `${page} is missing inline layout styles`);
 }
@@ -174,7 +175,7 @@ assert(loader.input.startsWith("None."), "MCP must describe the automatic loader
 // All gallery film, poster and app iframe URLs carry the actual file content hash.
 for (const slug of ["tricrest", "tunas", "grove-hris"]) {
   const page = await readFile(new URL(`templates/${slug}/index.html`, dist), "utf8");
-  for (const asset of [`films/${slug}-s.mp4`, `films/${slug}.webp`, `previews/${slug}/`]) {
+  for (const asset of [`films/${slug}-s.mp4`, `films/${slug}.webp`, ...(slug === "tricrest" ? [] : [`previews/${slug}/`])]) {
     const file = asset.endsWith("/") ? asset + "index.html" : asset;
     const hash = createHash("sha256").update(await readFile(new URL(file, dist))).digest("hex").slice(0,16);
     const url = `/${asset}?v=${hash}`;
