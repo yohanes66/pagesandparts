@@ -7,10 +7,10 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 
-# Revalidate hashed assets instead of caching a missing stylesheet for a year.
-# The asset itself can still be served from Cloudflare's static asset cache.
+# The names carry a hash, so going from page to page needs no new check of every file. One hour and not a year:
+# this rule also covers a 404, which can happen while a release is still spreading.
 /_astro/*
-  Cache-Control: public, max-age=0, must-revalidate
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
 
 # Never reuse an old HTML document without checking the current deployment.
 /

@@ -15,3 +15,18 @@ Single-tap, gallery playback limit, code fetch/copy payload, File Flush interact
 ## Gallery playback correction
 
 The initial central-preview budget was rejected because it made visible previews static. All visible component demos and template films hydrate/play again; only offscreen media pause. The source-on-demand, progressive detail paint, shorter desktop transition and reusable styles remain. The previous timings are historical, not a claim for the corrected gallery.
+
+## One slow file must not hold the page
+
+Linked stylesheets made every page wait for 16 files, about 120 KB of it textures inside the CSS of four parts. On the live site a file that Cloudflare had not cached yet sometimes took 7 to 30 seconds, and then the page stayed blank. CSS is inline again, and the build moves those textures to normal files.
+
+Tiles that are not near the screen are skipped again, except in Safari, where they only stop being painted (see `Tile.astro` and `Feed.astro`).
+
+Local production build, Chromium, 4× CPU slowdown, 60 ms latency, 12 Mbps:
+
+| Home page | Before | After |
+| --- | ---: | ---: |
+| First paint, phone | 412 ms | 196 ms |
+| First paint, phone, one file takes 8 s | 8,216 ms | 216 ms |
+| Scrolling, phone | 35 fps | 59 fps |
+| Scrolling, desktop | 21 fps | 30 fps |
