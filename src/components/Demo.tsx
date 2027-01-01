@@ -1,6 +1,7 @@
 import { Suspense, use, useEffect, useRef, useState, type CSSProperties } from "react";
 import type { Demo as Spec } from "./demo-kit";
 import "./demos.css";
+import { observeGalleryPlayback } from "./gallery-playback";
 
 /** What a demo script can do. Every action is a normal DOM event, so the parts need no demo code of their own. */
 export type Hands = {
@@ -34,12 +35,12 @@ const load = (slug: string) => {
 export const useDemo = (slug: string) => use((loading[slug] ??= load(slug)));
 export const defaults = (demo: Spec) => Object.fromEntries(Object.entries(demo.controls).map(([k, c]) => [k, c.value]));
 
-type Props = { slug: string; values?: Record<string, number>; auto?: boolean };
+type Props = { slug: string; values?: Record<string, number>; auto?: boolean; gallery?: boolean };
 
 /** Shows one part at the size of its container. With `auto` it plays itself until someone takes over. */
 export const Demo = (props: Props) => <Suspense><Stage {...props} /></Suspense>;
 
-function Stage({ slug, values, auto }: Props) {
+function Stage({ slug, values, auto, gallery }: Props) {
   const demo = useDemo(slug);
   const now = values ?? defaults(demo);
   const currentValues = useRef(now);
@@ -49,10 +50,16 @@ function Stage({ slug, values, auto }: Props) {
   const [run, setRun] = useState(0);
   const [taken, setTaken] = useState(false);
   const takenRef = useRef(false);
+  const [galleryPlaying, setGalleryPlaying] = useState(false);
+  const playing = !!auto && (!gallery || galleryPlaying);
+  useEffect(() => {
+    if (!gallery || !root.current) return;
+    return observeGalleryPlayback(root.current,setGalleryPlaying);
+  },[gallery]);
 
   useEffect(() => {
     const el = root.current!;
-    if (!auto || taken || !demo.auto || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!playing || taken || !demo.auto || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let turn = 0; // Goes up on every start and stop, which ends the script that is running.
     let release = () => {};
@@ -224,7 +231,7 @@ function Stage({ slug, values, auto }: Props) {
       stop();
       for (const kind of kinds) el.removeEventListener(kind, take, true);
     };
-  }, [auto, taken, demo]);
+  }, [playing, taken, demo]);
 
   // On screen now, so the pictures that are still hidden (another pose, the next slide) should be ready too.
   useEffect(() => root.current!.querySelectorAll<HTMLImageElement>("img[loading]").forEach((img) => { img.loading = "eager"; }), []);
@@ -232,8 +239,8 @@ function Stage({ slug, values, auto }: Props) {
   const [w, h] = demo.size;
   return (
     <div className="fit">
-      <div className="part" ref={root} style={{ "--w": w, "--h": h } as CSSProperties}>
-        <div key={run} className="part-inner">{demo.render(now, !!auto && !taken)}</div>
+      <div className="part" data-gallery-playing={gallery ? String(playing) : undefined} ref={root} style={{ "--w": w, "--h": h } as CSSProperties}>
+        <div key={run} className="part-inner">{demo.render(now, playing && !taken, !!gallery)}</div>
         {auto && <svg className="part-cursor" ref={cursor} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3l14 8.2-6.3 1.6L9.4 19z" /></svg>}
       </div>
     </div>

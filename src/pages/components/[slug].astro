@@ -1,5 +1,4 @@
 ---
-import { Code } from "astro:components";
 import "../../styles/detail.css";
 import "../../styles/playground.css";
 import Base from "../../layouts/Base.astro";
@@ -14,14 +13,12 @@ import { command, components, related } from "../../content";
 export const getStaticPaths = () => components.map((item) => ({ params: { slug: item.slug }, props: { item } }));
 const { item } = Astro.props;
 
-const sources = import.meta.glob<string>("../../parts/*", { eager: true, query: "?raw", import: "default" });
-const files = [`${item.file}.tsx`, `${item.file}.css`].map((name) => ({ name, code: sources[`../../parts/${name}`]!.trim() }));
 const get = command(item);
 const states = [["Idle", "sky", "Hold to buy", 0], ["Holding", "sun", "Keep holding", 64], ["Let go early", "pink", "Hold to buy", 17], ["Confirmed", "mint", "Order placed", 100]] as const;
 ---
 <Base title={itemTitle(item)} description={item.description} active="component" {item}>
   <Crumbs item={item} />
-  <Playground client:load slug={item.slug} file={item.file} backdrop={item.backdrop} prompt={item.prompt} files={files}>
+  <Playground client:load slug={item.slug} file={item.file} backdrop={item.backdrop} prompt={item.prompt}>
     <Fragment slot="head">
       <div class="head"><h1>{item.name}</h1><p>{item.description}</p></div>
       <Command text={get} />
@@ -38,8 +35,6 @@ const states = [["Idle", "sky", "Hold to buy", 0], ["Holding", "sun", "Keep hold
         ))}
       </div>
     )}
-    <Code slot="tsx" code={files[0].code} lang="tsx" theme="vesper" />
-    <Code slot="css" code={files[1].code} lang="css" theme="vesper" />
     <section class="notes">
       <h2 class="title">How it works</h2>
       <dl class="facts"><div><dt>Motion</dt><dd>{item.motion}</dd></div><div><dt>Input</dt><dd>{item.input}</dd></div></dl>

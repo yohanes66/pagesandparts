@@ -3,12 +3,13 @@ import react from "@astrojs/react";
 
 export default defineConfig({
   site: "https://pagesandparts.web.id",
-  integrations: [react()],
+  integrations: [react(), { name: "preview-hydration", hooks: { "astro:config:setup": ({ addClientDirective }) => addClientDirective({ name: "preview", entrypoint: "./src/integrations/preview-directive.ts" }) } }],
   // Astro pages are revalidated on navigation so a deployment cannot mix a
   // prefetched HTML document with the next release’s hashed assets.
-  // Native view transitions remain enabled in Base.astro.
+  // Desktop uses a short native transition; touch navigation paints immediately.
   prefetch: false,
-  // Layout styles travel with the HTML. A cached 404 for a previous release
-  // must never make a refreshed page appear as unstyled HTML.
-  build: { inlineStylesheets: "always" },
+  // Inline small critical chunks only. Large shared component styles are hashed
+  // and reused by the browser rather than repeated in every document. HTML and
+  // /_astro assets already revalidate, so stale release URLs are not cached.
+  build: { inlineStylesheets: "auto" },
 });
