@@ -10,7 +10,7 @@ type Props = {
   onFilesChange?: (files: UploadFile[]) => void;
   /** Duration of the local demonstration, in milliseconds. */
   duration?: number;
-  /** Time for the initial arc in milliseconds; the swish and miss scale with it. */
+  /** Time for the throw, from the hand to the floor, in milliseconds; the net follows it. */
   flightDuration?: number;
   /** Demonstrate a retryable failure without sending a file. */
   fail?: boolean;
@@ -33,7 +33,7 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-export function HoopUpload({ file: initialFile, files, duration = 1400, flightDuration = 540, fail = false, onUpload, onComplete, onFilesChange }: Props) {
+export function HoopUpload({ file: initialFile, files, duration = 1400, flightDuration = 900, fail = false, onUpload, onComplete, onFilesChange }: Props) {
   const initial = files?.length ? files : [initialFile ?? defaultFile];
   const suppliedKey = JSON.stringify(initial.map(f => [f.name, f.size, f.source?.lastModified]));
   const [queue, setQueue] = useState<UploadFile[]>(initial);
@@ -42,7 +42,7 @@ export function HoopUpload({ file: initialFile, files, duration = 1400, flightDu
   const file = queue[index] ?? queue[0] ?? defaultFile;
   const picker = useRef<HTMLInputElement>(null);
   const queueList = useRef<HTMLUListElement>(null);
-  const flightMs = clamp(Number.isFinite(flightDuration) ? flightDuration : 540, 100, 6000);
+  const flightMs = clamp(Number.isFinite(flightDuration) ? flightDuration : 900, 100, 6000);
   const [shotMs, setShotMs] = useState(flightMs);
   const [phase, setPhase] = useState<Phase>("ready");
   const [progress, setProgress] = useState(0);
@@ -171,7 +171,7 @@ export function HoopUpload({ file: initialFile, files, duration = 1400, flightDu
 
   return (
     <section className="hoop-upload" aria-label="Hoop file upload" data-phase={phase} data-dragging={dragging || undefined} data-aimed={aimed || undefined}
-      style={{ "--flight-ms": `${shotMs}ms`, "--swish-ms": `${shotMs * 750 / 540}ms`, "--net-ms": `${shotMs * 600 / 540}ms`, "--net-delay": `${shotMs * 100 / 540}ms` } as CSSProperties}>
+      style={{ "--flight-ms": `${shotMs}ms`, "--net-ms": `${shotMs * .55}ms`, "--net-delay": `${shotMs * .48}ms` } as CSSProperties}>
       <div className="hoop-heading">
         <div><b>Upload files</b><small>{completeCount} of {queue.length} uploaded</small></div>
         <button className="hoop-choose" type="button" disabled={busy} onClick={() => picker.current?.click()}>
@@ -198,19 +198,7 @@ export function HoopUpload({ file: initialFile, files, duration = 1400, flightDu
           <path d="M46 176v-14m8-4h4M290 176v-14m-8-4h-4" />
         </svg>
         <div className="hoop-stand" aria-hidden="true"><i/><b/></div>
-        <div className="hoop-backboard" aria-hidden="true">
-          <svg viewBox="0 0 160 118">
-            <path d="M69 22h13v87H69z" fill="#bbbcc4" stroke="#979aa6" strokeWidth="1.1"/>
-            <rect x="15" y="8" width="116" height="62" rx="7" fill="#c6ccd7" transform="translate(4 4)"/>
-            <rect x="15" y="8" width="116" height="62" rx="7" fill="#f9fbff" stroke="#9da6b8" strokeWidth="2"/>
-            <path d="M21 16H123V62H21Z" fill="none" stroke="#e4e8f0" strokeWidth="1.2"/>
-            <rect x="53" y="29" width="42" height="28" rx="2" fill="none" stroke="#e46e40" strokeWidth="2.7"/>
-            <path d="M50 70h48M57 83c4 13 10 21 17 22 7-1 13-9 17-22" fill="none" stroke="#bbc3cf" strokeWidth="2"/>
-            <path d="M51 73l12 27 11-27 11 27 12-27M55 81l30 19M93 81l-30 19" fill="none" stroke="#fff" strokeWidth="2.3" strokeLinejoin="round"/>
-            <ellipse cx="74" cy="72" rx="26" ry="6.5" fill="none" stroke="#a94621" strokeWidth="6"/>
-            <ellipse cx="74" cy="70" rx="26" ry="6.5" fill="none" stroke="#f38a49" strokeWidth="4.5"/>
-          </svg>
-        </div>
+        <span className="hoop-layer" aria-hidden="true"/>
         <svg className="hoop-aim" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V3M5 10l7-7 7 7" /></svg>
         <div className="hoop-ball-shadow" aria-hidden="true"/>
         <button type="button" className="hoop-shot" aria-label={phase === "missed" ? `Retry upload of ${file.name}` : `Drag or press to upload ${file.name}`}
@@ -230,7 +218,7 @@ export function HoopUpload({ file: initialFile, files, duration = 1400, flightDu
             <text x="50" y="79" fontSize="12" fontFamily="system-ui,sans-serif" fontWeight="700" textAnchor="middle" fill="#55586b">{extension}</text>
           </svg>
         </button>
-        <span className="hoop-rim-front" aria-hidden="true"/><span className="hoop-net-front" aria-hidden="true"><svg viewBox="0 0 100 45" fill="none"><path d="M4 1 24 43Q50 49 76 43L96 1M4 1 49 44 96 1M18 1 68 44M82 1 32 44M35 2 79 35M65 2 21 35" stroke="#fff5e5" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M4 1Q50 12 96 1" stroke="#f6b861" strokeWidth="2.5"/></svg></span>
+        <span className="hoop-layer hoop-net" aria-hidden="true"/><span className="hoop-layer hoop-ring" aria-hidden="true"/>
         {phase === "scored" && <span className="hoop-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-8" /></svg></span>}
         {phase === "missed" && <span className="hoop-error" aria-hidden="true">!</span>}
       </div>

@@ -296,8 +296,9 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange, me
     // or a tab goes offscreen. Never require a final frame to unlock input.
     settleTimer.current = window.setTimeout(() => finish(direction, complete), ms + 100);
   }
+  const canTurn = (direction: 1 | -1) => committed.current + direction >= 0 && committed.current + direction < count;
   function navigate(direction: 1 | -1) {
-    if (active.current || current + direction < 0 || current + direction >= count) return;
+    if (active.current || !canTurn(direction)) return;
     settle(direction, 0, true);
   }
   function down(e: PointerEvent<HTMLDivElement>) {
@@ -318,17 +319,21 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange, me
     if (pending && userInput) finish(pending.direction, pending.complete);
     if (active.current) return;
     const bounds = e.currentTarget.getBoundingClientRect();
+    // The side only decides what a tap does. A swipe may start on either page:
+    // move() turns the leaf that belongs to the way the finger goes.
     const direction = e.clientX >= bounds.left + bounds.width / 2 ? 1 : -1;
-    if (committed.current + direction < 0 || committed.current + direction >= count) return;
     pointer.current = { id: e.pointerId, type: e.pointerType, x: e.clientX, y:e.clientY, height:bounds.height, gripY:clamp((e.clientY-bounds.top)/bounds.height), width: bounds.width, direction, last: e.clientX, time: performance.now(), velocity: 0 };
     try { e.currentTarget.setPointerCapture(e.pointerId); } catch {}
-    update({ direction, progress: 0, grip:{y:pointer.current.gripY,vertical:0,pull:0} });
+    if (canTurn(direction)) update({ direction, progress: 0, grip:{y:pointer.current.gripY,vertical:0,pull:0} });
   }
   function move(e: Contact) {
     const p = pointer.current; if (!p || p.id !== e.pointerId) return;
     const now = performance.now();
-    p.velocity = (p.last - e.clientX) * p.direction / Math.max(1, now - p.time);
+    const way = e.clientX < p.x ? 1 : -1;
+    if (way !== p.direction && Math.abs(e.clientX - p.x) > 6) p.direction = way;
+    p.velocity = (p.last - e.clientX) / Math.max(1, now - p.time);
     p.last = e.clientX; p.time = now;
+    if (!canTurn(p.direction)) { update(null); return; }
     const progress = clamp((p.x - e.clientX) * p.direction / (p.width * .64));
     const vertical = clamp((e.clientY - p.y) / p.height, -1.2, 1.2);
     const pull = clamp(Math.hypot(e.clientX-p.x,e.clientY-p.y)/(p.width*.65));
@@ -340,7 +345,10 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange, me
     const distance = (p.x - e.clientX) * p.direction;
     const progress = active.current?.progress ?? 0;
     const tap = Math.hypot(e.clientX - p.x,e.clientY-p.y) < 5;
-    const complete = !cancel && (tap || distance > p.width * .23 || (distance > 12 && performance.now() - p.time < 90 && p.velocity > .3));
+    if (!canTurn(p.direction)) { update(null); return; }
+    // Once the leaf is on its way it goes on, unless the finger pulled it back at the end.
+    const speed = performance.now() - p.time < 90 ? p.velocity * p.direction : 0;
+    const complete = !cancel && (tap || (speed > -.2 && (distance > p.width * .1 || (distance > 12 && speed > .3))));
     settle(p.direction, progress, complete, active.current?.grip);
   }
   // Safari can dispatch the touch end outside the captured element, or
@@ -389,6 +397,25 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange, me
       window.removeEventListener("pagehide", interrupted);
       document.removeEventListener("visibilitychange", hidden);
     };
+  }, []);
+  // Two fingers on a trackpad arrive as a wheel. One swipe, its run-out included, turns one page.
+  const turnPage = useRef(navigate);
+  turnPage.current = navigate;
+  useEffect(() => {
+    const el = book.current!;
+    let sum = 0, used = false, rest = 0;
+    const wheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      e.preventDefault(); // otherwise the browser goes back in its history
+      window.clearTimeout(rest);
+      rest = window.setTimeout(() => { sum = 0; used = false; }, 140);
+      sum += e.deltaX;
+      if (used || Math.abs(sum) < 40) return;
+      used = true;
+      turnPage.current(sum > 0 ? 1 : -1);
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    return () => { el.removeEventListener("wheel", wheel); window.clearTimeout(rest); };
   }, []);
   // A developable sheet: integrate tangent angles along the paper from the
   // bound spine. Each narrow strip has a front, reverse and local illumination.
