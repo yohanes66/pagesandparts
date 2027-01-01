@@ -26,7 +26,7 @@ export const galleryMeta = {
     path: "/templates",
     title: "Free Website & App Templates",
     heading: "Free website and app templates",
-    description: "Explore free open-source React website and app templates, including SaaS landing pages, portfolios, storefronts, a working HR dashboard and a playful LMS.",
+    description: "Explore free open-source React website and app templates, including SaaS landing pages, portfolios, storefronts, a working HR dashboard, a playful LMS and a card game.",
   },
 } as const;
 

@@ -7,7 +7,7 @@ A free, open-source gallery of website and app templates and animated interface 
 [![Pages & Parts gallery with the current script wordmark and component previews](.github/preview.png)](https://pagesandparts.web.id/)
 
 - **91 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
-- **7 templates.** Standalone websites, a working HR dashboard, and a playful learning app, with visual previews and one-command installation.
+- **8 templates.** Standalone websites, a working HR dashboard, a playful learning app, and a card duel game, with visual previews and one-command installation.
 - **Made for everyone.** The components work with mouse, touch and keyboard, and calm down when someone asks for reduced motion.
 
 ## Use a component
@@ -79,6 +79,7 @@ Demo prices, fictional records and balances are illustrative. Published provider
 | --- | --- | --- | --- |
 | [Grove HR](https://pagesandparts.web.id/previews/grove-hris) | Dashboard | React, Vite, TanStack Router | `npx degit yohanes66/templatevibecode/apps/grove-hris grove-hris` |
 | [Tunas](https://pagesandparts.web.id/previews/tunas) | Education | React, Vite, TanStack Router | `npx degit yohanes66/templatevibecode/apps/tunas-lms tunas` |
+| [Tricrest](https://pagesandparts.web.id/previews/tricrest) | Game | React, Vite, 12 components from this gallery | `npx degit yohanes66/templatevibecode/apps/tricrest tricrest` |
 | [Scalar](https://yohanesnickscalar.vercel.app) | SaaS | TanStack Start, React 19 | `npx degit yohanes66/templatevibecode/apps/scalar-ai scalar` |
 | [Mira](https://yohanesnickmiradating.vercel.app) | Mobile app | React 19, Vite, GSAP | `npx degit yohanes66/templatevibecode/apps/mira-dating mira` |
 | [Norte](https://yohanesnicknorte.vercel.app) | Agency | React 19, Vite | `npx degit yohanes66/templatevibecode/apps/norte-studio norte` |
@@ -148,7 +149,7 @@ Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocke
 
 **A component:** add `name.tsx` and `name.css` to `src/parts`, a demo with the same name to `src/components/demos` and an entry to `src/content.ts`.
 
-**A template:** add an entry to `src/content.ts`, its film to `public/films`, the section times to `src/films.json` and one picture per section to `src/assets/sections`. For application templates, set `app: true`, use screen route keys and screenshots, and provide a live demo. Grove HR and Tunas source live in the templatevibecode repository. After rebuilding an app, regenerate its self-contained preview with `node scripts/sync-app-preview.mjs ../templatevibecode/apps/grove-hris/dist grove-hris` or `node scripts/sync-app-preview.mjs ../templatevibecode/apps/tunas-lms/dist tunas`, respectively. Refresh its poster, tour and section screenshots to match the rebuilt app.
+**A template:** add an entry to `src/content.ts`, its film to `public/films`, the section times to `src/films.json` and one picture per section to `src/assets/sections`. For application templates, set `app: true`, use screen route keys and screenshots, and provide a live demo. Grove HR, Tunas and Tricrest source live in the templatevibecode repository. After rebuilding an app, regenerate its self-contained preview with `node scripts/sync-app-preview.mjs ../templatevibecode/apps/grove-hris/dist grove-hris` or `node scripts/sync-app-preview.mjs ../templatevibecode/apps/tunas-lms/dist tunas`, respectively. Tricrest keeps its pictures as files next to the page, so build it with `npx vite build --base=/previews/tricrest/` before you run the script with its `dist` and `tricrest`. Refresh its poster, tour and section screenshots to match the rebuilt app.
 
 **Branding or gallery changes:** keep the P&P SVG monogram and favicon geometry in sync, update the favicon version when it changes, and refresh the README screenshots from a current build. Run `npm run mcp:smoke` to check the catalogue, hosted previews and global footer. For a gallery-wide WebKit regression, install Python Playwright and WebKit, then run `python scripts/check-preview-buttons.py` after the build. It checks actual text bounds across all tiles, scroll/hydration, and shared actions with normal motion at phone, tablet and desktop widths. Set `PP_TEST_WIDTH=1536` to run one viewport.
 
