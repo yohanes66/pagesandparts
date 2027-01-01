@@ -213,7 +213,7 @@ function Stage({ slug, values, auto, gallery }: Props) {
     const seen = new IntersectionObserver(([entry]) => {
       stop();
       if (entry.isIntersecting) play();
-    }, { threshold: 0.4 });
+    }, { threshold: gallery ? 0 : 0.4 });
     seen.observe(el);
 
     const take = (e: Event) => {
@@ -231,7 +231,7 @@ function Stage({ slug, values, auto, gallery }: Props) {
       stop();
       for (const kind of kinds) el.removeEventListener(kind, take, true);
     };
-  }, [playing, taken, demo]);
+  }, [playing, taken, demo, gallery]);
 
   // On screen now, so the pictures that are still hidden (another pose, the next slide) should be ready too.
   useEffect(() => root.current!.querySelectorAll<HTMLImageElement>("img[loading]").forEach((img) => { img.loading = "eager"; }), []);

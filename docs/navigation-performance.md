@@ -11,3 +11,7 @@ A reproducible local test used the production Astro build, Chromium headless 131
 Uncompressed HTML shrank by 24% for the main gallery, 57% for Hero select, 63% for File flush, and 61% for Photo zine. Shared hashed CSS is reusable, and source code is fetched once only on selecting a source tab.
 
 Single-tap, gallery playback limit, code fetch/copy payload, File Flush interaction, and browser Back passed at 320, 393, 768, and 1440 px. The detail Zine retains WebGL; only gallery previews use the lightweight strip renderer. SSR tiles remain clickable even before hydration.
+
+## Gallery playback correction
+
+The initial central-preview budget was rejected because it made visible previews static. All visible component demos and template films hydrate/play again; only offscreen media pause. The source-on-demand, progressive detail paint, shorter desktop transition and reusable styles remain. The previous timings are historical, not a claim for the corrected gallery.

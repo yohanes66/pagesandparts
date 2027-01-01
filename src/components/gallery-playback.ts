@@ -1,5 +1,5 @@
-// Gallery media are previews, not simultaneous applications. Share one
-// viewport-aware playback budget across demos and video decoders.
+// All visible gallery media play. Offscreen media pause, and navigation
+// suspends playback without delaying or intercepting the native link.
 type Entry = { element: HTMLElement; setPlaying: (playing: boolean) => void; visible: boolean; playing: boolean };
 const entries = new Map<HTMLElement, Entry>();
 let observer: IntersectionObserver | undefined;
@@ -16,13 +16,8 @@ function schedule() {
     frame = 0;
     const quiet = document.hidden || navigating || matchMedia("(prefers-reduced-motion: reduce)").matches ||
       !!(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
-    const touch = matchMedia("(hover: none), (pointer: coarse)").matches;
     const selected = quiet ? [] : [...entries.values()]
-      .filter(entry => entry.visible && entry.element.isConnected)
-      .map(entry => ({entry, box:entry.element.getBoundingClientRect()}))
-      .filter(({box}) => box.width > 0 && box.height > 0 && box.bottom > 0 && box.top < innerHeight)
-      .sort((a,b) => Math.abs(a.box.top + a.box.height/2 - innerHeight/2) - Math.abs(b.box.top + b.box.height/2 - innerHeight/2))
-      .slice(0,touch ? 1 : 3).map(({entry}) => entry);
+      .filter(entry => entry.visible && entry.element.isConnected);
     const active = new Set(selected);
     for (const entry of entries.values()) stop(entry,active.has(entry));
   });
@@ -51,10 +46,10 @@ export function observeGalleryPlayback(element: HTMLElement,setPlaying:(playing:
     observer = new IntersectionObserver(changes => {
       for (const change of changes) {
         const entry = entries.get(change.target as HTMLElement);
-        if (entry) entry.visible = change.isIntersecting && change.intersectionRatio >= .3;
+        if (entry) entry.visible = change.isIntersecting;
       }
       schedule();
-    }, { threshold:[0,.3,.5,1] });
+    }, { threshold:0 });
     addEventListener("scroll",schedule,{passive:true});
     addEventListener("resize",schedule,{passive:true});
     addEventListener("pageshow",resume);

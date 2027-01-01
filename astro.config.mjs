@@ -3,7 +3,7 @@ import react from "@astrojs/react";
 
 export default defineConfig({
   site: "https://pagesandparts.web.id",
-  integrations: [react(), { name: "preview-hydration", hooks: { "astro:config:setup": ({ addClientDirective }) => addClientDirective({ name: "preview", entrypoint: "./src/integrations/preview-directive.ts" }) } }],
+  integrations: [react()],
   // Astro pages are revalidated on navigation so a deployment cannot mix a
   // prefetched HTML document with the next release’s hashed assets.
   // Desktop uses a short native transition; touch navigation paints immediately.
