@@ -23,7 +23,7 @@ export type Demo = {
   size: [number, number];
   /** One round of the part playing itself. */
   auto?: (h: Hands, values: Values) => Promise<void>;
-  render: (values: Values, auto: boolean, gallery?: boolean) => ReactNode;
+  render: (values: Values, auto: boolean) => ReactNode;
 };
 
 export const control = (label: string, min: number, max: number, step: number, value: number, unit: string): Control => ({ label, min, max, step, value, unit });

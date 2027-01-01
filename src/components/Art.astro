@@ -14,7 +14,7 @@ const { item, still } = Astro.props;
 ) : still ? (
   <div inert aria-hidden="true"><Demo slug={item.slug} /></div>
 ) : (
-  <div inert aria-hidden="true"><Demo client:visible slug={item.slug} auto gallery /></div>
+  <div inert aria-hidden="true"><Demo client:visible slug={item.slug} auto /></div>
 )}
 
 <script>

@@ -97,7 +97,7 @@ code, pre { font: 400 13px/1.7 var(--mono); letter-spacing: -0.01em; }
 .stage { view-transition-name: stage; }
 .side { view-transition-name: side; }
 ::view-transition { pointer-events: none; }
-::view-transition-group(*) { animation-duration: 0.18s; animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1); }
+::view-transition-group(*) { animation-duration: 0.42s; animation-timing-function: cubic-bezier(0.25, 0.8, 0.25, 1); }
 /* The new page fades in over the old one, which stays put. Fading both shows two half pages and a dip in brightness. */
 ::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
 ::view-transition-new(root) { animation: fade 0.2s ease-out; mix-blend-mode: normal; }

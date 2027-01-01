@@ -53,8 +53,9 @@ const repo = `https://github.com/${site.components}`;
     {!noindex && <script is:inline id="page-schema" type="application/ld+json" set:html={structuredData} />}
     <link rel="icon" href="/favicon.svg?v=5" type="image/svg+xml" />
     <!-- In the page itself: from a stylesheet the browser can read this too late and skip the transition. -->
-    <style is:inline>@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) { @view-transition { navigation: auto; } }</style>
-    <!-- Progressive paint: never wait for source code or the footer before showing the destination. -->
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
+    <!-- Page changes wait until the whole page is there, so the picture that slides in is never half a page. -->
+    <link rel="expect" href="#end" blocking="render" />
     <script is:inline>
       // The tile you open grows into the stage of its page, and shrinks back into the tile when you return.
       const tile = (url) => {

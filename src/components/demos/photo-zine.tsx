@@ -19,5 +19,5 @@ export const demo: Demo = {
     await h.drag(".zine-left", 18, 1.8, 850); await h.wait(v.duration + 800);
     await h.drag(".zine-left", 18, 1.8, 850); await h.wait(v.duration + 1300);
   },
-  render: (v, _auto, gallery) => <PhotoZine mesh={!gallery} pages={pages} duration={v.duration} curl={v.curl}/>,
+  render: (v) => <PhotoZine pages={pages} duration={v.duration} curl={v.curl}/>,
 };

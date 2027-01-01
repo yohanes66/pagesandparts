@@ -18,8 +18,6 @@ type Props = {
   /** Flex of the paper during a turn, in degrees. */
   curl?: number;
   onSpreadChange?: (spread: number) => void;
-  /** Use the lightweight printed-strip renderer for small gallery previews. */
-  mesh?: boolean;
 };
 const strips = 36;
 const blank: ZinePage = {};
@@ -46,7 +44,7 @@ const Print = memo(function Print({ page }: { page: ZinePage; number: number }) 
     {page.title && <h3>{page.title.replace(/\n/g," ")}</h3>}
     {printPictures(page).map((pic,i)=><img key={i} src={pic.image} alt={pic.alt ?? ""} draggable={false} style={{left:pic.x+"em",top:pic.y+"em",width:pic.w+"em",height:pic.h+"em"}}/>)}
     {page.caption && <p>{page.caption}</p>}
-
+    
   </div>;
 });
 
@@ -84,7 +82,7 @@ async function makePaper(page: ZinePage, _number: number): Promise<Paper> {
   });
   ctx.fillStyle=ink;
   if(page.caption) text(page.caption,"400 .46px system-ui",.57,left,pageH-1.42,width-.65);
-
+  
   return { canvas:c,url:c.toDataURL("image/png") };
 }
 const columns = 44, rows = 24;
@@ -215,7 +213,7 @@ function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
   };
 }
 
-export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange, mesh = true }: Props) {
+export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange }: Props) {
   const count = Math.max(1, Math.ceil(pages.length / 2));
   const [spread, setSpread] = useState(0);
   const current = Math.min(spread, count - 1);
@@ -231,14 +229,12 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange, me
   const [meshReady, setMeshReady] = useState(false);
   const [papers, setPapers] = useState<Paper[]>([]);
   useEffect(() => {
-    if (!mesh) return;
     let valid = true;
     Promise.all(Array.from({length: count * 2}, (_, i) => makePaper(pages[i] ?? blank,i)))
       .then(result=>{if(valid)setPapers(result);}).catch(()=>{if(valid)setPapers([]);});
     return ()=>{valid=false;};
-  }, [pages,count,mesh]);
+  }, [pages,count]);
   useEffect(()=>{
-    if (!mesh) return;
     const canvas=surface.current;
     if(!canvas)return;
     try {renderer.current=createRenderer(canvas);setMeshReady(!!renderer.current);} catch {setMeshReady(false);}
@@ -247,7 +243,7 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange, me
     canvas.addEventListener("webglcontextlost",lost);
     canvas.addEventListener("webglcontextrestored",restored);
     return()=>{canvas.removeEventListener("webglcontextlost",lost);canvas.removeEventListener("webglcontextrestored",restored);renderer.current?.dispose();renderer.current=null;};
-  },[mesh]);
+  },[]);
   const frame = useRef(0);
   const settleTimer = useRef(0);
   const settling = useRef<{ direction: 1 | -1; complete: boolean } | null>(null);

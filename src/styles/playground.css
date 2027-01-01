@@ -81,7 +81,3 @@
 }
 
 @media(min-width:761px){.stage[data-part="photo-zine"] .part{font-size:min(calc(86cqw / var(--w)),calc(86cqh / var(--h)),26px)}}
-.code-view .kw { color:#c3adff; }
-.code-bar .code-copy:disabled { opacity:.45; cursor:default; }
-.source-status { font-size:.9rem;color:#b3b5cc; }
-.source-status button { color:#fff;text-decoration:underline; }

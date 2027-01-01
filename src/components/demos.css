@@ -86,6 +86,3 @@
 .demo-moods button:hover { background: #f1f1f6; }
 .demo-moods button:active { scale: 0.93; }
 .demo-moods button[aria-pressed="true"] { background: #0c0d1c; color: #fff; }
-/* Pause decorative loops in inactive gallery previews as well as JS timelines. */
-.part[data-gallery-playing="false"] *, .part[data-gallery-playing="false"] *::before, .part[data-gallery-playing="false"] *::after,
-[data-gallery-navigating] .tile .part *, [data-gallery-navigating] .tile .part *::before, [data-gallery-navigating] .tile .part *::after { animation-play-state:paused !important; }
