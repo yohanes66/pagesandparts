@@ -94,7 +94,10 @@ const demoStyles = await readFile(new URL("../src/components/demos.css", import.
 const textAction = demoStyles.match(/\.demo-btn\s*\{([^}]*)\}/)?.[1] ?? "";
 for (const rule of ["-webkit-appearance: none", "display: block", "flex: 0 0 auto", "width: calc(var(--demo-label-text", "text-align: center", "min-width: calc(var(--demo-label-text", "white-space: nowrap"]) assert(textAction.includes(rule), "Missing intrinsic demo button sizing: "+rule);
 const kit = await readFile(new URL("../src/components/demo-kit.tsx", import.meta.url), "utf8");
-assert(!(await readFile(new URL("../src/components/Tile.astro", import.meta.url), "utf8")).includes("content-visibility: auto"), "Gallery must not skip layout of preview art");
+// WebKit keeps wrong text sizes in tiles it skipped, so skipping is for the other browsers only.
+const tileStyles = await readFile(new URL("../src/components/Tile.astro", import.meta.url), "utf8");
+assert.equal(tileStyles.split("content-visibility: auto;").length - 1, 1, "Only one rule may skip preview art");
+assert(tileStyles.includes("@supports (content-visibility: auto) and (not (font: -apple-system-body)) { .art { content-visibility: auto; } }"), "Gallery must not skip layout of preview art in Safari");
 assert(kit.includes("function DemoButton") && kit.includes("--demo-label-text"), "Missing content-sized label fallback");
 const templates = await tool("list_templates", {});
 assert(templates.total >= 8);

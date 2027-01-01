@@ -16,6 +16,16 @@ const n = items.filter((i) => !off(i)).length;
   </>)}
 </ul>
 
+<script>
+  // Safari's version of content-visibility in Tile.astro: far away tiles keep their layout, but are not painted.
+  if (CSS.supports("font", "-apple-system-body")) {
+    const near = new IntersectionObserver((list) => {
+      for (const { target, isIntersecting } of list) (target as HTMLElement).style.visibility = isIntersecting ? "" : "hidden";
+    }, { rootMargin: "800px 0px" });
+    document.querySelectorAll(".feed .art").forEach((art) => near.observe(art));
+  }
+</script>
+
 <style>
   /* Masonry with plain grid: rows are 2px tall and each tile spans its own height plus the gap.
      Tiles that get hidden simply drop out, so filtering needs no layout code. */
