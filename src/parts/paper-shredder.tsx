@@ -13,12 +13,13 @@ type Props = {
 type Position = { x: number; y: number };
 const zero = { x: 0, y: 0 };
 // Fixed, slightly irregular strips of the sheet: stable across renders and on the server.
-const strips = [
-  [24, -2.2, 31, 1.65], [29, -1.7, -36, 1.85], [34, -1.3, 48, 2.2],
-  [39, -0.8, -19, 1.6], [44, 0.4, 42, 2.1], [48, 0.5, -54, 1.7],
-  [52, -0.3, 26, 2.3], [57, 0.8, -44, 2], [62, 1.2, 47, 1.5],
-  [67, 1.7, -32, 2.3], [72, 2.2, 21, 1.8], [76, 1.4, -23, 1.35],
-] as const;
+const strips = Array.from({ length: 28 }, (_, i) => {
+  const spread = 20 + (i % 14) * 4.6;
+  const drift = (spread - 50) * .065 + Math.sin(i * 2.17) * .6;
+  const rotation = Math.sin(i * 2.39) * 76;
+  const length = 1.45 + (i % 5) * .28;
+  return [spread, drift, rotation, length] as const;
+});
 const clamp = (x: number, low: number, high: number) => Math.max(low, Math.min(high, x));
 
 export function PaperShredder({ filename = "Project brief.pdf", duration = 1450, onShred, onUndo }: Props) {
@@ -108,7 +109,6 @@ export function PaperShredder({ filename = "Project brief.pdf", duration = 1450,
   return (
     <div className="ps-shredder" data-state={phase} data-held={held || undefined} data-ready={ready || undefined}
       style={{ "--ps-duration": `${time}ms`, "--ps-x": `${at.x}em`, "--ps-y": `${at.y}em` } as CSSProperties}>
-      <div className="ps-guide" aria-hidden="true"><span>Confidential</span><span>01</span></div>
       <div className="ps-device" aria-hidden="true">
         <div className="ps-side" />
         <div className="ps-bin">
@@ -117,8 +117,8 @@ export function PaperShredder({ filename = "Project brief.pdf", duration = 1450,
             {strips.map(([left, drift, turn, length], i) => (
               <i key={i} style={{
                 "--ps-left": `${left}%`, "--ps-drift": `${drift}em`, "--ps-turn": `${turn}deg`,
-                "--ps-length": `${length}em`, "--ps-delay": i * 0.025,
-                "--ps-rest": `${(i % 3) * 0.27}em`,
+                "--ps-length": `${length}em`, "--ps-delay": i * 0.009,
+                "--ps-rest": `${(i % 5) * 0.28}em`,
               } as CSSProperties} />
             ))}
           </div>

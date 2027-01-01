@@ -59,3 +59,25 @@
 @media(max-width:360px){.stage[data-part="model-switcher"] .toolbar button {padding-inline:9px;gap:5px;}}
 
 @media(min-width:761px){.stage[data-part="model-switcher"]{height:560px}.stage[data-part="model-switcher"] .part{font-size:min(calc(86cqw / var(--w)),calc(86cqh / var(--h)),26px)}}
+/* Give the tactile experiments the same visual presence as Game components;
+   reserve space for the preview toolbar rather than letting it cover the part. */
+@media(min-width:761px) {
+ .stage:is([data-part="hoop-upload"],[data-part="toilet-delete"]) { height: 590px; }
+ .stage:is([data-part="hoop-upload"],[data-part="toilet-delete"]) .part {font-size:min(calc(86cqw / var(--w)),calc(84cqh / var(--h)),26px)}
+}
+@media(max-width:760px) {
+ .stage[data-part="photo-zine"] { height:clamp(335px,94vw,410px); }
+ .stage[data-part="photo-zine"] .part {font-size:min(calc(96cqw / var(--w)),calc(87cqh / var(--h)),26px)}
+ .stage[data-part="paper-shredder"] { height:clamp(340px,95vw,410px); }
+ .stage[data-part="vinyl-scrubber"] {height:clamp(330px,93vw,395px)}
+ .stage[data-part="vinyl-scrubber"] .part,.stage[data-part="paper-shredder"] .part {font-size:min(calc(90cqw / var(--w)),calc(84cqh / var(--h)),26px)}
+ .stage[data-part="hoop-upload"] .part {font-size:min(calc(91cqw / var(--w)),calc(84cqh / var(--h)),26px)}
+ .stage[data-part="hoop-upload"] {height:clamp(440px,128vw,520px)}
+ .stage[data-part="toilet-delete"] {height:clamp(475px,139vw,570px)}
+}
+@media(max-width:760px) {
+  .stage[data-part="patch-bay"] {height:clamp(350px,98vw,420px)}
+  .stage[data-part="patch-bay"] .part {font-size:min(calc(90cqw / var(--w)),calc(84cqh / var(--h)),26px)}
+}
+
+@media(min-width:761px){.stage[data-part="photo-zine"] .part{font-size:min(calc(86cqw / var(--w)),calc(86cqh / var(--h)),26px)}}

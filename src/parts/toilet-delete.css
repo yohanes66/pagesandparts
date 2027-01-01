@@ -93,3 +93,34 @@
   .td-delete *, .td-delete *::before, .td-delete *::after { animation-duration:0ms !important; animation-delay:0ms !important; transition:none !important; }
   .td-delete[data-phase="flushing"] .td-bowl-file, .td-delete[data-phase="flushing"] .td-swirl { opacity:0; }
 }
+
+/* One tactile porcelain prop, in a bright aqua interaction well. */
+.td-delete { width:25.5em; padding:.95em; border-radius:1.8em; color:#17232e; }
+.td-heading b { font-size:1.24em; }
+.td-heading small,.td-status span { color:#596d77; }
+.td-choose { min-height:2.5em; border-radius:.82em; background:#e2f2ef; color:#17685e!important; }
+.td-queue { height:7.95em; margin-bottom:.7em; }
+.td-queue li { min-height:2.55em; }
+.td-queue li[data-staged] { background:#d7f3e6; }
+.td-file-icon { background:#edf1f5; }
+.td-queue li[data-staged] .td-file-icon { background:#a4e6ce;color:#1b7254; }
+.td-file-action { color:#17756b; }
+.td-scene { height:15em; border-radius:1.2em; background:linear-gradient(150deg,#c4f3eb,#8adccd); box-shadow:inset 0 .1em .3em #529f962f; }
+.td-scene::before { background:linear-gradient(transparent 78%,#7fcbbb55 78.5%,#aae9db 80%,transparent 85%); }
+.td-scene-label { color:#316b62; font-family:inherit; font-size:.72em; font-weight:630; letter-spacing:0; top:.65em;left:.65em; }
+.td-toilet { filter:drop-shadow(0 .4em .18em #226b5666); }
+.td-handle { top:19%;left:69.5%;width:9%;height:8%; padding:0; }
+.td-handle > span { opacity:0; }
+.td-handle:hover:enabled { background:#ffffff55; }
+.td-drop-zone { left:29%;top:49%;width:42%;height:29%; }
+.td-drop-zone > span { top:calc(100% + .18em); background:#fff; color:#246b65; font-size:.82em; box-shadow:0 .12em .35em #16574a24; padding:.32em .56em; border-radius:9em; }
+.td-drop-zone > .td-bowl-count { background:#e1f8e7;color:#1b694a; }
+.td-bowl-files { top:65%; }
+.td-bowl-file { width:1.65em;height:2.1em;left:-.825em;top:-1.05em; }
+.td-foot { padding:.72em .18em .14em; }
+.td-flush,.td-undo { min-height:3em; border-radius:1em; padding:.5em .94em; }
+.td-flush { background:linear-gradient(180deg,#19796c,#14675e); box-shadow:inset 0 .08em 0 #fff5,0 .18em 0 #10483f; }
+.td-flush:hover:enabled { background:linear-gradient(180deg,#238075,#1b7166); }
+.td-flush:active:enabled { translate:0 .16em; box-shadow:none; }
+.td-flush:disabled { background:#e9eaf1;color:#657184!important;opacity:1;box-shadow:none; }
+.td-undo { background:#d9f3e5;color:#147746!important; }

@@ -214,12 +214,12 @@ export function HourglassLoader({
               <stop offset="1" stopColor="#bc8045"/>
             </linearGradient>
             <linearGradient id={`${id}-wood`} x1="18" y1="0" x2="162" y2="0" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#35251d"/>
-              <stop offset=".10" stopColor="#594032"/>
-              <stop offset=".33" stopColor="#765343"/>
-              <stop offset=".53" stopColor="#8a6250"/>
-              <stop offset=".8" stopColor="#51382d"/>
-              <stop offset="1" stopColor="#32241e"/>
+              <stop stopColor="#62402a"/>
+              <stop offset=".10" stopColor="#93552c"/>
+              <stop offset=".33" stopColor="#bd793c"/>
+              <stop offset=".53" stopColor="#d79750"/>
+              <stop offset=".8" stopColor="#985f29"/>
+              <stop offset="1" stopColor="#673e22"/>
             </linearGradient>
             <linearGradient id={`${id}-metal`} x1="18" y1="0" x2="162" y2="0" gradientUnits="userSpaceOnUse">
               <stop stopColor="#796044"/>
@@ -230,22 +230,22 @@ export function HourglassLoader({
               <stop offset="1" stopColor="#684d32"/>
             </linearGradient>
             <linearGradient id={`${id}-top`} x1="20" y1="9" x2="155" y2="24" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#93725c"/>
-              <stop offset=".37" stopColor="#b28a6d"/>
-              <stop offset=".72" stopColor="#765241"/>
-              <stop offset="1" stopColor="#624233"/>
+              <stop stopColor="#b7793d"/>
+              <stop offset=".37" stopColor="#e8ac67"/>
+              <stop offset=".72" stopColor="#b97634"/>
+              <stop offset="1" stopColor="#8d5729"/>
             </linearGradient>
             <SandPattern id={`${id}-texture`}/>
             <g id={`${id}-cap`}>
               {/* Turned walnut with a narrow brass bezel and visible rolled lip. */}
-              <path d="M17 13C17 5 50 2 90 2S163 5 163 13V25C163 34 130 38 90 38S17 34 17 25Z" fill={url("wood")} stroke="#34271f" strokeWidth=".85"/>
+              <path d="M17 13C17 5 50 2 90 2S163 5 163 13V25C163 34 130 38 90 38S17 34 17 25Z" fill={url("wood")} stroke="#815124" strokeWidth=".55"/>
               <ellipse cx="90" cy="13" rx="72.3" ry="10.5" fill={url("top")} stroke="#d0ac89" strokeOpacity=".55" strokeWidth="1"/>
-              <ellipse cx="90" cy="13" rx="64.2" ry="7.9" stroke="#624435" strokeOpacity=".48" strokeWidth=".68"/>
+              <ellipse cx="90" cy="13" rx="64.2" ry="7.9" stroke="#815124" strokeOpacity=".35" strokeWidth=".68"/><path d="M32 10Q60 4 100 8T148 13M35 15Q78 10 110 13T145 17M48 19Q91 13 136 19" fill="none" stroke="#9d682f" strokeOpacity=".32" strokeWidth=".65" strokeLinecap="round"/>
               <ellipse cx="90" cy="13" rx="56" ry="5.9" stroke="#f4d4a6" strokeOpacity=".27" strokeWidth=".6"/>
               <path d="M18 20C33 28 69 29.5 90 29.5S146 28 162 20V25C152 32.2 118 35 90 35S29 32.2 18 25Z" fill={url("metal")}/>
               <path d="M19 20.5C34 28.1 66 29 90 29S146 28.1 161 20.5" stroke="#ffdf9d" strokeWidth=".8" strokeOpacity=".9"/>
               <path d="M20 27C44 36 136 36 160 27" stroke="#3d2b22" strokeWidth="1.1" strokeOpacity=".74"/>
-              <path d="M25 17C43 22 72 23.7 97 23.7C124 23.7 141 21 155 17" stroke="#c39d7e" strokeWidth=".6" strokeOpacity=".42"/>
+              <path d="M25 17C43 22 72 23.7 97 23.7C124 23.7 141 21 155 17" stroke="#f5ca81" strokeWidth=".85" strokeOpacity=".6"/>
             </g>
             <g id={`${id}-seat`}>
               <use href={`#${id}-cap`} transform="translate(0 214)"/>

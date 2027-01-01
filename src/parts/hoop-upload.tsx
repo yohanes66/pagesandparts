@@ -53,7 +53,7 @@ export function HoopUpload({ file: initialFile, files, duration = 1400, flightDu
   const drag = useRef<{ id: number; startX: number; startY: number; em: number; x: number; y: number } | null>(null);
   const suppressClick = useRef(false);
   const busy = phase === "flying" || phase === "waiting";
-  const aimed = dragging && Math.abs(offset.x) < 2.7 && offset.y < -4.15;
+  const aimed = dragging && Math.abs(offset.x) < 2.7 && offset.y < -6.2;
   const completeCount = index + Number(phase === "scored");
   const extension = file.name.includes(".") ? file.name.split(".").pop()!.slice(0,5).toUpperCase() : "FILE";
 
@@ -163,7 +163,7 @@ export function HoopUpload({ file: initialFile, files, duration = 1400, flightDu
     setDragging(false);
     const moved = Math.hypot(d.x, d.y) > 0.45;
     if (moved || cancelled) suppressClick.current = true;
-    if (!cancelled && moved && (d.y < -0.4 || Math.abs(d.x) > 1.2)) void shoot(d.y < -4.15 && Math.abs(d.x) < 2.7);
+    if (!cancelled && moved && (d.y < -0.4 || Math.abs(d.x) > 1.2)) void shoot(d.y < -6.2 && Math.abs(d.x) < 2.7);
     else setOffset({ x: 0, y: 0 });
   };
   const title = busy ? "Uploading…" : phase === "scored" ? (completeCount === queue.length ? "All files uploaded" : "File uploaded") : phase === "missed" ? "Upload failed" : aimed ? "Release to upload" : "Ready to upload";
@@ -229,7 +229,7 @@ export function HoopUpload({ file: initialFile, files, duration = 1400, flightDu
             <text x="50" y="79" fontSize="12" fontFamily="system-ui,sans-serif" fontWeight="700" textAnchor="middle" fill="#55586b">{extension}</text>
           </svg>
         </button>
-        <span className="hoop-net-front" aria-hidden="true"><svg viewBox="0 0 80 40"><path d="M13 5Q40 19 67 5" fill="none" stroke="#f38a49" strokeWidth="5" strokeLinecap="round"/><path d="M16 9l10 23 14-21 14 21 10-23M20 17l34 15M60 17L26 32" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" /></svg></span>
+        <span className="hoop-rim-front" aria-hidden="true"/><span className="hoop-net-front" aria-hidden="true"><svg viewBox="0 0 80 40"><path d="M13 5Q40 19 67 5" fill="none" stroke="#f38a49" strokeWidth="5" strokeLinecap="round"/><path d="M16 9l10 23 14-21 14 21 10-23M20 17l34 15M60 17L26 32" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" /></svg></span>
         {phase === "scored" && <span className="hoop-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 12 4 4 8-8" /></svg></span>}
         {phase === "missed" && <span className="hoop-error" aria-hidden="true">!</span>}
       </div>
