@@ -108,6 +108,7 @@ assert(grove.setup_commands[0].includes("apps/grove-hris"));
 const tunas = await tool("get_template", { slug: "tunas" });
 assert.equal(tunas.preview_kind, "application");
 assert.equal(tunas.sections.length, 6);
+assert.equal(tunas.live_demo_url, "https://tunas-lms.vercel.app");
 assert(tunas.setup_commands[0].includes("apps/tunas-lms"));
 assert(tunas.integration.includes("privacy"));
 const tricrest = await tool("get_template", { slug: "tricrest" });
@@ -192,7 +193,7 @@ assert(loader.input.startsWith("None."), "MCP must describe the automatic loader
 // All gallery film, poster and app iframe URLs carry the actual file content hash.
 for (const slug of ["tricrest", "tunas", "grove-hris"]) {
   const page = await readFile(new URL(`templates/${slug}/index.html`, dist), "utf8");
-  for (const asset of [`films/${slug}-s.mp4`, `films/${slug}.webp`, ...(slug === "tricrest" ? [] : [`previews/${slug}/`])]) {
+  for (const asset of [`films/${slug}-s.mp4`, `films/${slug}.webp`, ...(slug !== "grove-hris" ? [] : [`previews/${slug}/`])]) {
     const file = asset.endsWith("/") ? asset + "index.html" : asset;
     const hash = createHash("sha256").update(await readFile(new URL(file, dist))).digest("hex").slice(0,16);
     const url = `/${asset}?v=${hash}`;

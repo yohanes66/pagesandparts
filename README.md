@@ -78,7 +78,7 @@ Demo prices, fictional records and balances are illustrative. Published provider
 | Template | For | Built with | Get it |
 | --- | --- | --- | --- |
 | [Grove HR](https://pagesandparts.web.id/previews/grove-hris) | Dashboard | React, Vite, TanStack Router | `npx degit yohanes66/templatevibecode/apps/grove-hris grove-hris` |
-| [Tunas](https://pagesandparts.web.id/previews/tunas) | Education | React, Vite, TanStack Router | `npx degit yohanes66/templatevibecode/apps/tunas-lms tunas` |
+| [Tunas](https://tunas-lms.vercel.app) | Education | React, Vite, 16 components from this gallery | `npx degit yohanes66/templatevibecode/apps/tunas-lms tunas` |
 | [Tricrest](https://tricrest.vercel.app) | Game | React, Vite, 12 components from this gallery | `npx degit yohanes66/templatevibecode/apps/tricrest tricrest` |
 | [Scalar](https://yohanesnickscalar.vercel.app) | SaaS | TanStack Start, React 19 | `npx degit yohanes66/templatevibecode/apps/scalar-ai scalar` |
 | [Mira](https://yohanesnickmiradating.vercel.app) | Mobile app | React 19, Vite, GSAP | `npx degit yohanes66/templatevibecode/apps/mira-dating mira` |
