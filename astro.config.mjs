@@ -24,9 +24,30 @@ const textures = {
   },
 };
 
+// Cloudflare sometimes needs up to 30 seconds to read a file it has no nearby copy of, and after a release that is every
+// page. The Worker itself is always nearby, so it carries the pages. They share most of their styles and icons: stored
+// once, all of them together are about 0.6 MB compressed. worker.js puts them back together.
+const pagesInWorker = {
+  name: "pages-in-worker",
+  hooks: {
+    "astro:build:done": async ({ dir }) => {
+      const chunks = new Map(), pages = {};
+      for (const file of (await readdir(dir, { recursive: true })).filter((f) => f.endsWith("index.html") && !f.startsWith("previews")).sort()) {
+        const html = await readFile(new URL(file, dir), "utf8");
+        const parts = html.split(/(?<=<\/(?:style|svg|script)>)|(?=<(?:style|svg|script|astro-island)\b)/).map((c) => chunks.get(c) ?? (chunks.set(c, chunks.size), chunks.size - 1));
+        pages[`/${file}`.replace(/\/index\.html$/, "") || "/"] = { tag: createHash("sha256").update(html).digest("hex").slice(0, 16), parts };
+      }
+      // The Worker's own answers do not get the headers from public/_headers.
+      const rules = (await readFile(new URL("./public/_headers", import.meta.url), "utf8")).match(/^\/\*\n((?: +.+\n)+)/m)[1];
+      const headers = Object.fromEntries(rules.trim().split("\n").map((line) => line.trim().split(/: (.*)/).slice(0, 2)));
+      await writeFile(new URL("./pages.gen.js", import.meta.url), `export const headers = ${JSON.stringify(headers)};\nexport const pages = ${JSON.stringify(pages)};\nexport const chunks = ${JSON.stringify([...chunks.keys()])};\n`);
+    },
+  },
+};
+
 export default defineConfig({
   site: "https://pagesandparts.web.id",
-  integrations: [react(), textures],
+  integrations: [react(), textures, pagesInWorker],
   // Astro pages are revalidated on navigation so a deployment cannot mix a
   // prefetched HTML document with the next release’s hashed assets.
   // Desktop uses a short native transition; touch navigation paints immediately.
