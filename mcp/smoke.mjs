@@ -8,6 +8,7 @@ import { site } from "../src/content.ts";
 
 const origin = "http://localhost:8787";
 const env = {
+  MCP_RATE_LIMITER: { limit: async () => ({ success: true }) },
   ASSETS: {
     async fetch(request) {
       const path = new URL(request.url).pathname;
