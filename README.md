@@ -4,7 +4,7 @@ A free, open-source gallery of website and app templates and animated interface 
 
 [Browse the gallery](https://pagesandparts.web.id/) · [Explore templates](https://pagesandparts.web.id/templates) · [Connect an agent](https://pagesandparts.web.id/mcp-guide) · [About & usage](https://pagesandparts.web.id/about)
 
-[![Pages & Parts gallery with the current script wordmark and component previews](.github/preview.png)](https://pagesandparts.web.id/)
+[![Game UI showcase with Tricrest, character selection, inventory, loot and interactive controls](.github/game.webp)](https://pagesandparts.web.id/?topic=Game)
 
 - **92 components.** Each one is a React file and a plain CSS file. No Tailwind, no animation library, no other dependencies.
 - **8 templates.** Standalone websites, a working HR dashboard, a playful learning app, and a card duel game, with visual previews and one-command installation.
@@ -48,34 +48,21 @@ You can also copy the two files by hand. Sizes are in `em`, so a component grows
 <details>
 <summary>Preview the Experimental collection</summary>
 
-[![Physical and tactile experimental interactions](.github/experimental.webp)](https://pagesandparts.web.id/components?type=Experimental)
+[![Nine experimental interactions including Sticker Peel and Photo Zine](.github/experimental.webp)](https://pagesandparts.web.id/components?type=Experimental)
 
 </details>
 
 The Photo zine uses six original generated editorial photo assets in the gallery demo. Pass your own image URLs, titles and captions to the reusable component. Hold a paper corner and pull vertically or diagonally to twist the continuous double-sided mesh; the sheet returns on partial release or turns when pulled across the spine. The source includes a CSS fallback and reduced-motion navigation. The book itself is the visible control: tap either page, pull a corner, or use left/right keyboard navigation; the centered hint and spread counter replace visible arrow buttons. Screen readers retain previous/next controls.
 
-[![Developer tools: terminal, code diff and file explorer](.github/developer-tools.webp)](https://pagesandparts.web.id/components?topic=Developer%20tools)
-
 Sticker peel includes a clothbound notebook, six original die-cut stickers and a separate local Uploads sheet. Drag or tap to place, pull or tap to peel, and tap the X on an available custom sticker to remove it. The X disappears while the sticker is on the notebook and returns after peeling. Images stay in browser memory and the original files are never modified.
 
 The Developer tools topic includes Terminal, Code diff and File explorer.
-
-<details>
-<summary>Preview the model switcher</summary>
-
-[![Model switcher interface preview](.github/model-switcher.webp)](https://pagesandparts.web.id/components/model-switcher/)
-
-[![Reasoning effort slider in the chat composer](.github/model-effort.webp)](https://pagesandparts.web.id/components/model-switcher/)
-
-</details>
 
 The AI Model switcher uses published OpenAI and Claude model names and a multi-provider chatbot composer with a single-column provider-grouped model list, content-width model and effort controls, and a configurable reasoning effort slider with aligned stops and thumb, local message callback and functional model-add form. The demo provider logos are separate third-party marks, not part of the MIT component code license. Model names reflect the [ChatGPT model documentation](https://help.openai.com/en/articles/20001354-choosing-a-model-in-chatgpt) and [Claude model documentation](https://platform.claude.com/docs/en/models/overview), checked December 2026. Reasoning controls represent local preferences; actual API availability depends on the provider/model and plan. See [OpenAI brand guidelines](https://openai.com/brand/) and [Anthropic trademark guidelines](https://www.anthropic.com/legal). Pages & Parts is independent and not affiliated with either provider. These demos do not execute real terminal commands, modify files or call AI services.
 
 Demo prices, fictional records and balances are illustrative. Published provider model names are identified separately above. Experimental previews simulate upload, media playback, deletion and connectivity locally; no file transfer, music playback, document destruction or external connection is performed. Use the exported props and callbacks to integrate your own application.
 
 ## Use a template
-
-[![Website and application templates in the Pages & Parts gallery](.github/templates.webp)](https://pagesandparts.web.id/templates)
 
 | Template | For | Built with | Get it |
 | --- | --- | --- | --- |
@@ -141,7 +128,7 @@ Deployment safety: Astro embeds layout CSS in each HTML page, so stale or blocke
 | `src/assets/wordmark.svg` | Custom Pages & Parts lettering, shared by header and footer, vector-traced from original generated artwork |
 | `src/assets/logo.svg` and `public/favicon.svg` | Script P&P monogram and matching favicon |
 | `src/components/Footer.astro` | Shared footer, navigation and creator credit |
-| `.github/preview.png`, `.github/templates.webp`, `.github/mcp-guide.webp`, `.github/experimental.webp` | README screenshots of the current gallery, templates, MCP guide and Experimental collection |
+| `.github/game.webp`, `.github/experimental.webp`, `.github/mcp-guide.webp` | README showcases of Game and Experimental, plus the MCP setup guide |
 
 ## Ask for something
 
