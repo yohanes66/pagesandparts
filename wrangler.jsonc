@@ -8,6 +8,9 @@
   "compatibility_date": "2026-12-01",
   // Static site, with the Worker handling the pages, video ranges and the MCP endpoint. Run the build first.
   "main": "worker.js",
+  // Anonymous MCP only. Approximate per-client allowance, per Cloudflare location.
+  // Does not affect static assets, film routes, or carried HTML.
+  "ratelimits": [{ "name": "MCP_RATE_LIMITER", "namespace_id": "2027010201", "simple": { "limit": 120, "period": 60 } }],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
