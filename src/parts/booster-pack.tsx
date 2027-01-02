@@ -39,6 +39,15 @@ export function BoosterPack({cards:sourceCards, logo="",brandName,backPattern,du
     const $=(key:string)=>stage.querySelector<HTMLElement>('[data-bp="'+key+'"]')!;
     const pack=$("pack"),seal=$("seal") as HTMLButtonElement,zone=$("cardZone"),inspector=$("cardInspector") as HTMLButtonElement,front=$("cardFront"),hint=$("hint"),collection=$("collection"),tabs=$("drawTabs"),next=$("next") as HTMLButtonElement,notice=$("notice"),burst=$("epicBurst");
     const abort=new AbortController();
+    // Touch recovery/browser heuristics can preserve :focus-visible after a
+    // drag. Record modality for this instance without blurring real focus, and
+    // restore keyboard indication on Tab/keys even when focus enters from outside.
+    const pointerInput=()=>{stage.dataset.bpInput="pointer";};
+    const keyboardInput=()=>{stage.dataset.bpInput="keyboard";};
+    stage.addEventListener("pointerdown",pointerInput,{capture:true,signal:abort.signal});
+    stage.addEventListener("touchstart",pointerInput,{capture:true,passive:true,signal:abort.signal});
+    stage.ownerDocument.addEventListener("keydown",keyboardInput,{capture:true,signal:abort.signal});
+
     const on=<K extends keyof HTMLElementEventMap>(element:HTMLElement,key:K,listener:(ev:HTMLElementEventMap[K])=>void)=>element.addEventListener(key,listener as EventListener,{signal:abort.signal});
     const speed=()=>Math.max(400,Math.min(10000,Number.isFinite(durationRef.current)?durationRef.current:1460))/1460;
     const setSpeed=()=>stage.style.setProperty('--bp-ms',Math.round(speed()*1460)+'ms');

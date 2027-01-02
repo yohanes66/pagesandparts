@@ -23,9 +23,16 @@ async function test(width){
   pointer(el,end,x+b.width*delta,y-3);
  }
  check(phase()==='sealed',width+' sealed start');
+ part('seal').focus({preventScroll:true});
+ d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true}));
+ check(bp().dataset.bpInput==='keyboard'&&w.getComputedStyle(part('seal')).outlineStyle==='solid',width+' keyboard focus indication remains');
  const initialWidth=bp().getBoundingClientRect().width;
  drag(part('seal'),.07,.38);
  check(phase()==='tearing'&&parseFloat(bp().style.getPropertyValue('--tear'))>.3,width+' progressive partial tear');
+ part('seal').focus({preventScroll:true});
+ check(bp().dataset.bpInput==='pointer'&&w.getComputedStyle(part('seal')).outlineStyle==='none',width+' touch tear no hitbox outline');
+ d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true}));
+ check(w.getComputedStyle(part('seal')).outlineStyle==='solid',width+' keyboard restores focus indication');
  const partial=parseFloat(bp().style.getPropertyValue('--tear'));
  await sleep(160);
  check(phase()==='tearing'&&Math.abs(parseFloat(bp().style.getPropertyValue('--tear'))-partial)<.01,width+' partial remains');
@@ -46,6 +53,9 @@ async function test(width){
  await until(()=>bp().dataset.epicReveal==='false',width+' epic reveal finished');
  check(part('cardName').textContent==='Odile'&&part('rarityText').textContent==='Epic'&&!part('cardInspector').disabled,width+' epic inspect enabled');
  check(q('.bp-draw-tabs').querySelectorAll('button:not(:disabled)').length===3,width+' all cards selectable');
+ const mini=[...q('.bp-draw-tabs').querySelectorAll('button')],selected=q('.bp-draw-tab[aria-current="true"]'),rb=selected.getBoundingClientRect(),tray=q('.bp-draw-tabs').getBoundingClientRect();
+ check(mini.every(x=>Math.abs(x.getBoundingClientRect().height-rb.height)<.5&&Math.abs(x.getBoundingClientRect().top-rb.top)<.5),width+' active thumbnails align');
+ check(w.getComputedStyle(selected).borderTopColor==='rgb(255, 255, 255)'&&w.getComputedStyle(selected).outlineStyle==='none'&&rb.top>=tray.top&&rb.bottom<=tray.bottom,width+' selection border within card bounds');
  const b=bp().getBoundingClientRect(),s=q('.stage').getBoundingClientRect(),n=part('next').getBoundingClientRect(),a=part('cardZone').getBoundingClientRect();
  check(a.left>=s.left&&a.right<=s.right&&n.left>=b.left&&n.right<=b.right&&n.bottom<=b.bottom,width+' card and controls fit');
  check(d.documentElement.scrollWidth<=d.documentElement.clientWidth,width+' no horizontal overflow');
