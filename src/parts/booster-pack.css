@@ -94,7 +94,7 @@
 .bp-draw-controls{display:flex;align-items:center;justify-content:center;gap:0.75em;min-width:0}
 .bp-draw-tabs{display:flex;align-items:center;gap:0.375em}
 .bp-draw-tab{border:0.0625em solid #7564ae60;height:2.3125em;width:1.75em;padding:0.125em;border-radius:0.3125em;background:#3a3d96 var(--bp-pattern) center / 4.375em;box-shadow:0 0.125em 0 #61578e44;display:grid;place-items:center;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
-.bp-draw-tab[aria-current=true]{outline:0.125em solid #fff;outline-offset:0.125em;transform:translateY(-0.125em);border-color:#5446ab}.bp-draw-tab:disabled{opacity:.55;box-shadow:none}.bp-draw-tab img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0.0625em 0.0625em #11144f)}
+.bp-draw-tab[aria-current=true]{outline:none;transform:none;border:.125em solid #fff;box-shadow:0 .125em 0 #61578e44}.bp-draw-tab:disabled{opacity:.55;box-shadow:none}.bp-draw-tab img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0.0625em 0.0625em #11144f)}
 .bp-draw-tab[data-seen=true]{background:var(--mini-house)}.bp-draw-tab[data-epic=true][data-seen=true]{border:0.125em solid #eaae30;background:#6938a4}
 .bp-next{display:flex;align-items:center;justify-content:center;gap:0.5em;min-height:2.5625em;padding:0.5em 0.875em;background:linear-gradient(#27213b,#201830);color:white;border:0.0625em solid #20192f;border-radius:0.5625em;box-shadow:0 0.1875em 0 #181127, inset 0 0.0625em 0 #ffffff2c;font-size:0.875em;font-weight:700;white-space:nowrap}
 .bp-next span{font-size:1.25em;line-height:.8}.bp-next:active{transform:translateY(0.125em);box-shadow:0 0.0625em 0 #181127}
@@ -199,7 +199,10 @@
 .bp .bp-draw-tab{width:1.95em;height:2.5em;flex:none}
 .bp .bp-draw-tabs{max-width:9em;overflow-x:auto;padding:.12em .15em .22em}
 .bp .bp-draw-tab img{max-width:100%;height:100%;object-fit:contain}
-.bp .bp-draw-tab[aria-current=true]{outline-offset:0;outline-width:.13em}
+.bp .bp-draw-tab[aria-current=true]{border:.125em solid #fff;transform:none}
+.bp .bp-draw-tab[data-epic=true][data-seen=true][aria-current=true]{border:.125em solid #fff;box-shadow:inset 0 0 0 .09em #edb94c,0 .125em 0 #61578e44}
+.bp .bp-draw-tab:focus-visible{outline:.14em solid #3739b5;outline-offset:-.15em}
+.bp[data-bp-input="pointer"] button:focus-visible{outline:none}
 .bp .bp-epic-scene{mask-image:radial-gradient(ellipse at 50% 47%,#000 40%,#0009 70%,transparent 96%);border-radius:1em}
 .bp .bp-epic-title{font-size:1em;bottom:-1.15em;top:auto}
 .bp .bp-epic-title span{font-size:1.65em;font-weight:900}
@@ -222,3 +225,9 @@
 
 .bp .bp-seal-hit{padding:0;border:0;background:none}
 .bp .bp-card-inspector{padding:0;border:0;background:none}
+
+/* Embossed, shape-coded rarity medals; no generic text chip or extra footer copy. */
+.bp .bp-card-front .bp-rarity,.bp .bp-card-front[data-rarity=epic] .bp-rarity{width:2.72em;height:2.72em;top:.38em;right:.4em;display:grid;place-items:center;font-size:1em;padding:0;border:0;background:none;border-radius:0;box-shadow:none;filter:drop-shadow(0 .11em .095em #15122d78)}
+.bp .bp-rarity svg{display:none;width:100%;height:100%;overflow:visible}
+.bp .bp-card-front[data-rarity=common] .bp-rarity-common,.bp .bp-card-front[data-rarity=rare] .bp-rarity-rare,.bp .bp-card-front[data-rarity=epic] .bp-rarity-epic{display:block}
+.bp .bp-card-nameplate{margin:0 .1875em .1875em;border-radius:0 0 .25em .25em}

@@ -39,6 +39,15 @@ export function BoosterPack({cards:sourceCards, logo="",brandName,backPattern,du
     const $=(key:string)=>stage.querySelector<HTMLElement>('[data-bp="'+key+'"]')!;
     const pack=$("pack"),seal=$("seal") as HTMLButtonElement,zone=$("cardZone"),inspector=$("cardInspector") as HTMLButtonElement,front=$("cardFront"),hint=$("hint"),collection=$("collection"),tabs=$("drawTabs"),next=$("next") as HTMLButtonElement,notice=$("notice"),burst=$("epicBurst");
     const abort=new AbortController();
+    // Touch recovery/browser heuristics can preserve :focus-visible after a
+    // drag. Record modality for this instance without blurring real focus, and
+    // restore keyboard indication on Tab/keys even when focus enters from outside.
+    const pointerInput=()=>{stage.dataset.bpInput="pointer";};
+    const keyboardInput=()=>{stage.dataset.bpInput="keyboard";};
+    stage.addEventListener("pointerdown",pointerInput,{capture:true,signal:abort.signal});
+    stage.addEventListener("touchstart",pointerInput,{capture:true,passive:true,signal:abort.signal});
+    stage.ownerDocument.addEventListener("keydown",keyboardInput,{capture:true,signal:abort.signal});
+
     const on=<K extends keyof HTMLElementEventMap>(element:HTMLElement,key:K,listener:(ev:HTMLElementEventMap[K])=>void)=>element.addEventListener(key,listener as EventListener,{signal:abort.signal});
     const speed=()=>Math.max(400,Math.min(10000,Number.isFinite(durationRef.current)?durationRef.current:1460))/1460;
     const setSpeed=()=>stage.style.setProperty('--bp-ms',Math.round(speed()*1460)+'ms');
@@ -76,7 +85,7 @@ function applyCard(i:number){
  const c=cards[i];
  front.dataset.rarity=c.rarity.toLowerCase();front.style.setProperty('--house',c.house);front.style.setProperty('--house-shadow',c.shadow);front.style.setProperty('--pattern',c.pattern ? 'url('+JSON.stringify(c.pattern)+')' : 'none');
  ($('fighter') as HTMLImageElement).src=c.image;($('emblem') as HTMLImageElement).src=c.emblem;($('crest') as HTMLImageElement).src=c.crest;
- $('cardName').textContent=c.name;$('cardRole').textContent=c.role;$('rarityText').textContent=c.rarity;
+ $('cardName').textContent=c.name;$('cardRole').textContent=c.role;$('rarityText').textContent=c.rarity;$('rarityBadge').title=c.rarity;
  zone.dataset.epic=String(c.rarity==='Epic');
  inspector.setAttribute('aria-label',c.name+', '+c.role+', '+c.rarity+'. Drag to rotate, tap or press Enter to flip.');
 }
@@ -266,10 +275,38 @@ reset();
                   <span className="bp-card-illustration"><span className="bp-card-pattern"/><span className="bp-card-halo"/><span className="bp-epic-engraving"><i/><i/><i/><i/></span>
                     <img data-bp="fighter" className="bp-fighter" src={c.image} alt="" draggable={false}/>
                     <span className="bp-crest"><img data-bp="emblem" src={c.emblem} alt="" draggable={false}/></span>
-                    <span className="bp-rarity"><span className="bp-rarity-symbol"/><span data-bp="rarityText">{c.rarity}</span></span>
+                    <span className="bp-rarity" data-bp="rarityBadge" title={c.rarity}>
+                      <svg className="bp-rarity-common" viewBox="0 0 48 48" aria-hidden="true">
+                        <circle cx="24" cy="25" r="20" fill="#515b65"/>
+                        <circle cx="24" cy="23" r="20" fill="#acb5bc"/>
+                        <circle cx="24" cy="22" r="17.6" fill="#e9eef0" stroke="#82909c" strokeWidth="1"/>
+                        <circle cx="24" cy="23" r="12.8" fill="#647686" stroke="#f8faf9" strokeWidth="1.5"/>
+                        <path d="M24 13.5 32 23 24 32.5 16 23Z" fill="#eff5f6" stroke="#405262" strokeWidth=".7"/>
+                        <path d="m24 13.5 0 9.5-8 0Z" fill="#fff"/><path d="m24 32.5 0-9.5 8 0Z" fill="#b4c4cc"/>
+                        <path d="M10 15a16 16 0 0 1 24-5" fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round"/>
+                      </svg>
+                      <svg className="bp-rarity-rare" viewBox="0 0 48 48" aria-hidden="true">
+                        <path d="M24 2 43 18 38 34 24 46 10 34 5 18Z" fill="#245484"/>
+                        <path d="M24 1 43 17 37 33 24 44 11 33 5 17Z" fill="#c6eafa" stroke="#547e9d" strokeWidth=".7"/>
+                        <path d="M24 5 38 18 32 31 24 39 16 31 10 18Z" fill="#377ac2"/>
+                        <path d="M24 5 24 17 10 18Z" fill="#aeeeff"/><path d="m24 5 14 13-14-1Z" fill="#65bced"/>
+                        <path d="m10 18 14-1-8 14Z" fill="#6bd5ec"/><path d="m38 18-14-1 8 14Z" fill="#2966ac"/>
+                        <path d="m24 17 8 14-8 8-8-8Z" fill="#3287c9"/><path d="m24 17 4 9-4 8-4-8Z" fill="#c9fcff"/>
+                        <path d="m9 15 15-12 8 6" fill="none" stroke="#fff" strokeWidth="1.5" strokeLinecap="round"/>
+                      </svg>
+                      <svg className="bp-rarity-epic" viewBox="0 0 48 48" aria-hidden="true">
+                        <path d="M24 1 30 8 40 6 41 16 47 24 41 31 40 41 30 40 24 47 18 40 8 41 7 31 1 24 7 16 8 6 18 8Z" fill="#995b16"/>
+                        <path d="M24 1 30 7 39 6 40 15 46 23 40 30 39 39 30 38 24 45 18 38 9 39 8 30 2 23 8 15 9 6 18 7Z" fill="#f5c348" stroke="#d39b28" strokeWidth=".8"/>
+                        <path d="M24 5 29 12 37 11 36 18 42 23 36 28 37 35 29 34 24 41 19 34 11 35 12 28 6 23 12 18 11 11 19 12Z" fill="#fff0ae"/>
+                        <circle cx="24" cy="23" r="14" fill="#744099" stroke="#9f6526" strokeWidth="1.5"/>
+                        <path d="M24 11 28 19 36 23 28 27 24 35 20 27 12 23 20 19Z" fill="#f8d569" stroke="#5a267e" strokeWidth=".8"/><path d="m24 11 0 12-12 0 8-4Z" fill="#fff4ba"/><path d="m24 35 0-12 12 0-8 4Z" fill="#e6a934"/>
+                        <path d="m8 15 2-8 8 1 6-6" fill="none" stroke="#fff5c7" strokeLinecap="round" strokeWidth="1.7"/>
+                      </svg>
+                      <span className="bp-visually-hidden" data-bp="rarityText">{c.rarity}</span>
+                    </span>
                   </span>
                   <span className="bp-card-nameplate"><span className="bp-card-name" data-bp="cardName">{c.name}</span><span className="bp-card-role" data-bp="cardRole">{c.role}</span><img data-bp="crest" src={c.crest} alt="" draggable={false}/></span>
-                  <span className="bp-card-footer"><span>{brandName}</span><span className="bp-footer-divider"/><span>HERO COLLECTION</span></span>
+                  
                   <span className="bp-foil bp-foil-front"/><span className="bp-foil-grain"/>
                 </span>
               </span>

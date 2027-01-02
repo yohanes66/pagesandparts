@@ -23,9 +23,16 @@ async function test(width){
   pointer(el,end,x+b.width*delta,y-3);
  }
  check(phase()==='sealed',width+' sealed start');
+ part('seal').focus({preventScroll:true});
+ d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true}));
+ check(bp().dataset.bpInput==='keyboard'&&w.getComputedStyle(part('seal')).outlineStyle==='solid',width+' keyboard focus indication remains');
  const initialWidth=bp().getBoundingClientRect().width;
  drag(part('seal'),.07,.38);
  check(phase()==='tearing'&&parseFloat(bp().style.getPropertyValue('--tear'))>.3,width+' progressive partial tear');
+ part('seal').focus({preventScroll:true});
+ check(bp().dataset.bpInput==='pointer'&&w.getComputedStyle(part('seal')).outlineStyle==='none',width+' touch tear no hitbox outline');
+ d.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Tab',bubbles:true}));
+ check(w.getComputedStyle(part('seal')).outlineStyle==='solid',width+' keyboard restores focus indication');
  const partial=parseFloat(bp().style.getPropertyValue('--tear'));
  await sleep(160);
  check(phase()==='tearing'&&Math.abs(parseFloat(bp().style.getPropertyValue('--tear'))-partial)<.01,width+' partial remains');
@@ -34,6 +41,7 @@ async function test(width){
  drag(part('seal'),.66,.44);
  await until(()=>phase()==='cards',width+' card extracted');
  check(part('cardName').textContent==='Bram'&&bp().getBoundingClientRect().width===initialWidth,width+' first card and stable root');
+ check(!q('.bp-card-footer')&&w.getComputedStyle(q('.bp-rarity-common')).display!=='none'&&w.getComputedStyle(q('.bp-rarity-rare')).display==='none',width+' clean footer and Common medal');
  const card=part('cardInspector');
  drag(card,.5,0);card.dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}));
  check(bp().style.getPropertyValue('--turn')==='180deg',width+' touch tap flips exactly once');
@@ -41,11 +49,16 @@ async function test(width){
  check(parseInt(bp().style.getPropertyValue('--turn'))!==180,width+' rotation changes face');
  part('next').click();
  check(part('cardName').textContent==='Wren'&&part('rarityText').textContent==='Rare',width+' rare reveal');
+ check(w.getComputedStyle(q('.bp-rarity-rare')).display!=='none'&&w.getComputedStyle(q('.bp-rarity-common')).display==='none',width+' Rare crystal emblem');
  part('next').click();
  check(bp().dataset.epicReveal==='true'&&part('next').disabled,width+' epic cinematic lock');
  await until(()=>bp().dataset.epicReveal==='false',width+' epic reveal finished');
  check(part('cardName').textContent==='Odile'&&part('rarityText').textContent==='Epic'&&!part('cardInspector').disabled,width+' epic inspect enabled');
+ check(w.getComputedStyle(q('.bp-rarity-epic')).display!=='none'&&w.getComputedStyle(q('.bp-rarity-rare')).display==='none',width+' Epic crest emblem');
  check(q('.bp-draw-tabs').querySelectorAll('button:not(:disabled)').length===3,width+' all cards selectable');
+ const mini=[...q('.bp-draw-tabs').querySelectorAll('button')],selected=q('.bp-draw-tab[aria-current="true"]'),rb=selected.getBoundingClientRect(),tray=q('.bp-draw-tabs').getBoundingClientRect();
+ check(mini.every(x=>Math.abs(x.getBoundingClientRect().height-rb.height)<.5&&Math.abs(x.getBoundingClientRect().top-rb.top)<.5),width+' active thumbnails align');
+ check(w.getComputedStyle(selected).borderTopColor==='rgb(255, 255, 255)'&&w.getComputedStyle(selected).outlineStyle==='none'&&rb.top>=tray.top&&rb.bottom<=tray.bottom,width+' selection border within card bounds');
  const b=bp().getBoundingClientRect(),s=q('.stage').getBoundingClientRect(),n=part('next').getBoundingClientRect(),a=part('cardZone').getBoundingClientRect();
  check(a.left>=s.left&&a.right<=s.right&&n.left>=b.left&&n.right<=b.right&&n.bottom<=b.bottom,width+' card and controls fit');
  check(d.documentElement.scrollWidth<=d.documentElement.clientWidth,width+' no horizontal overflow');
