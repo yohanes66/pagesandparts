@@ -5,6 +5,8 @@ import { observeGalleryPlayback } from "./gallery-playback";
 
 /** What a demo script can do. Every action is a normal DOM event, so the parts need no demo code of their own. */
 export type Hands = {
+  /** Whether the script is playing in an inert gallery thumbnail. */
+  gallery: boolean;
   wait: (ms: number) => Promise<void>;
   click: (selector: string) => Promise<void>;
   /** Press, wait, release. */
@@ -106,6 +108,7 @@ function Stage({ slug, values, auto, gallery }: Props) {
       };
 
       const hands: Hands = {
+        gallery: !!gallery,
         wait: pause,
         click: async (s) => {
           await aim(find(s));

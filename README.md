@@ -56,7 +56,7 @@ The Photo zine uses six original generated editorial photo assets in the gallery
 
 [![Developer tools: terminal, code diff and file explorer](.github/developer-tools.webp)](https://pagesandparts.web.id/components?topic=Developer%20tools)
 
-Sticker peel includes a clothbound notebook, six original die-cut stickers and a separate local Uploads sheet. Drag or tap to place, pull or tap to peel, and tap the X to remove a custom sticker. Images stay in browser memory and the original files are never modified.
+Sticker peel includes a clothbound notebook, six original die-cut stickers and a separate local Uploads sheet. Drag or tap to place, pull or tap to peel, and tap the X on an available custom sticker to remove it. The X disappears while the sticker is on the notebook and returns after peeling. Images stay in browser memory and the original files are never modified.
 
 The Developer tools topic includes Terminal, Code diff and File explorer.
 
