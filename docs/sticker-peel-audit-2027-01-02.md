@@ -1,0 +1,10 @@
+# Sticker peel integration — 2027-01-02
+
+Baseline: 75c12fd790101371118788c9d28e6d2effff3b21 (MCP hardening and existing gallery performance improvements).
+
+- 92 components and 8 templates; 9 Experimental entries dispersed through the feed. No changes to shared playback, navigation, worker, dependencies, WAF or rate limiter.
+- Standalone React/CSS source embeds the original photographic stationery and pre-cut sticker textures; Astro's existing build extracts large data images into hashed static files. No image processing, observers or animation loops at idle. Existing gallery playback runs only while visible.
+- Uploads are selected with a native input and downsampled in browser memory. At most six PNG/JPEG/WebP images, no server storage or external requests; edit removes one upload and its placement, not the source file. Unmount cancels animation and ignores late decodes.
+- Build (106 pages, 0 type errors/0 warnings), SEO (105 canonicals), MCP smoke/contract/security/relevance (all 92 components, 184 standalone files compiled; 8 templates) passed.
+- Actual Chrome local build, 393px and 1200px iframe viewports: 26 assertions across place/peel, synthetic local PNG upload, automatic Uploads sheet, edit of placed/unplaced uploads, return to Originals, six slots and viewport/toolbar layout. Chrome mouse drag into book, peel drag, invalid drop, background and reset also verified. Not physical Android/iPad/Safari, and no native phone file chooser tested.
+- Baseline versus candidate: compressed home HTML 167,875 → 170,276 bytes (+2,401); existing Coin flip HTML 115,611 → 117,223 (+1,612); gzip of pages.gen.js 591,359 → 620,628 bytes. These are size checks, not device latency benchmarks. No new global interaction code or dependency.

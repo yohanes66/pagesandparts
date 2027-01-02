@@ -61,7 +61,7 @@ export type Component = Base & {
 export type Item = Template | Component;
 
 const template = (t: Omit<Template, "kind" | "added"> & { added?: string }): Template => ({ kind: "template", added: "2026-12-29", ...t });
-const component = (c: Omit<Component, "kind" | "added">): Component => ({ kind: "component", added: "2026-12-29", ...c });
+const component = (c: Omit<Component, "kind" | "added"> & { added?: string }): Component => ({ kind: "component", added: "2026-12-29", ...c });
 /** Catalog order, independent of the editorial gallery order below. */
 export const items: Item[] = [
   template({
@@ -205,6 +205,13 @@ export const items: Item[] = [
     motion: "The engraved faces, beveled rim, thick edge and changing highlights rotate together; a flip arcs upward and settles onto one face.",
     input: "Drag horizontally or vertically to rotate, or use the flip and rotation controls.",
     prompt: "Build a fully dimensional original coin in React using CSS 3D transforms and standalone embedded face textures, without external requests. Use a soft, muted sage presentation well and bronze action controls. Show two original textured embossed sun and moon faces, a beveled metal rim and a visible layered/reeded edge instead of a flat disc. Let mouse or touch drags rotate the coin around both axes with responsive highlights; add keyboard or button controls for turning. Flip the coin on an eased airborne trajectory with multiple full rotations, a changing grounded shadow and a convincing landing. Clearly announce the resulting face, expose numeric timing and rotation controls with callbacks, and support reduced motion and timer cleanup. No monetary wagering or real-world trademark.",
+  }),
+  component({
+    slug: "sticker-peel", name: "Sticker peel", type: "Experimental", topic: "Game", backdrop: "lilac-ribbon", height: 360, file: "sticker-peel", added: "2027-01-02",
+    description: "Decorate a clothbound notebook with die-cut stickers, peel them back, or upload your own images.",
+    motion: "The paper folds across the held crease and reveals its textured underside, then settles back or peels away. Empty backing follows the sticker silhouette.",
+    input: "Drag or tap a sticker to place it, pull an edge to peel, or use the Uploads sheet to add and remove local images. Keyboard activation works for both placing and peeling.",
+    prompt: "Build a reusable React and CSS sticker playground around a photographed clothbound notebook and curled cream sticker sheet. Use six colorful die-cut game stickers with white paper margins and silhouettes that remain on their backing. A placed sticker folds along the pull direction, revealing its reflected paper underside and grounded shadow; short pulls return, longer pulls peel it off. Tap and keyboard activation also work. Use a second Uploads sheet that automatically becomes active after selecting PNG, JPEG or WebP files up to 8 MB; trim transparent padding, generate the white silhouette locally, and cap uploads at six. Edit exposes a remove action for each uploaded sticker, including stickers on the book, without deleting the original file. Reset restores defaults; no network request, server storage, idle animation or third-party package. Support pointer cancellation, responsive layout, reduced motion and adjustable peel timing.",
   }),
   component({
     slug: "photo-zine", name: "Photo zine", type: "Experimental", topic: "Portfolio", backdrop: "mint-topo", height: 360, file: "photo-zine",
@@ -779,7 +786,7 @@ const galleryOrder = [
   "save-bar", "paper-shredder", "api-key", "allocation-ring", "rolling-number",
   "amount-keypad", "elastic-tabs", "tunas", "workspace-switcher", "hold-to-confirm",
   "like-button", "vinyl-scrubber", "usage-meter", "swipe-deck", "stream-text",
-  "tilt-card", "swap-card", "file-explorer", "invite-field", "setup-list", "card-freeze",
+  "tilt-card", "swap-card", "sticker-peel", "file-explorer", "invite-field", "setup-list", "card-freeze",
   "maren", "accordion", "ranking", "slide-to-send", "pin-input",
   "joystick", "patch-bay", "spark-line", "side-nav", "growth-planner",
   "theme-switch", "toast-stack", "seat-stepper", "toilet-delete", "status-pill",
