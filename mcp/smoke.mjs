@@ -74,6 +74,13 @@ for (const part of experimental.results) {
   assert(source.files.every((file) => file.content.length > 0));
 }
 console.log("Experimental: all nine components discoverable with complete source.");
+// Production image policy permits same-origin and data: raster images, not blob: URLs.
+// File uploads must decode locally without adding image origins or relaxing the CSP.
+const sticker = await tool("get_component", {slug:"sticker-peel"});
+const stickerSource = sticker.files[0].content;
+assert(stickerSource.includes("readAsDataURL(file)") && !stickerSource.includes("URL.createObjectURL("), "Sticker upload must respect production image CSP");
+assert(!stickerSource.includes("localStorage") && !stickerSource.includes("indexedDB"), "Sticker uploads must remain session-only");
+
 const zine = await tool("get_component", {slug:"photo-zine"});
 assert(zine.files[0].content.includes("paperMesh") && zine.files[0].content.includes("grip.vertical"));
 assert(zine.input.includes("vertically or diagonally"));
