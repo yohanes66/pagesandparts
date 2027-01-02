@@ -96,7 +96,7 @@ async function uploadedSticker(file: File, id: string): Promise<Sticker> {
 export function StickerPeel({ duration = 450, compact = false, maxUploads = 6 }: StickerPeelProps) {
   const [stickers, setStickers] = useState<Sticker[]>(originals);
   const [placed, setPlaced] = useState<Placed[]>(initial);
-  const [page, setPage] = useState<0|1>(0), [editing,setEditing] = useState(false), [busy,setBusy] = useState(false);
+  const [page, setPage] = useState<0|1>(0), [busy,setBusy] = useState(false);
   const [message,setMessage] = useState(""), [error,setError] = useState("");
   const [fold,setFold] = useState<Fold|null>(null), [ghost,setGhost] = useState<{s:Sticker; x:number; y:number; size:number; inside:boolean}|null>(null);
   const root=useRef<HTMLDivElement>(null), board=useRef<HTMLDivElement>(null), file=useRef<HTMLInputElement>(null);
@@ -107,7 +107,7 @@ export function StickerPeel({ duration = 450, compact = false, maxUploads = 6 }:
   const updateFold=(value:Fold|null)=>{foldRef.current=value;setFold(value)};
   function switchSheet(value:0|1) {
     if(drag.current)return;
-    setEditing(false);setPage(value);
+    setPage(value);
   }
   function put(s:Sticker,x?:number,y?:number) {
     if(current.current.some(p=>p.id===s.id))return;
@@ -145,7 +145,7 @@ export function StickerPeel({ duration = 450, compact = false, maxUploads = 6 }:
     if(d.kind==="peel"){const s=stickers.find(v=>v.id===d.id);if(s)finishPeel(s,false,d.normal,f?.progress??0);}
   }
   function begin(e:PointerEvent<HTMLButtonElement>,s:Sticker,kind:Drag["kind"],p?:Placed) {
-    if(e.button!==0||drag.current||editing||busy||foldRef.current||animation.current)return;
+    if(e.button!==0||drag.current||busy||foldRef.current||animation.current)return;
     if(kind==="sheet"&&used(s.id))return;
     e.preventDefault(); const target=e.currentTarget;target.setAttribute("data-pointer-active","");
     try{target.setPointerCapture(e.pointerId)}catch{/* demo inputs do not have an actual hardware pointer */}
@@ -181,16 +181,16 @@ export function StickerPeel({ duration = 450, compact = false, maxUploads = 6 }:
     };
   },[compact]);
   function remove(s:Sticker) {
-    if(!editing||!s.image||busy)return;
+    if(!s.image||busy||drag.current||animation.current)return;
     const rest=stickers.filter(v=>v.id!==s.id);
     if(foldRef.current?.id===s.id){cancelAnimationFrame(animation.current);animation.current=0;updateFold(null)}
     setPlaced(prev=>prev.filter(p=>p.id!==s.id));setStickers(rest);
-    if(!rest.some(v=>v.image)){setPage(0);setEditing(false);file.current?.focus({preventScroll:true});}
+    if(!rest.some(v=>v.image)){setPage(0);file.current?.focus({preventScroll:true});}
     setError("");setMessage(s.name+" removed");
   }
   async function add(files:FileList|null) {
     if(!files?.length||uploading.current)return;
-    const list=Array.from(files), gen=epoch.current;uploading.current=true;setBusy(true);setEditing(false);setError("");
+    const list=Array.from(files), gen=epoch.current;uploading.current=true;setBusy(true);setError("");
     let next=[...stickers],added=0,problem="";
     try{
       for(const f of list){
@@ -201,7 +201,7 @@ export function StickerPeel({ duration = 450, compact = false, maxUploads = 6 }:
       if(mounted.current&&epoch.current===gen){setStickers(next);if(added)setPage(1);setError(problem);setMessage(added?`${added} sticker${added===1?"":"s"} ready`:"");}
     }finally{uploading.current=false;if(mounted.current&&epoch.current===gen)setBusy(false)}
   }
-  return <div ref={root} className="sp-root" data-compact={compact||undefined} data-editing={editing||undefined}>
+  return <div ref={root} className="sp-root" data-compact={compact||undefined}>
     <div className="sp-workbench">
       <div className="sp-book-zone">
         <div className="sp-book" ref={board} aria-label="Notebook cover — place stickers here" data-drop={ghost?.inside||undefined}>
@@ -210,8 +210,8 @@ export function StickerPeel({ duration = 450, compact = false, maxUploads = 6 }:
             const active=fold?.id===p.id;
             return <button key={p.id} type="button" className="sp-placed" data-sticker={s.id} data-peeling={active||undefined} data-exit={active&&fold.exit||undefined}
               style={{...imageStyle(s),left:`${p.x*100}%`,top:`${p.y*100}%`,width:`${28*s.scale}%`,rotate:`${p.angle}deg`,zIndex:active?60:p.z}}
-              aria-label={`Peel ${s.name} sticker`} aria-disabled={editing||undefined}
-              onPointerDown={e=>begin(e,s,"peel",p)} {...handlers} onClick={e=>{if(e.detail===0&&!editing&&!drag.current&&!animation.current)finishPeel(s,true,[-Math.SQRT1_2,Math.SQRT1_2],0,true)}}>
+              aria-label={`Peel ${s.name} sticker`}
+              onPointerDown={e=>begin(e,s,"peel",p)} {...handlers} onClick={e=>{if(e.detail===0&&!drag.current&&!animation.current)finishPeel(s,true,[-Math.SQRT1_2,Math.SQRT1_2],0,true)}}>
               <Artwork fold={active?fold:undefined}/>
             </button>
           })}
@@ -219,8 +219,7 @@ export function StickerPeel({ duration = 450, compact = false, maxUploads = 6 }:
         <span className="sp-hint">Pull an edge to peel</span>
       </div>
       <div className="sp-sheet-zone">
-        <div className="sp-sheet-head"><strong>Stickers</strong><div className="sp-sheet-actions"><span>{visible.filter(s=>!used(s.id)).length} left</span>
-          {page===1&&<button type="button" className="sp-edit" aria-pressed={editing} disabled={busy} onClick={()=>{if(!drag.current){setEditing(!editing);setMessage(editing?"Finished editing uploads":"Select a sticker to remove")}}}>{editing?"Done":"Edit"}</button>}</div></div>
+        <div className="sp-sheet-head"><strong>Stickers</strong><div className="sp-sheet-actions"><span>{visible.filter(s=>!used(s.id)).length} left</span></div></div>
         {!!uploads.length&&<div className="sp-pages" role="group" aria-label="Sticker sheets">
           <button type="button" aria-pressed={page===0} onClick={()=>switchSheet(0)}>Originals</button>
           <button type="button" aria-pressed={page===1} onClick={()=>switchSheet(1)}>Uploads</button>
@@ -229,14 +228,15 @@ export function StickerPeel({ duration = 450, compact = false, maxUploads = 6 }:
           <div className="sp-tray" aria-label={page?"Uploaded stickers":"Original stickers"}>
             {visible.map(s=>{
               const unavailable=used(s.id)||ghost?.s.id===s.id;
-              const removing=editing&&page===1;
-              return <button type="button" key={s.id} className="sp-slot" data-sticker={s.id} data-used={unavailable&&!removing||undefined} data-removing={removing||undefined}
-                style={imageStyle(s)} disabled={used(s.id)&&!removing}
-                aria-label={removing?`Remove ${s.name} sticker${used(s.id)?" from notebook and uploads":" from uploads"}`:used(s.id)?s.name+" on notebook":"Place "+s.name+" sticker"}
-                onPointerDown={e=>begin(e,s,"sheet")} {...handlers} onClick={e=>{if(removing)remove(s);else if(e.detail===0&&!drag.current&&!busy)put(s)}}>
-                {unavailable&&!removing?<span className="sp-backing"/>:<Artwork/>}
-                {removing&&<span className="sp-remove" aria-hidden="true">×</span>}
-              </button>
+              return <div key={s.id} className="sp-cell">
+                <button type="button" className="sp-slot" data-sticker={s.id} data-used={unavailable||undefined}
+                  style={imageStyle(s)} disabled={used(s.id)}
+                  aria-label={used(s.id)?s.name+" on notebook":"Place "+s.name+" sticker"}
+                  onPointerDown={e=>begin(e,s,"sheet")} {...handlers} onClick={e=>{if(e.detail===0&&!drag.current&&!busy)put(s)}}>
+                  {unavailable?<span className="sp-backing"/>:<Artwork/>}
+                </button>
+                {s.image&&<button type="button" className="sp-remove" aria-label={`Remove ${s.name} sticker${used(s.id)?" from notebook and uploads":" from uploads"}`} disabled={busy||!!ghost||!!fold} onClick={()=>remove(s)}><span aria-hidden="true">×</span></button>}
+              </div>
             })}
           </div>
         </div>
