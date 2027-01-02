@@ -310,6 +310,24 @@
       ]
     },
     {
+      "name": "sticker-peel",
+      "type": "registry:item",
+      "title": "Sticker peel",
+      "description": "Decorate a clothbound notebook with die-cut stickers, peel them back, or upload your own images.",
+      "files": [
+        {
+          "path": "src/parts/sticker-peel.tsx",
+          "type": "registry:file",
+          "target": "~/components/sticker-peel.tsx"
+        },
+        {
+          "path": "src/parts/sticker-peel.css",
+          "type": "registry:file",
+          "target": "~/components/sticker-peel.css"
+        }
+      ]
+    },
+    {
       "name": "photo-zine",
       "type": "registry:item",
       "title": "Photo zine",

@@ -48,7 +48,7 @@ const componentQueries = [
   ["progress belajar", "level-bar"], ["komponen kartu untuk game", "card-hand"], ["AI chat", "chat-launcher"],
   ["crypto dashboard", "candle-chart"], ["health bar", "health-bar"], ["file upload", "hoop-upload"],
   ["unggah berkas", "hoop-upload"], ["bar nyawa permainan", "health-bar"], ["model switcher", "model-switcher"],
-  ["karakter game", "hero-select"], ["game inventory", "inventory-grid"], ["photo zine", "photo-zine"],
+  ["karakter game", "hero-select"], ["game inventory", "inventory-grid"], ["photo zine", "photo-zine"], ["sticker peel", "sticker-peel"], ["stiker kelupas", "sticker-peel"],
   ["komponen hapus berkas", "toilet-delete"], ["code diff", "code-diff"], ["grafik harga saham", "candle-chart"],
 ];
 for (const [query, expected] of componentQueries) {
@@ -62,7 +62,7 @@ for(const query of ["constructor","toString","__proto__","zznonexistent9","ä½ å¥
   assert.equal((await tool("search_components",{query})).total,0,query);
   assert.equal((await tool("list_templates",{query})).total,0,query);
 }
-console.log("Search: 20 relevance fixtures and 12 no-match queries passed.");
+console.log("Search: 22 relevance fixtures and 12 no-match queries passed.");
 
 // Pagination, exact topic/type filters, all metadata and generated payloads.
 async function listAll(name) {

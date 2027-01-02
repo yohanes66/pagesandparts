@@ -28,7 +28,7 @@ const aliases: ReadonlyMap<string, readonly string[]> = new Map(Object.entries({
   percakapan: ["chat", "prompt"], obrolan: ["chat"], asisten: ["assistant", "ai", "bot"], kecerdasan: ["ai"],
   pencarian: ["search", "command menu"], tema: ["theme"], gelap: ["dark"], kalender: ["calendar", "date", "heatmap"],
   sertifikat: ["badge", "reward"], peringkat: ["ranking"], memilih: ["select", "picker"], karakter: ["character", "hero"],
-  foto: ["photo", "image"], gambar: ["image", "photo"], buku: ["book", "zine"], toko: ["store", "shop"],
+  stiker: ["sticker"], tempel: ["stick", "place"], kelupas: ["peel"], foto: ["photo", "image"], gambar: ["image", "photo"], buku: ["book", "zine"], toko: ["store", "shop"],
   templat: ["template"], situs: ["website", "landing page"], lms: ["learning", "education"],
 }));
 const stopWords = new Set(["a", "an", "the", "for", "to", "with", "and", "of", "ui", "component", "components", "template", "templates", "build", "make", "create", "i", "want", "need", "find", "show", "please", "me", "my", "komponen", "untuk", "dan", "yang", "dari", "dengan", "di", "ke", "buat", "bikin", "cari", "carikan", "saya", "aku", "butuh", "mau", "tolong", "sebuah", "ini", "itu", "pake", "pakai", "bisa", "seperti"]);
@@ -42,7 +42,7 @@ const semanticTags = new Map<string, string>([
   ["combo-counter", "game combo streak"], ["loot-chest", "game reward chest"], ["model-switcher", "ai chat model selector"],
   ["prompt-box", "ai chat message assistant"], ["chat-launcher", "ai chat assistant"], ["bot-companion", "ai chat robot assistant"],
   ["hoop-upload", "upload file attachment"], ["upload-list", "upload file attachment"], ["file-explorer", "files folder code directory"],
-  ["photo-zine", "photo book page turn"], ["toilet-delete", "delete file flush remove"], ["paper-shredder", "delete document file shred"],
+  ["sticker-peel", "sticker peel stick image upload notebook die cut"], ["photo-zine", "photo book page turn"], ["toilet-delete", "delete file flush remove"], ["paper-shredder", "delete document file shred"],
   ["tunas", "learning education progress lms school"], ["tricrest", "game card battle deck"], ["grove-hris", "dashboard hr human resources"],
 ]);
 const field = (value: string) => {
