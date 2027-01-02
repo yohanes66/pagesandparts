@@ -94,3 +94,14 @@
  .stage[data-part="sticker-peel"]{height:510px}
  .stage[data-part="sticker-peel"] .part{font-size:min(calc(90cqw / var(--w)),calc(86cqh / var(--h)),26px)}
 }
+
+/* Booster packs are tall physical objects; reserve room for the pull, extraction,
+   inspect card and tray without shrinking the touch targets on phones. */
+@media(max-width:760px){
+ .stage[data-part="booster-pack"]{height:clamp(475px,136vw,575px)}
+ .stage[data-part="booster-pack"] .part{font-size:min(calc(90cqw / var(--w)),calc(90cqh / var(--h)),26px)}
+}
+@media(min-width:761px){
+ .stage[data-part="booster-pack"]{height:560px}
+ .stage[data-part="booster-pack"] .part{font-size:min(calc(86cqw / var(--w)),calc(86cqh / var(--h)),26px)}
+}

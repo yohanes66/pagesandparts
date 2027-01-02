@@ -179,6 +179,13 @@ export const items: Item[] = [
     prompt: "Build a React prompt box. The textarea grows with its content by animating its height up to a number of lines, then scrolls. Enter sends, Shift+Enter adds a line, and Enter does nothing while an input method is composing. Sending lets the text float up and fade. The send button turns into a stop button with a spinning ring while busy. Suggestions below fill the box and step aside once there is text.",
   }),
   component({
+    slug: "booster-pack", name: "Booster pack", type: "Cards", topic: "Game", backdrop: "lilac-ribbon", height: 400, file: "booster-pack", added: "2027-01-02",
+    description: "Tear a collectible foil pack to draw three Tricrest heroes. Inspect them in 3D and discover a special Epic card.",
+    motion: "The attached foil stays fixed while the torn strip folds around the moving tear point. The empty wrapper falls away, the cards slide out, and the Epic reveal flips through a gold and purple burst.",
+    input: "Pull the seal from either edge; partial tears remain and can be continued. Tap or press Enter to open accessibly. Drag to rotate, hover to inspect the foil, or tap to flip; choose the next card or revisit revealed cards.",
+    prompt: "Build a reusable React collectible booster pack with plain CSS. Accept an ordered array of one to six cards (name, role, rarity, character image, emblem, crest, pattern, two house colors), a brand name, optional pack logo/back pattern, duration and onReveal callback. In the demo use three original Tricrest characters (Bram Common, Wren Rare and Odile Epic). The physical tear must progress from either edge with a clipped stationary attached strip, a folded free strip travelling around the tear point and a jagged foil edge exposed only where torn. Keep partial progress on release. After the seal separates, animate the card rising as the empty wrapper folds and drops out of view, not an abrupt fade. Let visitors drag to rotate, hover to tilt and control specular shine, tap or keyboard activate to see both sides, and reveal/inspect each card. A fresh Epic pull turns from its back with a special gold frame, engraved ornament, radial light, burst and foil sweep. Keep revealed cards selectable. Use a local deterministic collection, no real purchases, wagering, persistence or external services; no idle timer, pointer cancellation and animation cleanup, reduced-motion and keyboard support. Demo image URLs are supplied by the caller.",
+  }),
+  component({
     slug: "card-hand", name: "Hand of cards", type: "Cards", topic: "Game", backdrop: "pink-petals", height: 330, file: "card-hand",
     description: "A fan of cards. The one you look at stands up straight, the others make room, and you throw it on the table.",
     motion: "All cards turn around one point far below the hand, so the fan closes by itself when one leaves.",
@@ -774,7 +781,7 @@ export const items: Item[] = [
 const galleryOrder = [
   "scalar", "bot-companion", "slant-panels", "activity-heatmap", "loot-chest",
   "voice-orb", "metric-grid", "tricrest", "festive-button", "card-hand", "model-switcher", "thinking-steps", "live-pulse",
-  "inventory-grid", "cited-answer", "norte", "agent-timeline", "health-bar",
+  "inventory-grid", "booster-pack", "cited-answer", "norte", "agent-timeline", "health-bar",
   "compare-bars", "image-reveal", "reward-track", "date-range", "dot-buddy",
   "data-table", "ability-bar", "approval-card", "gauge", "grove-hris",
   "edit-review", "dev-terminal", "receipt-list", "hourglass-loader", "filter-tokens", "command-menu",

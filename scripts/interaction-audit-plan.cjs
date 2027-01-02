@@ -56,6 +56,7 @@ const plan={
 'order-book':[b(),b(),b()],
 'paper-shredder':[d('.ps-sheet',0,.8,2000),c('.ps-action',400),reset,d('.ps-sheet',0,.8,2000)],
 'patch-bay':[c('.patch-source[data-port="forms"]'),['reselect-patch','forms'],c('.patch-destination[data-port="sheets"]'),c('.patch-source[data-port="files"]'),c('.patch-destination[data-port="inbox"]')],
+'booster-pack':[c('[data-bp="seal"]',2400),c('[data-bp="cardInspector"]',550),c('[data-bp="cardInspector"]',550),c('[data-bp="next"]',550),c('[data-bp="next"]',1850),c('[data-bp="cardInspector"]',550)],
 'sticker-peel':[c('.sp-slot[data-sticker="key"]'),c('.sp-placed[data-sticker="key"]',650),c('.sp-slot[data-sticker="key"]'),c('.sp-placed[data-sticker="key"]',650)],
 'photo-zine':[['zine',1],['zine',1],['zine',-1]],
 'pin-input':[t('input','1234'),t('input','4921'),reset,t('input','4921')],

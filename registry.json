@@ -256,6 +256,24 @@
       ]
     },
     {
+      "name": "booster-pack",
+      "type": "registry:item",
+      "title": "Booster pack",
+      "description": "Tear a collectible foil pack to draw three Tricrest heroes. Inspect them in 3D and discover a special Epic card.",
+      "files": [
+        {
+          "path": "src/parts/booster-pack.tsx",
+          "type": "registry:file",
+          "target": "~/components/booster-pack.tsx"
+        },
+        {
+          "path": "src/parts/booster-pack.css",
+          "type": "registry:file",
+          "target": "~/components/booster-pack.css"
+        }
+      ]
+    },
+    {
       "name": "card-hand",
       "type": "registry:item",
       "title": "Hand of cards",
