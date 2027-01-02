@@ -66,25 +66,31 @@ function direction(e: PointerEvent<HTMLButtonElement>, angle: number): Point {
 }
 // Decode to a small, die-cut sticker with an opaque paper edge. Do not retain original file bytes.
 async function uploadedSticker(file: File, id: string): Promise<Sticker> {
-  const url = URL.createObjectURL(file);
-  try {
-    const im = await new Promise<HTMLImageElement>((resolve, reject) => {
-      const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = url;
-    });
-    const n = 256, canvas = () => Object.assign(document.createElement("canvas"), { width: n, height: n });
-    const scan = canvas(), ctx = scan.getContext("2d")!, k = n / Math.max(im.width, im.height);
-    const w = Math.max(1, Math.round(im.width*k)), h = Math.max(1, Math.round(im.height*k));
-    ctx.drawImage(im, 0, 0, w, h); const a = ctx.getImageData(0, 0, w, h).data;
-    let minX=w, minY=h, maxX=-1, maxY=-1;
-    for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(a[(y*w+x)*4+3]>28) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
-    if(maxX<0) throw Error("Empty image");
-    const sw=(maxX-minX+1)/k, sh=(maxY-minY+1)/k, scale=208/Math.max(sw,sh), dw=sw*scale, dh=sh*scale;
-    const raw=canvas(), r=raw.getContext("2d")!; r.drawImage(im,minX/k,minY/k,sw,sh,(n-dw)/2,(n-dh)/2,dw,dh);
-    const front=canvas(), f=front.getContext("2d")!;
-    for(const rad of [0,4,8,11]) for(let i=0;i<(rad?24:1);i++){const q=i/24*Math.PI*2;f.drawImage(raw,Math.cos(q)*rad,Math.sin(q)*rad);}
-    f.globalCompositeOperation="source-in";f.fillStyle="#fcfbf5";f.fillRect(0,0,n,n);f.globalCompositeOperation="source-over";f.drawImage(raw,0,0);
-    return { id, name: file.name.replace(/\.[^.]*$/,"").slice(0,40)||"Custom sticker", scale: .9, image:front.toDataURL("image/webp",.88) };
-  } finally { URL.revokeObjectURL(url); }
+  // The production CSP permits data: images but not blob: URLs. Read only
+  // the selected file, in memory, without broadening that policy.
+  const data = await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => typeof reader.result === "string" ? resolve(reader.result) : reject(Error("Image is unreadable"));
+    reader.onerror = () => reject(reader.error ?? Error("Image is unreadable"));
+    reader.onabort = () => reject(Error("Image read cancelled"));
+    reader.readAsDataURL(file);
+  });
+  const im = await new Promise<HTMLImageElement>((resolve, reject) => {
+    const img = new Image(); img.onload = () => resolve(img); img.onerror = reject; img.src = data;
+  });
+  const n = 256, canvas = () => Object.assign(document.createElement("canvas"), { width: n, height: n });
+  const scan = canvas(), ctx = scan.getContext("2d")!, k = n / Math.max(im.width, im.height);
+  const w = Math.max(1, Math.round(im.width*k)), h = Math.max(1, Math.round(im.height*k));
+  ctx.drawImage(im, 0, 0, w, h); const a = ctx.getImageData(0, 0, w, h).data;
+  let minX=w, minY=h, maxX=-1, maxY=-1;
+  for(let y=0;y<h;y++) for(let x=0;x<w;x++) if(a[(y*w+x)*4+3]>28) { minX=Math.min(minX,x); minY=Math.min(minY,y); maxX=Math.max(maxX,x); maxY=Math.max(maxY,y); }
+  if(maxX<0) throw Error("Empty image");
+  const sw=(maxX-minX+1)/k, sh=(maxY-minY+1)/k, scale=208/Math.max(sw,sh), dw=sw*scale, dh=sh*scale;
+  const raw=canvas(), r=raw.getContext("2d")!; r.drawImage(im,minX/k,minY/k,sw,sh,(n-dw)/2,(n-dh)/2,dw,dh);
+  const front=canvas(), f=front.getContext("2d")!;
+  for(const rad of [0,4,8,11]) for(let i=0;i<(rad?24:1);i++){const q=i/24*Math.PI*2;f.drawImage(raw,Math.cos(q)*rad,Math.sin(q)*rad);}
+  f.globalCompositeOperation="source-in";f.fillStyle="#fcfbf5";f.fillRect(0,0,n,n);f.globalCompositeOperation="source-over";f.drawImage(raw,0,0);
+  return { id, name: file.name.replace(/\.[^.]*$/,"").slice(0,40)||"Custom sticker", scale: .9, image:front.toDataURL("image/webp",.88) };
 }
 
 export function StickerPeel({ duration = 450, compact = false, maxUploads = 6 }: StickerPeelProps) {
