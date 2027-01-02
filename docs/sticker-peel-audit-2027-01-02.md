@@ -16,3 +16,7 @@ The first local test did not exercise the production Content Security Policy. Th
 ## Direct deletion UX
 
 The uploaded sticker sheet now exposes a separate X button per upload rather than Edit/Done. The button is a sibling of the drag/tap target; default stickers have no X, and a placed upload retains its X on the backing. Removing the last upload returns to Originals and the upload control. No changes to file decode, CSP, persistence, global playback, worker or dependencies. The durable `scripts/check-sticker-upload-csp.html` fixture runs on production-equivalent image policy with synthetic PNG/JPEG/WebP files, asserts separate controls, placed/unplaced deletion, repeat uploads, peel, toolbar fit and refresh clearing. Chromium 393px/1200px passed; real mouse drag followed by X also passed. Native Android/iPad picker and WebKit not independently tested in this pass.
+
+## X only on available uploads
+
+When a custom sticker is placed, its backing remains empty and no X appears on the sheet or notebook. Peeling returns it to the sheet and restores the separate X. The removal handler rejects placed stickers. The production-CSP fixture passed at 393px and 1200px in Chrome: available, placed, peeled and last-upload states, PNG/JPEG/WebP, repeat upload, refresh and no policy violations. No security/persistence change.

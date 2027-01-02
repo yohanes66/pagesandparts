@@ -18,8 +18,10 @@ type Props = {
   /** Flex of the paper during a turn, in degrees. */
   curl?: number;
   onSpreadChange?: (spread: number) => void;
-  /** Use the lightweight printed-strip renderer for small gallery previews. */
+  /** Use the continuous mesh for interactive readers. */
   mesh?: boolean;
+  /** Small inert preview: one intact two-sided leaf, no sliced renderer. */
+  preview?: boolean;
 };
 const strips = 36;
 const blank: ZinePage = {};
@@ -215,7 +217,7 @@ function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
   };
 }
 
-export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange, mesh = true }: Props) {
+export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange, mesh = true, preview = false }: Props) {
   const count = Math.max(1, Math.ceil(pages.length / 2));
   const [spread, setSpread] = useState(0);
   const current = Math.min(spread, count - 1);
@@ -431,7 +433,7 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange, me
   },[turn,turning,flex,useMesh,papers]);
   let x = 0, z = 0;
   const bend = Math.sin(Math.PI * q) * clamp(Number.isFinite(curl) ? curl : 65, 0, 95) * Math.PI / 180;
-  const leaf = Array.from({ length: strips }, (_, i) => {
+  const leaf = Array.from({ length: turn && !useMesh && !preview ? strips : 0 }, (_, i) => {
     const u = (i + .5) / strips;
     const a = -Math.PI * q + bend * (u - .4) - (turn?.direction ?? 1) * Math.abs(turn?.grip.vertical ?? 0) * u * .8;
     const angle = a * 180 / Math.PI;
@@ -458,11 +460,15 @@ export function PhotoZine({ pages, duration = 780, curl = 65, onSpreadChange, me
       <div className="zine-cover-edge" aria-hidden="true"/>
       <div className="zine-stack zine-stack-left" aria-hidden="true"/>
       <div className="zine-stack zine-stack-right" aria-hidden="true"/>
-      <div className="zine-static zine-left"><Print page={at(left * 2)} number={left * 2}/>{useMesh && <img className="zine-texture" src={papers[left*2].url} alt="" aria-hidden="true" draggable={false}/>}</div>
-      <div className="zine-static zine-right"><Print page={at(right * 2 + 1)} number={right * 2 + 1}/>{useMesh && <img className="zine-texture" src={papers[right*2+1].url} alt="" aria-hidden="true" draggable={false}/>}</div>
+      <div className="zine-static zine-left" onClick={preview ? ()=>navigate(-1) : undefined}><Print page={at(left * 2)} number={left * 2}/>{useMesh && <img className="zine-texture" src={papers[left*2].url} alt="" aria-hidden="true" draggable={false}/>}</div>
+      <div className="zine-static zine-right" onClick={preview ? ()=>navigate(1) : undefined}><Print page={at(right * 2 + 1)} number={right * 2 + 1}/>{useMesh && <img className="zine-texture" src={papers[right*2+1].url} alt="" aria-hidden="true" draggable={false}/>}</div>
       <div className="zine-gutter" aria-hidden="true"/><canvas ref={surface} className="zine-mesh" aria-hidden="true" style={{visibility:useMesh&&turn?"visible":"hidden"}}/>
       {turn && <><div className="zine-cast-shadow" aria-hidden="true" style={{ "--lift": Math.max(Math.sin(Math.PI * q), Math.abs(turn.grip.vertical)*.7), "--shadow-x": `${(1-q)*70+15}%`, "--shadow-y": `${turn.grip.y*100}%` } as CSSProperties}/>
-        {!useMesh && <div className="zine-leaf" aria-hidden="true">
+        {!useMesh && preview && <div className="zine-preview-leaf" aria-hidden="true" style={{transform:`translateZ(.055em) rotateY(${-180*q}deg) scaleX(${1-.08*Math.sin(Math.PI*q)})`, "--slice-shadow": Math.sin(Math.PI*q)*.16, "--slice-light":Math.sin(Math.PI*q)*.18} as CSSProperties}>
+          <div className="zine-face zine-front"><Print page={at(turning * 2 + 1)} number={turning * 2 + 1}/><div className="zine-paper-light"/></div>
+          <div className="zine-face zine-back"><Print page={at(turning * 2 + 2)} number={turning * 2 + 2}/><div className="zine-paper-light"/></div>
+        </div>}
+        {!useMesh && !preview && <div className="zine-leaf" aria-hidden="true">
           {leaf.map((style, i) => <div className="zine-strip" style={style} key={i}>
             <div className="zine-face zine-front"><div className="zine-slice-print"><Print page={at(turning * 2 + 1)} number={turning * 2 + 1}/></div><div className="zine-paper-light"/></div>
             <div className="zine-face zine-back"><div className="zine-slice-print"><Print page={at(turning * 2 + 2)} number={turning * 2 + 2}/></div><div className="zine-paper-light"/></div>

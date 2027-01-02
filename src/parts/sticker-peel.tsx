@@ -181,10 +181,9 @@ export function StickerPeel({ duration = 450, compact = false, maxUploads = 6 }:
     };
   },[compact]);
   function remove(s:Sticker) {
-    if(!s.image||busy||drag.current||animation.current)return;
+    if(!s.image||busy||drag.current||animation.current||current.current.some(p=>p.id===s.id))return;
     const rest=stickers.filter(v=>v.id!==s.id);
-    if(foldRef.current?.id===s.id){cancelAnimationFrame(animation.current);animation.current=0;updateFold(null)}
-    setPlaced(prev=>prev.filter(p=>p.id!==s.id));setStickers(rest);
+    setStickers(rest);
     if(!rest.some(v=>v.image)){setPage(0);file.current?.focus({preventScroll:true});}
     setError("");setMessage(s.name+" removed");
   }
@@ -235,7 +234,7 @@ export function StickerPeel({ duration = 450, compact = false, maxUploads = 6 }:
                   onPointerDown={e=>begin(e,s,"sheet")} {...handlers} onClick={e=>{if(e.detail===0&&!drag.current&&!busy)put(s)}}>
                   {unavailable?<span className="sp-backing"/>:<Artwork/>}
                 </button>
-                {s.image&&<button type="button" className="sp-remove" aria-label={`Remove ${s.name} sticker${used(s.id)?" from notebook and uploads":" from uploads"}`} disabled={busy||!!ghost||!!fold} onClick={()=>remove(s)}><span aria-hidden="true">×</span></button>}
+                {s.image&&!unavailable&&<button type="button" className="sp-remove" aria-label={`Remove ${s.name} sticker from uploads`} disabled={busy||!!ghost||!!fold} onClick={()=>remove(s)}><span aria-hidden="true">×</span></button>}
               </div>
             })}
           </div>

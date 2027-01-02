@@ -67,3 +67,8 @@
 .zine-print img,.zine-print[data-layout=editorial] img,.zine-print[data-layout=cover] img { position:absolute;display:block;object-fit:cover;flex:none;border:0; }
 .zine-print p { position:absolute;left:1.5652em;right:2.98em;top:37.13em;margin:0;font-size:.46em;line-height:1.24; }
 .zine-print .zine-folio { bottom:.6em;right:1.714em;font:.42em/1 ui-monospace,monospace; }
+
+/* One intact two-sided page for the inert gallery thumbnail. No adjacent
+   3D strips, WebGL context, or raster texture generation is needed. */
+.zine-preview-leaf{position:absolute;left:50%;top:0;width:50%;height:100%;transform-origin:0 50%;transform-style:preserve-3d;pointer-events:none}
+.zine-preview-leaf .zine-face{inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden}
