@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><title>Booster Pack acceptance audit</title>
+<style>body{font:14px system-ui;margin:12px}iframe{position:absolute;left:-10000px;top:0;border:0}pre{white-space:pre-wrap}</style>
+<pre id="out">Waiting…</pre><iframe id="device" height="900" title="Component test"></iframe>
+<script>
+// Copy into a local built site's root. The offscreen iframe exercises the real
+// hydrated Playground without its intersection-triggered autoplay. Pointer
+// events are synthetic touch events; real iOS/Android hardware is a separate check.
+const sleep=ms=>new Promise(r=>setTimeout(r,ms)),out=document.querySelector('#out'),frame=document.querySelector('#device');
+const check=(v,label)=>{if(!v)throw Error(label);out.textContent+='PASS '+label+'\n'};
+async function until(fn,label,timeout=6500){const t=performance.now();while(performance.now()-t<timeout){if(fn())return;await sleep(40)}throw Error(label)}
+async function test(width){
+ frame.width=width;
+ const loaded=new Promise(r=>frame.addEventListener('load',r,{once:true}));frame.src='/components/booster-pack/?qa='+width; await loaded;
+ const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s),bp=()=>q('.bp'),part=n=>q('[data-bp="'+n+'"]'),phase=()=>bp()?.dataset.phase;
+ await until(()=>bp()&&!bp().closest('astro-island')?.hasAttribute('ssr')&&part('notice').textContent.includes('Fresh pack'),width+' hydration');
+ const issues=[];d.addEventListener('securitypolicyviolation',e=>issues.push(e.violatedDirective+' '+e.blockedURI));
+ const csp=q('meta[http-equiv="Content-Security-Policy"]')?.content||'';
+ check(/img-src\s+'self'\s+data:/.test(csp),width+' production CSP');
+ const pointer=(el,type,x,y)=>el.dispatchEvent(new w.PointerEvent(type,{bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:44,pointerType:'touch',isPrimary:true,button:type==='pointermove'?-1:0,buttons:type==='pointerup'||type==='pointercancel'?0:1}));
+ function drag(el,start,delta,end='pointerup'){
+  const b=el.getBoundingClientRect(),x=b.x+b.width*start,y=b.y+b.height*.53;
+  pointer(el,'pointerdown',x,y);for(let i=1;i<=8;i++)pointer(el,'pointermove',x+b.width*delta*i/8,y-3*i/8);
+  pointer(el,end,x+b.width*delta,y-3);
+ }
+ check(phase()==='sealed',width+' sealed start');
+ const initialWidth=bp().getBoundingClientRect().width;
+ drag(part('seal'),.07,.38);
+ check(phase()==='tearing'&&parseFloat(bp().style.getPropertyValue('--tear'))>.3,width+' progressive partial tear');
+ const partial=parseFloat(bp().style.getPropertyValue('--tear'));
+ await sleep(160);
+ check(phase()==='tearing'&&Math.abs(parseFloat(bp().style.getPropertyValue('--tear'))-partial)<.01,width+' partial remains');
+ drag(part('seal'),.48,.2,'pointercancel');
+ check(phase()==='tearing'&&parseFloat(bp().style.getPropertyValue('--tear'))>partial,width+' canceled contact retains tear');
+ drag(part('seal'),.66,.44);
+ await until(()=>phase()==='cards',width+' card extracted');
+ check(part('cardName').textContent==='Bram'&&bp().getBoundingClientRect().width===initialWidth,width+' first card and stable root');
+ const card=part('cardInspector');
+ drag(card,.5,0);card.dispatchEvent(new w.MouseEvent('click',{bubbles:true,detail:1}));
+ check(bp().style.getPropertyValue('--turn')==='180deg',width+' touch tap flips exactly once');
+ drag(card,.38,.75);
+ check(parseInt(bp().style.getPropertyValue('--turn'))!==180,width+' rotation changes face');
+ part('next').click();
+ check(part('cardName').textContent==='Wren'&&part('rarityText').textContent==='Rare',width+' rare reveal');
+ part('next').click();
+ check(bp().dataset.epicReveal==='true'&&part('next').disabled,width+' epic cinematic lock');
+ await until(()=>bp().dataset.epicReveal==='false',width+' epic reveal finished');
+ check(part('cardName').textContent==='Odile'&&part('rarityText').textContent==='Epic'&&!part('cardInspector').disabled,width+' epic inspect enabled');
+ check(q('.bp-draw-tabs').querySelectorAll('button:not(:disabled)').length===3,width+' all cards selectable');
+ const b=bp().getBoundingClientRect(),s=q('.stage').getBoundingClientRect(),n=part('next').getBoundingClientRect(),a=part('cardZone').getBoundingClientRect();
+ check(a.left>=s.left&&a.right<=s.right&&n.left>=b.left&&n.right<=b.right&&n.bottom<=b.bottom,width+' card and controls fit');
+ check(d.documentElement.scrollWidth<=d.documentElement.clientWidth,width+' no horizontal overflow');
+ q('.bp-draw-tabs button').click();
+ check(part('cardName').textContent==='Bram'&&bp().dataset.epicActive==='false',width+' return to common');
+ part('next').click();part('next').click();
+ check(bp().dataset.epicReveal==='false',width+' previously seen Epic does not replay cinematic');
+ part('next').click();
+ check(phase()==='sealed',width+' fresh pack');
+ drag(part('seal'),.92,-.96);
+ await until(()=>phase()==='cards',width+' right-to-left full tear');
+ check(bp().style.getPropertyValue('--tear-dir')==='-1',width+' reverse tear direction');
+ check(issues.length===0,width+' no CSP violations');
+}
+(async()=>{out.textContent='';try{for(const width of [320,393,1200])await test(width);out.textContent+='ALL PASSED'}catch(e){out.textContent+='FAIL '+e.message}})();
+</script>

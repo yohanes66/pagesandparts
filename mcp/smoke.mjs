@@ -81,6 +81,10 @@ const stickerSource = sticker.files[0].content;
 assert(stickerSource.includes("readAsDataURL(file)") && !stickerSource.includes("URL.createObjectURL("), "Sticker upload must respect production image CSP");
 assert(!stickerSource.includes("localStorage") && !stickerSource.includes("indexedDB"), "Sticker uploads must remain session-only");
 
+const booster = await tool("get_component", {slug:"booster-pack"});
+assert.equal(booster.topic,"Game");assert.equal(booster.type,"Cards");
+assert(booster.files[0].content.includes("BoosterPack") && booster.files[0].content.includes("setTear") && booster.files[0].content.includes("revealEpic"));
+assert(booster.files[1].content.includes("bp-card-extract") && booster.files[1].content.includes("bp-pack-top-free"));
 const zine = await tool("get_component", {slug:"photo-zine"});
 assert(zine.files[0].content.includes("paperMesh") && zine.files[0].content.includes("grip.vertical"));
 assert(zine.input.includes("vertically or diagonally"));
